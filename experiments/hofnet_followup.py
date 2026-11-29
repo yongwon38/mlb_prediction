@@ -2,8 +2,9 @@
 hofnet_experiment.py 후속 : (1) LGBM 이분산 기준선 보정 계수 수정 후 재계산, (2) A5·A5-βNLL 의 구위 산출 근거 비교 추가
 학습은 다시 하지 않고 outputs/hofnet/hof_*.pt 를 읽는다. 표본·split·전처리는 본 실험 1절과 같은 코드.
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import re
-src = open('hofnet_experiment.py', encoding='utf-8').read()
+src = open('experiments/hofnet_experiment.py', encoding='utf-8').read()
 exec(src[:src.index('# ---------------------------------------------------------------------------\n# 2. HOF-Net')])
 
 def load_net(k):

@@ -13,7 +13,7 @@
 
 - 학습 : 정규시즌 ~ 2025-08-28 / 검증 : 정규시즌 마지막 1개월 (2025-08-29 ~ 09-28)
 
-### v2 결과 (현재 웹 모델, `stuff_pipeline_261005.ipynb`)
+### v2 결과 (현재 웹 모델, `notebooks/stuff_pipeline_261005.ipynb`)
 v1 과 동일 split·동일 표본(검증기간 인플레이 + 헛스윙)·waste 볼 제외 조건에서 비교
 
 | 지표 | v1 | v2 |
@@ -69,16 +69,19 @@ npx vercel --prod --archive=tgz    # web/ 에서 배포 (투수별 파일이 많
 ### 실행
 ```bash
 pip install pandas numpy scipy scikit-learn lightgbm shap matplotlib pyarrow pybaseball jupyter
-jupyter nbconvert --to notebook --execute --inplace stuff_pipeline_260929.ipynb   # v1
-jupyter nbconvert --to notebook --execute --inplace stuff_pipeline_261005.ipynb   # v2 (v1 모델과 비교 포함)
+jupyter nbconvert --to notebook --execute --inplace notebooks/stuff_pipeline_260929.ipynb   # v1
+jupyter nbconvert --to notebook --execute --inplace notebooks/stuff_pipeline_261005.ipynb   # v2 (v1 모델과 비교 포함)
 ```
+노트북은 루트 기준 상대경로(`games_*.pkl`, `models/`, `outputs/`)를 쓰므로 다시 실행할 때는 첫 셀 앞에 `%cd ..` 를 넣거나 루트에서 Jupyter 를 연다.
 데이터(`games_25_final.pkl`)는 레포에 포함하지 않는다. 파일이 없으면 `stuff_pipeline.load_regular_season()`이 pybaseball로 2025 시즌을 받아 같은 이름으로 캐시한다.
 
 ### 구조
 ```
 CLAUDE.md                     프로젝트 규칙 (파이프라인 정의, 데이터 규칙, 업무일지 규칙)
 stuff_pipeline.py             단계별 공통 함수
-stuff_pipeline_YYMMDD.ipynb   파이프라인 실행 노트북
+notebooks/                    파이프라인 실행 노트북 (stuff_pipeline_YYMMDD.ipynb)
+experiments/                  검증·비교 실험 스크립트 (python experiments/<스크립트>.py)
+paper/                        논문 초안 (LaTeX 소스 + PDF)
 outputs/                      그림, 지표 CSV, 검증기간 리더보드
 업무일지/                      일일 업무일지
 ```

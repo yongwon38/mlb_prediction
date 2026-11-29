@@ -1,7 +1,7 @@
 """
 HOF-Net-R vs 기존 HOF-Net vs LGBM(v4, 웹 모델) 비교 — HOF_Net_Failure_Analysis_Revision_v1.pdf 의 P0~P4 + E1
 
-실행 : python hofnet_r_experiment.py --part synth|real [--smoke] [--threads 8] [--device auto|cpu|cuda] [--resume]
+실행 : python experiments/hofnet_r_experiment.py --part synth|real [--smoke] [--threads 8] [--device auto|cpu|cuda] [--resume]
        synth : E1 합성 데이터 점검 (Gate 0)  -> outputs/hofnet_r/synth_*.csv
        real  : 2025 실데이터 P0~P4 (시드 42–46) -> outputs/hofnet_r/*.csv, summary.json
        --smoke : 표본 축소 · 2 epoch 코드 점검 (출력 outputs/hofnet_r/smoke/)
@@ -11,6 +11,7 @@ HOF-Net-R vs 기존 HOF-Net vs LGBM(v4, 웹 모델) 비교 — HOF_Net_Failure_A
 입력 : outputs/vaa_exp/cache/ (hofnet_experiment.py 와 같은 캐시), models/v4, outputs/hofnet_nopt/hof_*.pt (기존 HOF-Net, 구종 제외판)
 변수 : v4 14개 (구종 제외, HAVAA). split · 표본 · 구위 지표 정의는 hofnet_experiment.py 와 같다
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, json, os, time, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import joblib
@@ -402,7 +403,7 @@ del w
 # ===========================================================================
 # 5. 구위 점수 지표 (hofnet_experiment.py 4절 정의를 그대로 실행)
 # ===========================================================================
-_src = open('hofnet_experiment.py', encoding='utf-8').read()
+_src = open('experiments/hofnet_experiment.py', encoding='utf-8').read()
 exec(_src[_src.index('def within_corr'):_src.index('scalers, stuff_cols, rows = {}, {}, {}')])
 
 

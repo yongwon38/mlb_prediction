@@ -7,19 +7,15 @@
 !/stuff_pipeline.py
 !/stuff_model.py
 !/hof_net.py
-!/hofnet_experiment.py
-!/hofnet_followup.py
 !/hof_net_r.py
-!/hofnet_r_experiment.py
 !/build_hof_web_model.py
 !/export_sim_model.py
 !/export_sim_starts.py
 !/export_similar.py
-!/similar_eval.py
 # 논문 초안 (소스 + 최종 PDF, LaTeX 중간 산출물 제외)
-!/HOF-Net_논문초안_20261127.pdf
 !/paper/
 /paper/*
+!/paper/*.pdf
 !/paper/hofnet_20261127/
 /paper/hofnet_20261127/*
 !/paper/hofnet_20261127/*.tex
@@ -27,14 +23,16 @@
 !/paper/hofnet_20261127/*.py
 !/paper/hofnet_20261127/*.md
 !/paper/hofnet_20261127/figs/
-!/model_choice_analysis.py
-!/hofnet_diag_experiment.py
-!/barrel_out_experiment.py
-!/barrel_out_hof_experiment.py
-!/hofnet_review_experiment.py
-!/stuff_pipeline_*.ipynb
 !/export_web_data.py
 !/compute_shap.py
+# 실험 스크립트 (루트 모듈을 쓰는 검증·비교 실험, experiments/_root.py 로 루트 기준 실행)
+!/experiments/
+/experiments/*
+!/experiments/*.py
+# 파이프라인 노트북 (v1~v4 학습 기록)
+!/notebooks/
+/notebooks/*
+!/notebooks/stuff_pipeline_*.ipynb
 !/web/
 !/업무일지/
 !/outputs/

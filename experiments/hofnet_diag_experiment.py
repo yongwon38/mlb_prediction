@@ -1,7 +1,7 @@
 """
 HOF-Net-R 성능 열세 원인 진단 (시드 42 고정) — LGBM v4 대비 구위 지표 ρ(whiff) 가 낮은 이유를 가설별로 확인
 
-실행 : python hofnet_diag_experiment.py [--runs base,h1,...] [--smoke]
+실행 : python experiments/hofnet_diag_experiment.py [--runs base,h1,...] [--smoke]
   base : 기준선 (hofnet_r_experiment.py 와 같은 Stage I + ZIB 헤드) — 저장된 시드 42 결과 재현 확인
   h1   : 데이터 양 — 학습 비율 10/25/50% × (HOF, LGBM v4 같은 하이퍼파라미터). 100% = base / 운영 v4
   h2   : 조기 종료·학습 부족 — ① 조기 종료 없이 30 epoch (epoch 마다 ρ) ② cosine 학습률 + 마지막 10 epoch 가중치 평균(SWA)
@@ -12,6 +12,7 @@ HOF-Net-R 성능 열세 원인 진단 (시드 42 고정) — LGBM v4 대비 구�
 출력 : outputs/hofnet_diag/ (runs/*.json = 실험별 결과, 있으면 건너뜀 · results.csv · epochs.csv · pt_bias.csv)
 데이터 · split · 변수 · 구위 지표 정의 : hofnet_r_experiment.py 1절, hofnet_experiment.py 4절과 같다
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, json, os, sys, time, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import numpy as np
@@ -114,7 +115,7 @@ season_t = lambda p, y: tensors(p, f'season{y}', fr[y])
 # ---------------------------------------------------------------------------
 # 2. 구위 지표 (hofnet_experiment.py 4절 정의) + 투수 군집 bootstrap
 # ---------------------------------------------------------------------------
-_src = open('hofnet_experiment.py', encoding='utf-8').read()
+_src = open('experiments/hofnet_experiment.py', encoding='utf-8').read()
 exec(_src[_src.index('def within_corr'):_src.index('scalers, stuff_cols, rows = {}, {}, {}')])
 dv = d25[~is_tr].assign(swing=lambda d: d['description'].isin(ew.SWING_DESC), whiff=lambda d: d['description'].isin(sp.WHIFF_DESC))
 gkey = ['pitcher', 'pitch_type']

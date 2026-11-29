@@ -1,13 +1,14 @@
 """
 1단계 학습에서 '배럴인데 아웃' 타구 제외 실험 (시드 42 고정) — 운영 점수 산정에는 포함, 1단계 RF 학습에서만 제외
 
-실행 : python barrel_out_experiment.py [--smoke]
+실행 : python experiments/barrel_out_experiment.py [--smoke]
   A : 기준선 (지금 파이프라인과 같은 1단계 RF · OOF · Gamma/Beta)
   B : 1단계 학습 행에서 barrel(launch_speed_angle == 6) & 아웃 제외. 빠진 행은 B 전체 학습 모델로 예측 (학습에 안 쓴 행이라 누수 없음)
   두 변형 모두 같은 코드로 2단계 보정 · 3단계 v4 LGBM 재학습 · 구위 지표 평가 -> B − A 와 투수 군집 bootstrap CI
 출력 : outputs/barrel_out/ (stage1_metrics.csv · barrel_calib.csv · score_by_class.csv · results.csv · log.txt · 그림)
 데이터 · split · 3단계 변수 : outputs/vaa_exp/cache (stuff_pipeline_261010_vaa3.ipynb), v4 학습 코드 = stuff_pipeline_261011_v4.ipynb
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, os, sys, time, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import numpy as np

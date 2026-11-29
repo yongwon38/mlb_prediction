@@ -1,12 +1,13 @@
 """
 배럴 아웃 제외 효과를 HOF-Net-R(3단계)에서 확인 (시드 42 고정, 운영 반영 없음)
 
-실행 : python barrel_out_hof_experiment.py [--smoke]   (먼저 barrel_out_experiment.py 로 outputs/barrel_out/y3_ab.parquet 생성)
+실행 : python experiments/barrel_out_hof_experiment.py [--smoke]   (먼저 barrel_out_experiment.py 로 outputs/barrel_out/y3_ab.parquet 생성)
   A : 기준선 1단계로 만든 y3 / B : 1단계 학습에서 배럴 아웃을 뺀 y3
   각 y3 로 HOF-Net-R 을 hofnet_diag_experiment.py 기준선과 같은 호출로 학습 -> P1 (MSE 평균) · P4 (ZIB 헤드)
   지표 : barrel_out_experiment.py 5절과 같음 (whiff% · xwOBAcon · 배럴% · 하드힛%, 투수 군집 bootstrap B − A CI)
 출력 : outputs/barrel_out/hof/ (results.csv · compare.csv · epochs.csv · log.txt)
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, os, sys, time, warnings
 import numpy as np
 import pandas as pd

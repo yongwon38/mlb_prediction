@@ -1,7 +1,7 @@
 """
 교수님 검토(HOF_Net_R_Research_Improvement_Review_20261115.pdf) 개선안 실험 (시드 42 고정, 운영 반영 없음)
 
-실행 : python hofnet_review_experiment.py [--runs b0,b3,...] [--smoke]
+실행 : python experiments/hofnet_review_experiment.py [--runs b0,b3,...] [--smoke]
   b0  : LGBM v4 + Gaussian (상수 분산 / 이분산 오차모델)                       — 기준선
   b1a : LGBM v4 평균 유지 + ZIB (π = LGBM 분류기, m_B = μ/(1−π), κ 구간별 MLE)   — 우도 변경만의 효과
   b1b : two-part LGBM (분류기 π + 양수 행 cross-entropy 회귀 m_B + κ)            — LGBM 로 만든 ZIB
@@ -14,6 +14,7 @@
 출력 : outputs/hofnet_review/ (runs/*.json = 실행별 결과, 있으면 건너뜀 · results.csv · log.txt)
 데이터 · split · 변수 : hofnet_diag_experiment.py 1절 / 구위 지표 : barrel_out_experiment.py 5절과 같다
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, json, os, sys, time, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import numpy as np

@@ -1,12 +1,13 @@
 """
 HOF-Net vs LGBM(운영 v3) 비교 실험 — 같은 변수·표본·split·지표 (stuff_pipeline_261010_hofnet.ipynb 와 같은 코드)
 
-실행 : python hofnet_experiment.py [--smoke] [--no-pitch-type]
+실행 : python experiments/hofnet_experiment.py [--smoke] [--no-pitch-type]
        --smoke : 표본 2만 구, 2 epoch 로 코드 점검
        --no-pitch-type : 구종(pitch_type) 변수를 빼고 HOF-Net·비교용 LGBM 학습 (출력 outputs/hofnet_nopt/)
 입력 : outputs/vaa_exp/cache/ (3차 실험 캐시), models/v3 (운영 LGBM)
 출력 : outputs/hofnet/ (비교표 csv, 학습 기록, 요약 json, 모델 state_dict(.pt, git 제외))
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import json, os, sys, time, gc, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import numpy as np

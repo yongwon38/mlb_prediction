@@ -29,7 +29,7 @@
   - 좌투는 수평 성분 부호를 반전해 우투 기준으로 정규화
   - v2 : 위 변수 + **VAA·HAA**(홈플레이트 도달 진입각, `sp.approach_angles`, 원값). VAA 는 plate_z 와 상관 0.75 로 높이 정보가 섞임
   - **v3(2026-10-10, 직전 웹 모델)** : 초기 속도·가속도(`vx0`·`vy0`·`vz0`·`ax`·`ay`·`az`)와 원값 VAA·HAA 를 **제외**하고 **HAVAA**(높이 보정 VAA = vaa − (a + b·plate_z), 구종별 선형회귀 잔차, Chamberlain 'VAA Above Average')를 추가
-    - 이유 : 궤적 초기값·가속도는 릴리스 위치와 합치면 홈플레이트 도달 위치를 물리식으로 그대로 재현(R² 0.99998) → 모델이 로케이션을 몰래 학습 (존 밖 볼 고득점). 실험 : `stuff_pipeline_261010*.ipynb`, 업무일지 2026-10-10
+    - 이유 : 궤적 초기값·가속도는 릴리스 위치와 합치면 홈플레이트 도달 위치를 물리식으로 그대로 재현(R² 0.99998) → 모델이 로케이션을 몰래 학습 (존 밖 볼 고득점). 실험 : `notebooks/stuff_pipeline_261010*.ipynb`, 업무일지 2026-10-10
     - 보정 계수는 모델 객체(`stuff_model.AngleAdjustedStuffModel`)에 저장. 모델 입력은 원값 `vaa`·`plate_z`(보정에만 사용)
     - 예비 `v3_h4` : v3 + 보정 HAA(구종 × 투구손별 plate_x·release_pos_x 선형 잔차). `export_web_data.MODEL_VERSION = 'v3_h4'` 로 전환 가능 (개별 투구 좌우 위치 누수가 커서 미사용)
     - HAVAA 계수는 `stuff_model.fit_group_coef` : 500구 이상 구종은 자체 회귀, 적은 구종(너클볼·스크루볼)은 공통 기울기 + 자체 절편, 그 외 공통 계수 → **HAVAA 결측 없음** (트래킹 없는 투구는 점수 제외, `sp.is_no_tracking`)
@@ -52,12 +52,12 @@
 ### 모델 버전
 | 버전 | 노트북 | 모델 / 산출물 | 비고 |
 |---|---|---|---|
-| v1 | `stuff_pipeline_260929.ipynb` | `models/`, `outputs/` | 베이스라인 |
-| v2 | `stuff_pipeline_261005.ipynb` | `models/v2/`, `outputs/v2/` | VAA·HAA, 루킹삼진 제외, waste 볼 제외 (되돌리기용으로 보관) |
-| v3 | `stuff_pipeline_261010_v3.ipynb` (실험 `stuff_pipeline_261010*.ipynb`, 수정 `stuff_pipeline_261011_v3fix.ipynb`) | `models/v3/`, `outputs/v3/` | 궤적 초기값·가속도·원값 진입각 제외 + HAVAA (되돌리기용으로 보관) |
+| v1 | `notebooks/stuff_pipeline_260929.ipynb` | `models/`, `outputs/` | 베이스라인 |
+| v2 | `notebooks/stuff_pipeline_261005.ipynb` | `models/v2/`, `outputs/v2/` | VAA·HAA, 루킹삼진 제외, waste 볼 제외 (되돌리기용으로 보관) |
+| v3 | `notebooks/stuff_pipeline_261010_v3.ipynb` (실험 `notebooks/stuff_pipeline_261010*.ipynb`, 수정 `notebooks/stuff_pipeline_261011_v3fix.ipynb`) | `models/v3/`, `outputs/v3/` | 궤적 초기값·가속도·원값 진입각 제외 + HAVAA (되돌리기용으로 보관) |
 | v3_h4 | 위와 같음 | `models/v3_h4/` | v3 + 보정 HAA. 예비 (미사용) |
-| v4 | `stuff_pipeline_261011_v4.ipynb` | `models/v4/`, `outputs/v4/` | v3 − 구종 변수. **데이터 기준 모델** (`export_web_data.MODEL_VERSION`, 웹 id `lgbm`, 접미사 없는 집계 파일). 2026-11-21 부터 웹에서는 `?model=lgbm` 으로만 표시 |
-| hof_r | `hofnet_r_experiment.py` → `build_hof_web_model.py` | `models/hof_r/`, `outputs/hof_r/` | HOF-Net-R P4(ZIB) **시드 42 단일** (2026-11-27~, 구위 시뮬레이터 브라우저 추론과 맞추려고 10/16 시드 42–46 앙상블에서 교체, `build_hof_web_model.py --seeds 42`), v4 와 같은 입력. **웹 기본 표시 모델** (2026-11-21~, `web/lib/model.ts` `DEFAULT_MODEL = "hof"`, 선택 버튼 숨김 `SHOW_MODEL_PICKER = false`). 데이터상으로는 대체 모델 (`export_web_data.ALT_MODELS`, 웹 id `hof`). 검토 : `model_choice_analysis.py`, 업무일지 2026-10-16 |
+| v4 | `notebooks/stuff_pipeline_261011_v4.ipynb` | `models/v4/`, `outputs/v4/` | v3 − 구종 변수. **데이터 기준 모델** (`export_web_data.MODEL_VERSION`, 웹 id `lgbm`, 접미사 없는 집계 파일). 2026-11-21 부터 웹에서는 `?model=lgbm` 으로만 표시 |
+| hof_r | `experiments/hofnet_r_experiment.py` → `build_hof_web_model.py` | `models/hof_r/`, `outputs/hof_r/` | HOF-Net-R P4(ZIB) **시드 42 단일** (2026-11-27~, 구위 시뮬레이터 브라우저 추론과 맞추려고 10/16 시드 42–46 앙상블에서 교체, `build_hof_web_model.py --seeds 42`), v4 와 같은 입력. **웹 기본 표시 모델** (2026-11-21~, `web/lib/model.ts` `DEFAULT_MODEL = "hof"`, 선택 버튼 숨김 `SHOW_MODEL_PICKER = false`). 데이터상으로는 대체 모델 (`export_web_data.ALT_MODELS`, 웹 id `hof`). 검토 : `experiments/model_choice_analysis.py`, 업무일지 2026-10-16 |
 - 새 버전은 기존 산출물을 덮어쓰지 않고 `models/vN/`, `outputs/vN/` 에 저장
 
 ## 3. 데이터 규칙
@@ -70,13 +70,20 @@
 ```
 stuff_pipeline.py              단계별 공통 함수 (로드·분할·피처·캘리브레이션·모델)
 stuff_model.py                 3단계 모델 인터페이스 (predict / categories / explain / method) + LGBM 어댑터 (TreeSHAP·Saabas)
-stuff_pipeline_YYMMDD.ipynb    파이프라인 실행 노트북 (날짜 접미사 YYMMDD)
+notebooks/stuff_pipeline_YYMMDD.ipynb  파이프라인 실행 노트북 (날짜 접미사 YYMMDD, v1~v4 학습 기록). 루트 기준 상대경로를 쓰므로 다시 실행할 때는 작업 디렉터리를 루트로 (첫 셀 앞 `%cd ..`)
+experiments/                   검증·비교 실험 스크립트 (hofnet_*·barrel_out_*·model_choice_analysis·similar_eval). 맨 위 `import _root` 가 루트를 import 경로·작업 디렉터리로 맞춤 -> `python experiments/<스크립트>.py`, 산출물은 outputs/<실험>/
 models/                        학습된 모델 (joblib)
 outputs/                       예측 결과, 지표, 그림
+paper/                         논문 초안 (LaTeX 소스 hofnet_YYYYMMDD/ + 최종 PDF)
+monitoring/                    모니터링용 1·2단계 모델 (feature/monitoring 작업, 커밋 안 함)
+docs/                          [커밋 안 함] 개인 문서 : references/(외부 논문·교재) reports/(검토·기획 보고서 PDF) plans/(기능 기획·실행 계획 md) specs/(데이터·변수 명세 xlsx)
+archive/                       [커밋 안 함] 이전 작업물 legacy/(modelling*.ipynb, preprocess_hits.py, Streamlit 앱 mlb_page·mlb_chart 등), OneDrive 충돌 사본
+games_*.pkl                    로컬 Statcast 캐시 (루트 고정 : export_web_data.SEASONS · stuff_pipeline 기본 경로가 루트 상대경로)
+data_cache/ web_cache/         HF 데이터·선수 이름 캐시 (커밋 안 함)
 업무일지/업무일지_YYYYMMDD.md    일일 업무일지
 export_web_data.py             웹용 데이터 export (시즌별 구위 score -> web/public/data/{season}/ : index·league·summary·stats(MLB 공식 기록).json, p/ e/ 투수별 .json.gz(경기·타석 표 포함))
 export_sim_starts.py           구위 시뮬레이터 시작점 -> web/public/data/{season}/sim_starts.json (리그 구종별 입력 중앙값·1/99 분위, 투수×구종 정규시즌 100구+ 평균 입력). export_web_data 다음에 실행 (시즌 폴더를 비우므로)
-export_similar.py              유사 투구 검색 인덱스 -> web/public/data/{season}/similar.json (투수×구종 정규 100구+ : HOF ZIB 은닉 64 평균 float16 + 입력 14 평균, 검색은 브라우저 web/lib/similar.ts). export_sim_starts 다음에 실행. 평가 : similar_eval.py -> outputs/similar/
+export_similar.py              유사 투구 검색 인덱스 -> web/public/data/{season}/similar.json (투수×구종 정규 100구+ : HOF ZIB 은닉 64 평균 float16 + 입력 14 평균, 검색은 브라우저 web/lib/similar.ts). export_sim_starts 다음에 실행. 평가 : experiments/similar_eval.py -> outputs/similar/
 export_sim_model.py            구위 시뮬레이터 모델 -> web/public/sim/hof_r.json (시드 42 HOF 가중치·전처리·스케일러 표, git 커밋) + 패리티 고정 세트 web/scripts/fixtures/sim_parity.json. 모델이 바뀔 때만 실행. 검증 : web 에서 node scripts/sim_parity.mjs
 compute_shap.py                정확한 SHAP 캐시 계산 (outputs/{모델 버전}/shap/, 약 12시간 : 정규 shap_{season}.npz + 시범·포스트 shap_{season}_extra.npz). 없으면 export 가 Saabas 기여 사용
 web/                           Next.js 분석 페이지 (static export, Vercel 배포) : / 홈, /pitcher, /games, /explain(/pitch-types, /bands, /pitch), /simulator, /similar
@@ -89,7 +96,8 @@ data_status.json               데이터 기준일 (daily 가 커밋)
 - 데이터 로드 순서 : 로컬 pkl -> 없거나 `MLB_DATA=store` 면 HF 데이터셋 -> 둘 다 없으면 pybaseball (`stuff_pipeline._read_raw`)
 - **절대경로 금지** — 프로젝트 루트 기준 상대경로만 사용 (OneDrive 동기화, 다른 PC 대응)
 - 난수 seed = 42 고정
-- 기존 파일(`modelling*.ipynb`, `preprocess_hits.py` 등 이전 작업물)은 사용자 요청 없이 수정하지 않는다.
+- 기존 파일(`archive/legacy/` 의 `modelling*.ipynb`, `preprocess_hits.py` 등 이전 작업물)은 사용자 요청 없이 수정하지 않는다.
+- 루트에는 파이프라인 모듈·CI 가 직접 실행하는 스크립트만 둔다 (`.github/workflows/deploy.yml` paths 와 import 가 루트 경로에 의존). 새 실험은 `experiments/`, 개인 문서는 `docs/` 에 둔다
 - 노트북 실행 확인 : `jupyter nbconvert --to notebook --execute --inplace <노트북>`
 - 환경 : Python 3.12, pandas, numpy, scipy, scikit-learn(≥1.4, RF 결측 네이티브 지원), lightgbm, shap, matplotlib, pyarrow, pybaseball
 

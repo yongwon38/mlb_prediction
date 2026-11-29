@@ -1,6 +1,6 @@
 """
 유사 투구 검색 평가 (유사 투구 검색 실행 계획 0단계) : model(ZIB 은닉) vs input(원 입력) 공간
-실행 : python similar_eval.py   → outputs/similar/eval.json, eval_cases.csv
+실행 : python experiments/similar_eval.py   → outputs/similar/eval.json, eval_cases.csv
 
 1. 투수×구종(2025 정규, 100구+) 이웃 10개 (같은 투수 제외) : 구종 순도, ρ(자기 whiff, 이웃 평균 whiff), ρ(자기 xwOBAcon, 이웃 평균)
    차이 (model − input) 의 투수 군집 부트스트랩 1,000회 95% CI (이웃은 전체 표본에서 한 번 계산, 집계만 재표본)
@@ -8,6 +8,7 @@
 3. 가상 투구 질의 점검 : '평균 입력 한 구의 임베딩' 질의 vs '투구 임베딩 평균' 질의의 이웃 중복률·코사인
 4. 사례 : 구종별(FF ST FS CH CU) 300구 이상 중 헛스윙률 1위의 model 이웃 10개와 입력 차이 상위 3개
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import json, os, sys
 
 import joblib

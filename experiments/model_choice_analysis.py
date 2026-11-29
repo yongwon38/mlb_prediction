@@ -1,12 +1,13 @@
 """
 구위 모델 선택 검토 : LGBM v4 (웹) vs HOF-Net-R P4 (ZIB) 웹 어댑터 (models/hof_r)
 
-실행 : python model_choice_analysis.py --part perf|explain|cost [--n 20000]
+실행 : python experiments/model_choice_analysis.py --part perf|explain|cost [--n 20000]
   perf    : 구위 지표 (hofnet_experiment.py 4절 정의) — LGBM v4, HOF 앙상블, 시드별 단일 모델 + 2026 점수 일치
   explain : 구위 산출 근거 비교 (2026 표본) — 가법성, 요인 비중, LGBM TreeSHAP 와의 일치, K·시드 안정성, 단조성 점검
   cost    : 근거 계산 시간 (GPU / CPU 4스레드), 시드 수 × 배경 K
 출력 : outputs/model_choice/
 """
+import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, json, os, sys, time, warnings
 os.environ.setdefault('LOKY_MAX_CPU_COUNT', str(os.cpu_count()))
 import joblib
