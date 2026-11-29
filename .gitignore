@@ -4,6 +4,11 @@
 !/.gitignore
 !/README.md
 !/CLAUDE.md
+# Claude Code 세부 규칙·스킬 (개인 설정 settings.local.json 은 제외)
+!/.claude/
+/.claude/*
+!/.claude/rules/
+!/.claude/skills/
 !/stuff_pipeline.py
 !/stuff_model.py
 !/hof_net.py
