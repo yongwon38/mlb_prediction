@@ -2,11 +2,13 @@
 import { divergingPole, useDarkMode } from "@/lib/colors";
 import { fmtSigned } from "@/lib/explain";
 import { useT } from "@/lib/i18n";
+import { useChartWidth } from "@/lib/useWidth";
 
 /** 개별 투구 워터폴 : 기준 S0 -> 요인별 ± -> 최종 구위 (가로 = 구위 점수) */
 export default function Waterfall({ groups, c, base, final }: { groups: string[]; c: number[]; base: number; final: number }) {
   const dark = useDarkMode();
   const t = useT().explain;
+  const [box, W] = useChartWidth();
   const steps: { label: string; from: number; to: number; kind: "base" | "step" | "final" }[] = [{ label: t.base, from: base, to: base, kind: "base" }];
   let acc = base;
   groups.forEach((g, j) => {
@@ -18,12 +20,14 @@ export default function Waterfall({ groups, c, base, final }: { groups: string[]
   const vals = steps.flatMap((s) => [s.from, s.to]);
   const lo = Math.max(20, Math.floor(Math.min(...vals, 45) / 5) * 5);
   const hi = Math.min(80, Math.ceil(Math.max(...vals, 55) / 5) * 5);
-  const W = 560, L = 136, R = 56, RH = 24, T = 6;
+  const L = W < 400 ? 104 : 136, R = 48, RH = 24, T = 6;
   const H = T + steps.length * RH + 22;
   const x = (v: number) => L + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - L - R);
-  const ticks = Array.from({ length: Math.round((hi - lo) / 5) + 1 }, (_, i) => lo + i * 5);
+  const step = W < 400 && hi - lo > 30 ? 10 : 5;
+  const ticks = Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
 
   return (
+    <div ref={box}>
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={t.waterfallAria(final.toFixed(1))}>
       {ticks.map((t) => (
         <g key={t}>
@@ -64,5 +68,6 @@ export default function Waterfall({ groups, c, base, final }: { groups: string[]
         );
       })}
     </svg>
+    </div>
   );
 }

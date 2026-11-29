@@ -241,9 +241,10 @@ function PitchTypeLeaders({ rows, names, href }: { rows: NonNullable<SeasonSumma
   const t = useT();
   const dark = useDarkMode();
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    // 모바일 : 구종 카드를 세로로 13개 쌓지 않고 가로로 넘겨 보기 (다음 카드 끝이 보여 넘길 수 있음을 알림)
+    <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 scroll-px-5 sm:grid sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible sm:mx-0 sm:px-0">
       {rows.map((r) => (
-        <div key={r.pt} className="rounded-2xl border border-line p-3 min-w-0">
+        <div key={r.pt} className="rounded-2xl border border-line p-3 min-w-0 w-[82%] shrink-0 snap-start sm:w-auto">
           <div className="flex items-center gap-2 px-1 pb-2 mb-1 border-b border-grid">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stuffColor(r.stuff, dark) }} />
             <span className="flex-1 min-w-0 truncate font-semibold text-ink text-[15px]" title={t.common.pitches(r.n)}>

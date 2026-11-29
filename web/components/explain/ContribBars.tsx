@@ -2,17 +2,20 @@
 import { divergingPole, useDarkMode } from "@/lib/colors";
 import { fmtSigned } from "@/lib/explain";
 import { useT } from "@/lib/i18n";
+import { useChartWidth } from "@/lib/useWidth";
 
 /** 요인별 기여 막대 (0 기준 좌우). + = 구위를 올림(빨강) / − = 깎음(파랑). ref 가 있으면 비교 기준(리그 동일 구종 평균)을 눈금으로 표시 */
 export default function ContribBars({ groups, values, compare: refVals, dom }: { groups: string[]; values: number[]; compare?: number[] | null; dom?: number }) {
   const dark = useDarkMode();
   const t = useT().explain;
+  const [box, W] = useChartWidth();
   const D = dom ?? Math.max(2, Math.ceil(Math.max(...values.map(Math.abs), ...(refVals ?? []).map(Math.abs)) + 0.5));
-  const W = 560, L = 136, R = 52, RH = 26, T = 6;
+  const L = W < 400 ? 104 : 136, R = 44, RH = 26, T = 6;
   const H = T + groups.length * RH + 22;
   const x = (v: number) => L + ((Math.max(-D, Math.min(D, v)) + D) / (2 * D)) * (W - L - R);
   const ticks = [-D, -D / 2, 0, D / 2, D];
   return (
+    <div ref={box}>
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={t.barsAria}>
       {ticks.map((t) => (
         <g key={t}>
@@ -46,5 +49,6 @@ export default function ContribBars({ groups, values, compare: refVals, dom }: {
         );
       })}
     </svg>
+    </div>
   );
 }

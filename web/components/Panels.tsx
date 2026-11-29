@@ -211,7 +211,7 @@ export function ArsenalTable({ ps, pitchTypes, league, pitchNames }: { ps: Pitch
       <table className="w-full text-xs tnum border-collapse min-w-[860px]">
         <thead>
           <tr className="text-muted border-b border-line">
-            <th className="text-left font-normal py-2.5 pr-2">{t.arsenal.pitch}</th>
+            <th className="text-left font-normal py-2.5 pr-2 sticky left-0 z-[1] bg-surface">{t.arsenal.pitch}</th>
             {COLS.map((c) => (
               <th key={c.key} className="text-right font-normal py-2.5 px-1.5" title={c.title} aria-sort={sort.key === c.key ? (sort.desc ? "descending" : "ascending") : "none"}>
                 <button className={`inline-flex items-center gap-0.5 hover:text-ink ${sort.key === c.key ? "text-ink font-semibold" : ""}`} onClick={() => setSort({ key: c.key, desc: sort.key === c.key ? !sort.desc : true })}>
@@ -227,10 +227,10 @@ export function ArsenalTable({ ps, pitchTypes, league, pitchNames }: { ps: Pitch
             const small = r.st.n < 20;
             return (
               <tr key={r.pt} className={`border-b border-grid last:border-0 ${small ? "opacity-50" : ""}`}>
-                <td className="py-2.5 pr-2 whitespace-nowrap">
+                <td className="py-2.5 pr-2 whitespace-nowrap sticky left-0 z-[1] bg-surface">
                   <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: pitchColor(pitchTypes, r.pt, dark) }} />
                   <span className="font-medium text-ink">{r.pt}</span>
-                  <span className="text-muted ml-1.5">{pitchNames[r.pt]}</span>
+                  <span className="hidden sm:inline text-muted ml-1.5">{pitchNames[r.pt]}</span>
                   {nav.pitcher && (
                     <Link
                       href={ctxHref("/simulator", { season: nav.season, pitcher: nav.pitcher }, { pt: r.pt })}

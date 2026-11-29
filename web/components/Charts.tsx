@@ -6,6 +6,7 @@ import { COUNT_STATES, GAME_PITCH_BUCKETS, STUFF_BUCKETS, type Stats, groupBy, q
 import { inkOn, pitchColor, sequential, stuffRamp, useDarkMode } from "@/lib/colors";
 import { Toggle, f1, f3, pct } from "./Panels";
 import { useT } from "@/lib/i18n";
+import { useChartWidth } from "@/lib/useWidth";
 
 const AXIS = { stroke: "var(--axis)", tick: { fill: "var(--muted)", fontSize: 11 }, tickLine: false };
 const tooltipStyle = {
@@ -22,6 +23,7 @@ export function StuffDistribution({ ps, pitchTypes, league }: { ps: Pitch[]; pit
   const dark = useDarkMode();
   const t = useT().charts;
   const [hover, setHover] = useState<string | null>(null);
+  const [box, W] = useChartWidth();
   const rows = useMemo(() => {
     const g = groupBy(ps.filter((p) => p.s !== null), (p) => p.pt);
     return pitchTypes
@@ -32,14 +34,14 @@ export function StuffDistribution({ ps, pitchTypes, league }: { ps: Pitch[]; pit
       });
   }, [ps, pitchTypes, league]);
 
-  const W = 560, L = 44, R = 16, RH = 34, T = 8;
+  const L = 44, R = 16, RH = 34, T = 8;
   const H = T + rows.length * RH + 28;
   const x = (v: number) => L + ((Math.min(80, Math.max(20, v)) - 20) / 60) * (W - L - R);
   if (!rows.length) return <Empty />;
   return (
-    <div>
+    <div ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={t.distAria}>
-        {[20, 30, 40, 50, 60, 70, 80].map((v) => (
+        {(W < 400 ? [20, 35, 50, 65, 80] : [20, 30, 40, 50, 60, 70, 80]).map((v) => (
           <g key={v}>
             <line x1={x(v)} x2={x(v)} y1={T} y2={H - 24} stroke={v === 50 ? "var(--axis)" : "var(--grid)"} />
             <text x={x(v)} y={H - 8} fontSize={11} fill="var(--muted)" textAnchor="middle" className="tnum">
@@ -271,6 +273,7 @@ export function CountMix({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: string[]
   const tt = useT();
   const t = tt.charts;
   const [hover, setHover] = useState<string | null>(null);
+  const [box, W] = useChartWidth();
   const rows = useMemo(
     () =>
       COUNT_STATES.map((c) => {
@@ -286,11 +289,11 @@ export function CountMix({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: string[]
       }),
     [ps, pitchTypes, tt],
   );
-  const W = 560, L = 96, R = 64, RH = 34;
+  const L = W < 400 ? 84 : 96, R = W < 400 ? 44 : 64, RH = 34;
   const H = rows.length * RH + 4;
   const bw = W - L - R;
   return (
-    <div>
+    <div ref={box}>
       <div className="flex flex-wrap gap-3 text-xs text-ink-2 mb-2">
         {pitchTypes.map((pt) => (
           <span key={pt} className="flex items-center gap-1.5">
@@ -442,7 +445,7 @@ export function PlatoonTable({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: stri
       <table className="w-full text-xs tnum min-w-[520px] border-collapse">
         <thead>
           <tr className="text-muted">
-            <th />
+            <th className="sticky left-0 z-[1] bg-surface" />
             <th colSpan={4} className="font-normal text-center border-b border-grid pb-1">
               {t.vsL}
             </th>
@@ -451,7 +454,7 @@ export function PlatoonTable({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: stri
             </th>
           </tr>
           <tr className="text-muted border-b border-grid">
-            <th className="text-left font-normal py-1.5">{tt.common.pitch}</th>
+            <th className="text-left font-normal py-1.5 pr-2 sticky left-0 z-[1] bg-surface">{tt.common.pitch}</th>
             {[0, 1].map((i) => (
               <FragmentHead key={i} heads={t.platoonHead} />
             ))}
@@ -460,7 +463,7 @@ export function PlatoonTable({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: stri
         <tbody>
           {pitchTypes.map((pt) => (
             <tr key={pt} className="border-b border-grid">
-              <td className="py-1.5 whitespace-nowrap">
+              <td className="py-1.5 pr-2 whitespace-nowrap sticky left-0 z-[1] bg-surface">
                 <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: pitchColor(pitchTypes, pt, dark) }} />
                 {pt}
               </td>
@@ -473,13 +476,13 @@ export function PlatoonTable({ ps, pitchTypes }: { ps: Pitch[]; pitchTypes: stri
             </tr>
           ))}
           <tr className="font-semibold text-ink">
-            <td className="py-1.5">{t.total}</td>
+            <td className="py-1.5 pr-2 sticky left-0 z-[1] bg-surface">{t.total}</td>
             {sides.map(({ s, total }) => (
               <FragmentCells key={s} cls={cell} vals={[tt.common.pitches(total.n), f1(total.stuff), pct(total.whiff, 0), f3(total.ba)]} />
             ))}
           </tr>
           <tr className="text-ink-2">
-            <td className="py-1.5">{tt.common.xwoba}</td>
+            <td className="py-1.5 pr-2 whitespace-nowrap sticky left-0 z-[1] bg-surface">{tt.common.xwoba}</td>
             {sides.map(({ s, total }) => (
               <td key={s} colSpan={4} className="text-center py-1.5">
                 {f3(total.xwoba)} <span className="text-muted">{t.paCount(total.pa)}</span>

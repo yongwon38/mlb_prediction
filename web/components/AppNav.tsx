@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ctxHref, useNavCtx } from "@/lib/appState";
 import { loadMeta } from "@/lib/data";
 import { type Lang, setLang, useLangEffects, useT } from "@/lib/i18n";
@@ -62,8 +62,21 @@ export default function AppNav() {
       .then((m) => setModels((m.models ?? []).map((x) => x.id)))
       .catch(() => setModels([]));
   }, []);
+  const mobileRow = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const row = mobileRow.current;
+    if (!row) return;
+    const cur = row.querySelector<HTMLElement>('[aria-current="page"]');
+    if (cur) row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
+    const check = () => setMore(row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    check();
+    row.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => (row.removeEventListener("scroll", check), window.removeEventListener("resize", check));
+  }, [path]);
   const controls = (
-    <div className="flex items-center gap-2 pl-3 shrink-0">
+    <div className="flex items-center gap-1.5 md:gap-2 pl-3 shrink-0">
       {SHOW_MODEL_PICKER && models.length > 1 && <Segmented label={t.model.aria} value={model} options={models.map((m) => [m, t.model.names[m]])} onChange={setModel} titles={t.model.titles} />}
       <Segmented label={t.langAria} value={lang} options={LANGS} onChange={setLang} />
       <button
@@ -76,33 +89,36 @@ export default function AppNav() {
       </button>
     </div>
   );
+  const link = (it: (typeof ITEMS)[number], mobile: boolean) => {
+    const active = it.match(path);
+    return (
+      <Link
+        key={it.href}
+        href={ctxHref(it.href, it.href === "/" ? { season: c.season, gt: c.gt } : c)}
+        aria-current={active ? "page" : undefined}
+        className={`shrink-0 flex items-center border-b-2 transition-colors ${mobile ? "px-2.5 text-[14px]" : "px-3 text-[15px]"} ${active ? "border-ink text-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}
+      >
+        {t.nav[it.key]}
+      </Link>
+    );
+  };
   return (
     <>
       <nav className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto w-full max-w-[1280px] px-4 h-[60px] flex items-stretch gap-1">
+        <div className="mx-auto w-full max-w-[1280px] px-4 h-[52px] md:h-[60px] flex items-stretch gap-1">
           <Link href={ctxHref("/", { season: c.season, gt: c.gt })} className="flex items-center gap-2 font-bold tracking-tight text-ink mr-4 shrink-0">
             <LogoMark size={24} />
-            <span className="text-[17px] hidden min-[420px]:inline">Stuff Lab</span>
+            <span className="text-[17px]">Stuff Lab</span>
           </Link>
-          <div className="flex items-stretch gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1">
-            {ITEMS.map((it) => {
-              const active = it.match(path);
-              return (
-                <Link
-                  key={it.href}
-                  href={ctxHref(it.href, it.href === "/" ? { season: c.season, gt: c.gt } : c)}
-                  aria-current={active ? "page" : undefined}
-                  className={`shrink-0 flex items-center px-3 text-[15px] border-b-2 transition-colors ${active ? "border-ink text-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}
-                >
-                  {t.nav[it.key]}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="hidden md:flex items-center">{controls}</div>
+          <div className="hidden md:flex items-stretch gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1">{ITEMS.map((it) => link(it, false))}</div>
+          <div className="flex items-center ml-auto">{controls}</div>
         </div>
-        <div className="md:hidden border-t border-line">
-          <div className="px-4 py-1.5 flex justify-end">{controls}</div>
+        {/* 모바일 : 메뉴를 둘째 줄 가로 스크롤로 (현재 메뉴가 보이도록 자동 이동, 오른쪽 흐림 = 더 있음) */}
+        <div className="md:hidden border-t border-line relative">
+          <div ref={mobileRow} className="flex items-stretch h-11 px-1.5 overflow-x-auto no-scrollbar">
+            {ITEMS.map((it) => link(it, true))}
+          </div>
+          {more && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface to-transparent" />}
         </div>
       </nav>
       {SHOW_MODEL_PICKER && model === "hof" && (

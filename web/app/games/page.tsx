@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { scrollIntoViewIfStacked } from "@/lib/useWidth";
 import { useRouter } from "next/navigation";
 import SearchPanel from "@/components/SearchPanel";
 import StrikeZone from "@/components/StrikeZone";
@@ -52,6 +53,9 @@ export default function GamesPage() {
     setGame(gi);
     setPa(pai);
   };
+  // 목록에서 고르면 1단(모바일) 화면에서는 아래 상세로 이동
+  const detail = useRef<HTMLDivElement>(null);
+  const pickAndShow = (gi: number | null, pai: number | null = null) => (pickGame(gi, pai), scrollIntoViewIfStacked(detail.current));
   const c = { season, pitcher: pitcherId, gt: effGt };
   const toExplain = (x: Pitch) => router.push(ctxHref("/explain/pitch", c, { pitch: x.i }));
 
@@ -90,9 +94,9 @@ export default function GamesPage() {
           <GameTypePicker value={effGt} onChange={(v) => (setGt(v), pickGame(null))} counts={gtCounts} />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start">
-            <Picker file={file} meta={meta} gts={effGt} game={game} pa={pa} onPick={pickGame} />
+            <Picker file={file} meta={meta} gts={effGt} game={game} pa={pa} onPick={pickAndShow} />
 
-            <div className="flex flex-col gap-5 min-w-0">
+            <div ref={detail} className="flex flex-col gap-5 min-w-0 scroll-mt-28">
               {!g ? (
                 <EmptyState
                   className="lg:min-h-[420px]"

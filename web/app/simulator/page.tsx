@@ -228,6 +228,15 @@ export default function SimulatorPage() {
                   {DIFF_COLS.map((d) => `${t.feats[d]} ${fmtFeat(d, Number(toRow(cur!, curPt!)[d]))}`).join(" · ")}
                 </p>
               </div>
+              {/* 모바일(1단) : 슬라이더를 움직이는 동안 결과가 화면 아래에 계속 보이도록 입력 카드 끝에 고정 */}
+              <div className="lg:hidden sticky bottom-3 z-20 mt-5 -mx-1 pop px-4 py-2.5 flex items-center justify-between gap-3" aria-live="polite">
+                <span className="text-[13px] font-semibold text-ink">{t.result}</span>
+                <span className="flex items-center gap-2 text-xs text-ink-2">
+                  {t.delta}
+                  <span className={`num text-sm ${scores!.now - scores!.start >= 0.05 ? "text-bad" : scores!.now - scores!.start <= -0.05 ? "text-accent-ink" : "text-ink"}`}>{fmtSigned(scores!.now - scores!.start)}</span>
+                  <StuffBadge v={scores!.now} size="md" />
+                </span>
+              </div>
             </Section>
 
             <div className="flex flex-col gap-5 min-w-0">

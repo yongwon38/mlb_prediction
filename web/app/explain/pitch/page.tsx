@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import Link from "next/link";
 import { EmptyState, Section } from "@/components/Panels";
 import ExplainShell from "@/components/explain/ExplainShell";
@@ -11,6 +11,7 @@ import { batterName, gameLabel, paResult, scoreText, signedPct, situation } from
 import { useExplainState } from "@/lib/useExplain";
 import { groupNames, useT } from "@/lib/i18n";
 import Icon from "@/components/Icon";
+import { scrollIntoViewIfStacked } from "@/lib/useWidth";
 
 /** 구위 산출 근거 — 투구 1개 : 목록에서 고르거나 URL(pitch=) 로 바로 진입 */
 export default function ExplainPitch() {
@@ -21,6 +22,9 @@ export default function ExplainPitch() {
   const R = tt.results;
   const { lg, ps, everything, file, sel, setSel, meta, season, pitcherId, effGt } = st;
 
+  const detail = useRef<HTMLDivElement>(null);
+  // 1단(모바일) 화면에서는 목록 아래에 상세가 있으므로 고르면 상세로 이동
+  const pick = (i: number) => (setSel(i), scrollIntoViewIfStacked(detail.current));
   const selPitch = sel !== null ? (everything.find((p) => p.i === sel) ?? null) : null;
   const game = selPitch && file ? file.games[selPitch.game] : null;
   const pa = selPitch && file ? file.pas[selPitch.pai] : null;
@@ -40,10 +44,10 @@ export default function ExplainPitch() {
       {lg && file && meta && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-start">
           <Section title={t.list} sub={t.listSub}>
-            <PitchList ps={ps} pitchTypes={file.pitchTypes} groups={groupNames(tt, lg.groups)} selected={sel} onSelect={setSel} />
+            <PitchList ps={ps} pitchTypes={file.pitchTypes} groups={groupNames(tt, lg.groups)} selected={sel} onSelect={pick} />
           </Section>
 
-          <div className="flex flex-col gap-5 min-w-0">
+          <div ref={detail} className="flex flex-col gap-5 min-w-0 scroll-mt-28">
             {!selPitch ? (
               <EmptyState className="lg:min-h-[420px]" title={t.process} body={t.pickPitch} />
             ) : (

@@ -70,9 +70,21 @@ export default function SeasonStatsCard({ stats, pitcherId, gt }: { stats: Seaso
     >
       <dl className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
         {cells.map(([l, v, t]) => (
-          <div key={l} className="rounded-2xl bg-surface-2 px-4 py-3" title={t}>
+          <div key={l} className="rounded-2xl bg-surface-2 px-3 sm:px-4 py-3" title={t}>
             <dt className="text-xs text-muted">{l}</dt>
-            <dd className="text-lg num text-ink mt-0.5">{v}</dd>
+            <dd className="text-base sm:text-lg num text-ink mt-0.5">
+              {(() => {
+                // "7 (17.9%)" -> 큰 값 + 작은 괄호 (좁은 칸에서 줄바꿈 방지)
+                const m = v.match(/^(.*) \((.*)\)$/);
+                return m ? (
+                  <>
+                    {m[1]} <span className="text-xs font-medium text-muted whitespace-nowrap">({m[2]})</span>
+                  </>
+                ) : (
+                  v
+                );
+              })()}
+            </dd>
           </div>
         ))}
       </dl>

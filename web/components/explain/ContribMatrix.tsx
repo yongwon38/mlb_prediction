@@ -22,7 +22,7 @@ export default function ContribMatrix({ groups, rows, base, active, onRow, dom =
       <table className="w-full text-xs tnum border-separate" style={{ borderSpacing: 2 }}>
         <thead>
           <tr className="text-muted">
-            <th className="text-left font-normal px-1.5 py-1">{t.matrixHead[0]}</th>
+            <th className="text-left font-normal px-1.5 py-1 sticky left-0 z-[1] bg-surface">{t.matrixHead[0]}</th>
             <th className="text-right font-normal px-1.5 py-1">{t.matrixHead[1]}</th>
             <th className="text-right font-normal px-1.5 py-1">{t.matrixHead[2]}</th>
             {groups.map((g) => (
@@ -40,7 +40,7 @@ export default function ContribMatrix({ groups, rows, base, active, onRow, dom =
               className={`${onRow ? "cursor-pointer" : ""} ${active === r.key ? "outline outline-2 outline-[var(--ink)] rounded" : ""}`}
               aria-selected={active === r.key}
             >
-              <td className="px-1.5 py-1.5 text-ink whitespace-nowrap">{r.label}</td>
+              <td className="px-1.5 py-1.5 text-ink whitespace-nowrap sticky left-0 z-[1] bg-surface">{r.label}</td>
               <td className="px-1.5 py-1.5 text-right text-ink-2">{r.n.toLocaleString()}</td>
               <td className="px-1.5 py-1.5 text-right font-semibold text-ink" title={r.score !== null ? t.scoreTitle(base.toFixed(1), fmtSigned(r.score - base, 1)) : undefined}>
                 {r.score === null ? "-" : r.score.toFixed(1)}
