@@ -103,6 +103,8 @@
 !/outputs/pitch_lang/p1/
 !/outputs/pitch_lang/p2/
 !/outputs/pitch_lang/p2_norep/
+!/outputs/pitch_lang/p2_norep_ep12p2/
+!/outputs/pitch_lang/p2_norep_ep24p4/
 /outputs/pitch_lang/p*/*
 !/outputs/pitch_lang/p*/*.csv
 !/outputs/pitch_lang/p*/*.png

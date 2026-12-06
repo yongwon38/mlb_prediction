@@ -33,13 +33,16 @@ plt.rcParams['axes.unicode_minus'] = False
 ap = argparse.ArgumentParser()
 ap.add_argument('--smoke', action='store_true')
 ap.add_argument('--no-rep', action='store_true', help='투수 레퍼토리 입력 제외 (문맥 벡터에 투수 식별 정보가 직접 들어가지 않게)')
+ap.add_argument('--max-ep', type=int, default=None, help='최대 epoch (cosine 스케줄 길이도 같이). 기본 40, 운영(pitch_lang.py) 은 12')
+ap.add_argument('--patience', type=int, default=None, help='조기 종료 인내 epoch. 기본 4, 운영은 2')
 ARGS = ap.parse_args()
 SMOKE, NOREP = ARGS.smoke, ARGS.no_rep
-SUF = ('_norep' if NOREP else '') + ('_smoke' if SMOKE else '')
+EPTAG = f'_ep{ARGS.max_ep}p{ARGS.patience or 4}' if ARGS.max_ep or ARGS.patience else ''    # epoch 비교 실험 출력 분리
+SUF = ('_norep' if NOREP else '') + EPTAG + ('_smoke' if SMOKE else '')
 B = 50 if SMOKE else 1000
 D, LAYERS, HEADS = (64, 2, 4) if SMOKE else (192, 4, 6)
-MAXLEN, BS, MAX_EP, PATIENCE = 140, 64, (3 if SMOKE else 40), 4
-OUT = os.path.join('outputs', 'pitch_lang', 'p2' + ('_norep' if NOREP else ''), *(['smoke'] if SMOKE else []))
+MAXLEN, BS, MAX_EP, PATIENCE = 140, 64, (3 if SMOKE else ARGS.max_ep or 40), ARGS.patience or 4
+OUT = os.path.join('outputs', 'pitch_lang', 'p2' + ('_norep' if NOREP else '') + EPTAG, *(['smoke'] if SMOKE else []))
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 LOG = open(os.path.join(OUT, 'log.txt'), 'w', encoding='utf-8')
