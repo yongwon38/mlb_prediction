@@ -17,6 +17,8 @@ Pitch Language Lab 웹 데이터 : 시즌별 web/public/data/{season}/pattern.js
   예측가능성     : Transformer 다음 구종 퍼플렉시티를 투수 자신의 카운트별 구종 비율 퍼플렉시티로 회귀한 잔차 (구종 구성 보정) + 리그 대비 원지수
   셋업 문법      : 타석 안 2~3구 구종 시퀀스의 자기 구종 비율 대비 lift (n ≥ 30)
   반응 뒤 다음 수 : 헛스윙 뒤 같은 구종 반복률, 유인구를 참은 뒤 존 진입률
+  배합 스타일    : 직구 계열(FF·SI·FC) 비율, 존 투구율, 초구 스트라이크율, 체이스 유도율, 헛스윙률, 결정구(삼진 최다 구종) · 그 삼진 비중 · 2S 헛스윙률, 구종 비율 상위 4
+  타자 유형      : 직전 시즌 체이스율(수축) 3분위 (league.bt, 상황별 배합 페이지 탭)
 """
 import argparse, datetime as dt, json, os, time
 
@@ -178,6 +180,31 @@ def season_json(season, bundle, dev):
     ef['d'] = ef['wh'] - ef['ex']
     setup_lg = [[i, int(r.n), round(float(r.wh), 3), round(float(r.d), 3)] for i, r in ef.sort_values('d', ascending=False).head(8).iterrows()]
 
+    # 5. 배합 스타일 수치 (리그 백분위는 웹에서 계산) : 직구 계열 비율, 존 투구율, 초구 스트라이크율, 체이스 유도율, 헛스윙률/스윙, 결정구
+    tok['fb'] = tok['pt'].isin([0, 1, 2])
+    tok['osw'] = tok['swing'] & ~tok['in_zone']
+    first = tok[tok['pnum'] == 0]
+    fps = (~first['description'].isin(['ball', 'blocked_ball', 'hit_by_pitch', 'pitchout', 'intent_ball'])).groupby(first['pitcher']).mean()
+    gs = tok.groupby('pitcher')
+    sty = pd.DataFrame({'fb': gs['fb'].mean(), 'z': gs['in_zone'].mean(), 'fps': fps,
+                        'ch': gs['osw'].sum() / gs['oz'].sum(), 'wh': gs['whiff'].sum() / gs['swing'].sum()})
+    # 결정구 = 삼진을 가장 많이 잡은 구종 (동률이면 2S 투구 수), 그 구종의 삼진 비중 · 2S 헛스윙률
+    two = tok[tok['strikes'] == 2].assign(k=lambda x: x['events'].isin(['strikeout', 'strikeout_double_play']))
+    pa2 = two.groupby(['pitcher', 'pt']).agg(n=('pt', 'size'), sw=('swing', 'sum'), wh=('whiff', 'sum'), k=('k', 'sum')).reset_index()
+    pa2['kShare'] = pa2['k'] / pa2.groupby('pitcher')['k'].transform('sum').clip(lower=1)
+    pa2 = pa2.sort_values(['pitcher', 'k', 'n'], ascending=[True, False, False]).groupby('pitcher').head(1).set_index('pitcher')
+    mix4 = {pid: [[PTN[int(q)], round(float(v), 3)] for (_, q), v in g.head(4).items()] for pid, g in mix.groupby(level=0)}
+
+    # 타자 유형 : 직전 시즌 체이스율(수축) 3분위 -> 0 신중 / 1 보통 / 2 적극 (이번 시즌 상대한 타자만)
+    bt = {}
+    prev_raw = regular(season - 1) if (season - 1) in ew.SEASONS else None
+    if prev_raw is not None and len(prev_raw):
+        tend, _ = pl.batter_tendency(prev_raw)
+        ch = tend['b_chase'].reindex(pd.Index(tok['batter'].unique())).dropna()
+        q1, q2 = ch.quantile([1 / 3, 2 / 3])
+        bt = {str(int(b)): int(0 if v <= q1 else 2 if v >= q2 else 1) for b, v in ch.items()}
+        log(f'[{season}] 타자 유형 {len(bt)}명 (체이스율 3분위 {q1:.3f} / {q2:.3f})')
+
     r3 = lambda x: None if pd.isna(x) else round(float(x), 3)
     hand = tok.groupby('pitcher')['p_hand'].first()
     items = []
@@ -191,11 +218,16 @@ def season_json(season, bundle, dev):
             'pr': [r3(pr.at[pid, 'raw']), r3(pr.at[pid, 'flow']), r3(pr.at[pid, 'flowPct']), int(pr.at[pid, 'nt'])],
             'tl': tl.get(pid, []),
             'su': su.get(pid, []),
+            'st': [r3(sty.at[pid, 'fb']), r3(sty.at[pid, 'z']), r3(sty.at[pid, 'fps']), r3(sty.at[pid, 'ch']), r3(sty.at[pid, 'wh']),
+                   PTN[int(pa2.at[pid, 'pt'])] if pid in pa2.index and pa2.at[pid, 'k'] > 0 else None,
+                   r3(pa2.at[pid, 'kShare']) if pid in pa2.index and pa2.at[pid, 'k'] > 0 else None,
+                   r3(pa2.at[pid, 'wh'] / pa2.at[pid, 'sw']) if pid in pa2.index and pa2.at[pid, 'sw'] >= 20 else None],
+            'mix': mix4.get(pid, []),
             'af': None if f is None else [r3(f['repW']), r3(f['rep']), r3(f['zT']), r3(f['z']), int(f['nW']), int(f['nT'])],
         })
     return {'season': season, 'asOf': as_of, 'trainSeasons': bundle['trainSeasons'], 'trainedAt': bundle['trainedAt'],
             'minN': MIN_N, 'minG': MIN_G, 'items': items,
-            'league': {'af': lg_af, 'setup': setup_lg, 'flowMed': r3(pr['flow'].median()), 'rawMed': r3(pr['raw'].median())}}
+            'league': {'bt': bt, 'af': lg_af, 'setup': setup_lg, 'flowMed': r3(pr['flow'].median()), 'rawMed': r3(pr['raw'].median())}}
 
 
 def pl_prev(df):

@@ -1,12 +1,19 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState, LoadingBlock, Section, pct } from "@/components/Panels";
 import { SeasonSelect } from "@/components/PageHeader";
 import { PlayerPhoto } from "@/components/Avatar";
 import Icon from "@/components/Icon";
 import { ctxHref, usePageState } from "@/lib/appState";
+import { loadIndex, loadStats } from "@/lib/data";
+import type { SeasonStats } from "@/lib/types";
+import StyleBlock from "@/components/pattern/StyleBlock";
+import SplitSection from "@/components/pattern/SplitSection";
+import SimilarCards from "@/components/pattern/SimilarCards";
+import RankCards from "@/components/pattern/RankCards";
+import { styleMedian, stylePctl } from "@/components/pattern/style";
 import { CATEGORICAL, useDarkMode } from "@/lib/colors";
 import { type PatternFile, type PatternItem, loadPattern } from "@/lib/pattern";
 import { useT } from "@/lib/i18n";
@@ -18,62 +25,6 @@ const TIP = {
   itemStyle: { color: "var(--ink-2)" },
 };
 const f2 = (x: number | null | undefined) => (x === null || x === undefined ? "-" : x.toFixed(2));
-
-interface MapPoint {
-  x: number;
-  y: number;
-  name: string;
-  id: number;
-}
-
-/** 지도 점 툴팁 : 투수 이름 */
-function MapTip({ active, payload }: { active?: boolean; payload?: { payload: MapPoint }[] }) {
-  if (!active || !payload?.length) return null;
-  const p = payload[0].payload;
-  return (
-    <div style={TIP.contentStyle} className="px-2.5 py-1.5">
-      <span className="font-semibold text-ink">{p.name}</span>
-    </div>
-  );
-}
-
-/** 배합 지도 : 전체 투수(옅은 회색) · 배합이 닮은 10명 · 선택 투수 */
-function StyleMap({ data, sel }: { data: PatternFile; sel: number | null }) {
-  const dark = useDarkMode();
-  const t = useT().pattern;
-  const cat = dark ? CATEGORICAL.dark : CATEGORICAL.light;
-  const { other, nb, me } = useMemo(() => {
-    const pts = data.items.map((it) => ({ x: it.xy[0], y: it.xy[1], name: it.name, id: it.id }));
-    const nbIdx = new Set(sel === null ? [] : data.items[sel].sim.map(([j]) => j));
-    return {
-      other: pts.filter((_, i) => i !== sel && !nbIdx.has(i)),
-      nb: pts.filter((_, i) => nbIdx.has(i)),
-      me: sel === null ? [] : [pts[sel]],
-    };
-  }, [data, sel]);
-  const ring = "var(--surface)";
-  return (
-    <div className="h-[340px] sm:h-[420px]">
-      <ResponsiveContainer width="100%" height="100%">
-        <ScatterChart margin={{ top: 8, right: 12, left: -24, bottom: 0 }}>
-          <CartesianGrid stroke="var(--grid)" />
-          <XAxis type="number" dataKey="x" {...AXIS} tick={false} axisLine={false} domain={["dataMin - 0.2", "dataMax + 0.2"]} />
-          <YAxis type="number" dataKey="y" {...AXIS} tick={false} axisLine={false} domain={["dataMin - 0.2", "dataMax + 0.2"]} />
-          <ZAxis range={[40, 40]} />
-          <Tooltip content={<MapTip />} cursor={false} isAnimationActive={false} />
-          <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" iconSize={8} />
-          <Scatter name={t.mapOther} data={other} fill="var(--muted)" fillOpacity={0.35} isAnimationActive={false} shape={(p: { cx?: number; cy?: number }) => <circle cx={p.cx} cy={p.cy} r={3} fill="var(--muted)" fillOpacity={0.4} />} />
-          {nb.length > 0 && (
-            <Scatter name={t.mapNb} data={nb} fill={cat[1]} isAnimationActive={false} shape={(p: { cx?: number; cy?: number }) => <circle cx={p.cx} cy={p.cy} r={5} fill={cat[1]} stroke={ring} strokeWidth={2} />} />
-          )}
-          {me.length > 0 && (
-            <Scatter name={t.mapSel} data={me} fill={cat[0]} isAnimationActive={false} shape={(p: { cx?: number; cy?: number }) => <circle cx={p.cx} cy={p.cy} r={7} fill={cat[0]} stroke={ring} strokeWidth={2} />} />
-          )}
-        </ScatterChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
 
 /** 경기별 배합 변화 : 경기별 시즌 평균과의 유사도 (단일 계열). 코사인 값 대신 위·아래 의미만 표시 */
 function Timeline({ it }: { it: PatternItem }) {
@@ -142,7 +93,7 @@ function Readability({ p }: { p: number | null }) {
   );
 }
 
-/** 볼배합 (Pitch Language Lab) : 배합이 닮은 투수 · 경기별 배합 변화 · 자주 쓰는 공 순서 */
+/** 볼배합 (Pitch Language Lab) : 배합 스타일 · 상황별 배합 · 공 순서 · 배합이 닮은 투수와 성적 · 경기별 변화 */
 export default function PatternPage() {
   const { meta, season, setSeason, pitcherId, setPitcherId, entry, error } = usePageState();
   const tt = useT();
@@ -161,6 +112,22 @@ export default function PatternPage() {
   }, [season]);
   const data = loaded?.season === season ? loaded.d : undefined;
 
+  // 비슷한 투수 카드 : 공식 기록 · 구위 (실패해도 페이지는 그대로)
+  const [side, setSide] = useState<{ season: number; stats: SeasonStats | null; stuff: Map<number, number | null> } | null>(null);
+  useEffect(() => {
+    if (!season) return;
+    let alive = true;
+    Promise.all([loadStats(season), loadIndex(season).catch(() => null)]).then(([st, ix]) => {
+      if (alive) setSide({ season, stats: st, stuff: new Map((ix?.pitchers ?? []).map((p) => [p.id, p.stuff])) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [season]);
+  const sd = side?.season === season ? side : null;
+  const pc = useMemo(() => (data ? stylePctl(data) : null), [data]);
+  const med = useMemo(() => (data ? [0, 1, 2, 3, 4].map((j) => styleMedian(data, j)) : []), [data]);
+
   const pitchers = useMemo(() => (data ? data.items.map((it, i) => [i, it.name] as const).sort((a, b) => a[1].localeCompare(b[1])) : []), [data]);
   const sel = data && pitcherId ? data.items.findIndex((it) => it.id === pitcherId) : -1;
   const it = data && sel >= 0 ? data.items[sel] : null;
@@ -175,7 +142,10 @@ export default function PatternPage() {
   };
   const c = { season };
   const lg = data?.league;
-  const topSim = it?.sim[0]?.[1] ?? 1;
+  const pickId = (id: number) => {
+    setPitcherId(id);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-10 flex flex-col gap-5">
@@ -210,76 +180,32 @@ export default function PatternPage() {
 
           {it ? (
             <>
-              <section className="card p-5 sm:p-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-center">
-                <div className="flex flex-wrap items-center gap-4 min-w-0">
-                  <PlayerPhoto id={it.id} name={it.name} size={64} />
-                  <div className="min-w-[180px] flex-1">
-                    <Link href={ctxHref("/pitcher", { ...c, pitcher: it.id })} className="text-[24px] font-bold tracking-tight text-ink hover:underline underline-offset-4">
-                      {it.name}
-                    </Link>
-                    <p className="text-sm text-ink-2 mt-1">
-                      {tt.common.throws(it.hand)} · {tt.common.pitches(it.n)} · {t.games(it.g)} · {t.types(it.pr[3])}
-                    </p>
-                    <Link href={ctxHref("/similar", { ...c, pitcher: it.id })} className="inline-flex items-center gap-1 text-xs text-accent hover:underline underline-offset-2 mt-2">
-                      {t.stuffLink}
-                      <Icon name="arrowRight" size={12} />
-                    </Link>
+              <section className="card p-5 sm:p-6 flex flex-col gap-6">
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] lg:items-center">
+                  <div className="flex flex-wrap items-center gap-4 min-w-0">
+                    <PlayerPhoto id={it.id} name={it.name} size={64} />
+                    <div className="min-w-[180px] flex-1">
+                      <Link href={ctxHref("/pitcher", { ...c, pitcher: it.id })} className="text-[24px] font-bold tracking-tight text-ink hover:underline underline-offset-4">
+                        {it.name}
+                      </Link>
+                      <p className="text-sm text-ink-2 mt-1">
+                        {tt.common.throws(it.hand)} · {tt.common.pitches(it.n)} · {t.games(it.g)} · {t.types(it.pr[3])}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="lg:border-l lg:border-line lg:pl-6 border-t border-line pt-5 lg:border-t-0 lg:pt-0">
+                    <Readability p={it.pr[2]} />
                   </div>
                 </div>
-                <div className="lg:border-l lg:border-line lg:pl-6 border-t border-line pt-5 lg:border-t-0 lg:pt-0">
-                  <Readability p={it.pr[2]} />
-                </div>
+                {it.st && pc && (
+                  <div className="border-t border-line pt-5">
+                    <h2 className="sr-only">{t.style.title}</h2>
+                    <StyleBlock it={it} pc={pc} med={med} />
+                  </div>
+                )}
               </section>
 
-              <div className="grid gap-5 lg:grid-cols-2">
-                <Section title={t.similar} sub={t.similarSub}>
-                  <div className="overflow-x-auto -mx-5 px-5">
-                    <table className="w-full text-sm tnum">
-                      <thead>
-                        <tr className="text-xs text-muted border-b border-line">
-                          <th className="w-8 text-right py-2 pr-3 font-normal">{t.simCols[0]}</th>
-                          <th className="text-left py-2 font-normal">{t.simCols[1]}</th>
-                          <th className="text-left py-2 px-3 font-normal w-[28%]">{t.simCols[2]}</th>
-                          <th className="text-right py-2 pr-1 font-normal">{t.simCols[3]}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {it.sim.map(([j, s], r) => {
-                          const o = data.items[j];
-                          return (
-                            <tr key={o.id} className="border-b border-grid last:border-0">
-                              <td className="text-right py-2 pr-3 text-muted">{r + 1}</td>
-                              <td className="py-2">
-                                <span className="flex items-center gap-2.5">
-                                  <PlayerPhoto id={o.id} name={o.name} size={26} />
-                                  <button className="font-semibold text-ink hover:underline underline-offset-2 text-left" onClick={() => setPitcherId(o.id)}>
-                                    {o.name}
-                                  </button>
-                                  <span className="text-muted text-xs">{tt.common.throws(o.hand)}</span>
-                                </span>
-                              </td>
-                              <td className="py-2 px-3" title={s.toFixed(3)}>
-                                <span className="block h-1.5 rounded-full bg-surface-3">
-                                  <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(6, (s / topSim) * 100)}%`, opacity: 0.55 + 0.45 * (s / topSim) }} />
-                                </span>
-                              </td>
-                              <td className="text-right py-2 pr-1 text-ink-2">{o.n.toLocaleString()}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </Section>
-                <Section title={t.map} sub={t.mapSub}>
-                  <StyleMap data={data} sel={sel} />
-                </Section>
-              </div>
-
-              <Section title={t.timeline} sub={t.timelineSub}>
-                <Timeline it={it} />
-                <p className="text-[11px] text-muted mt-3">{t.tlNote}</p>
-              </Section>
+              <SplitSection season={season!} pitcherId={it.id} bt={lg?.bt} />
 
               <div className="grid gap-5 lg:grid-cols-2">
                 <Section title={t.setup} sub={t.setupSub}>
@@ -339,13 +265,18 @@ export default function PatternPage() {
                   )}
                 </Section>
               </div>
+              {pc && <SimilarCards data={data} it={it} stats={sd ? sd.stats : undefined} stuff={sd?.stuff ?? new Map()} pc={pc} season={season!} onPick={pickId} />}
+
+              <Section title={t.timeline} sub={t.timelineSub}>
+                <Timeline it={it} />
+                <p className="text-[11px] text-muted mt-3">{t.tlNote}</p>
+              </Section>
+
             </>
           ) : (
             <>
               <EmptyState title={t.idle} body={t.idleBody} />
-              <Section title={t.map} sub={t.mapSub}>
-                <StyleMap data={data} sel={null} />
-              </Section>
+              <RankCards data={data} onPick={pickId} />
             </>
           )}
 
@@ -386,6 +317,8 @@ export default function PatternPage() {
             <ul className="list-disc pl-5 mt-2 flex flex-col gap-1.5 max-w-[80ch]">
               <li>{t.method.words}</li>
               <li>{t.method.similar}</li>
+              <li>{t.method.style}</li>
+              <li>{t.method.splits}</li>
               <li>{t.method.timeline}</li>
               {it && <li>{t.method.read(f2(it.pr[0]), f2(lg?.rawMed), f2(it.pr[1]), f2(lg?.flowMed))}</li>}
             </ul>
