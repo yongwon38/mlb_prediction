@@ -124,9 +124,12 @@
 /models/hof_r/*
 !/models/hof_r/*.joblib
 !/models/hof_r/*.json
-# 기획서·검토 보고서 (Claude Docs 원본을 markdown 으로 보관, 참고문헌 PDF·보고서 PDF·명세 xlsx 는 제외)
+# 기획서·검토 보고서 (기획서 markdown + 보고서 PDF, 참고문헌 PDF·명세 xlsx 는 제외)
 !/docs/
 /docs/*
 !/docs/plans/
 /docs/plans/*
 !/docs/plans/*.md
+!/docs/reports/
+/docs/reports/*
+!/docs/reports/*.pdf
