@@ -63,6 +63,10 @@ jobs:
           python export_similar.py --seasons $S
           python ops.py push-web $S
 
+      - name: Pitch Language Lab 데이터 (구위 스냅샷과 따로 저장, export_pitch_lang.py / pattern 워크플로)
+        continue-on-error: true
+        run: python ops.py pull-pattern
+
       - name: 배포
         uses: ./.github/actions/deploy-web
         with:

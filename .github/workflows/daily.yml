@@ -58,6 +58,15 @@ jobs:
           python export_sim_starts.py --seasons $S    # 시뮬레이터 시작점 (export 가 시즌 폴더를 비우므로 그 다음)
           python export_similar.py --seasons $S       # 유사 투구 검색 인덱스
           python ops.py push-web $S
+          # Pitch Language Lab (/pattern) : 저장된 모델로 현재 시즌 추론 · export 만 (학습은 pattern 워크플로). 실패해도 구위 배포는 계속
+          if ! (python ops.py pull-pattern --model && python export_pitch_lang.py --seasons $C && python ops.py push-pattern $C); then
+            echo "::warning::Pitch Language Lab export 실패 (구위 데이터 배포는 계속)"
+          fi
+
+      - name: Pitch Language Lab 데이터 (저장소의 pattern.json, 로컬에 있으면 유지)
+        if: steps.update.outputs.changed == 'true'
+        continue-on-error: true
+        run: python ops.py pull-pattern
 
       - name: 배포
         if: steps.update.outputs.changed == 'true'

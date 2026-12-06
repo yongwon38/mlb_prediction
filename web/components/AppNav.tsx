@@ -18,6 +18,7 @@ const ITEMS = [
   { href: "/explain", key: "explain", match: (p: string) => p.startsWith("/explain") },
   { href: "/simulator", key: "simulator", match: (p: string) => p.startsWith("/simulator") },
   { href: "/similar", key: "similar", match: (p: string) => p.startsWith("/similar") },
+  { href: "/pattern", key: "pattern", match: (p: string) => p.startsWith("/pattern") },
 ] as const;
 
 const LANGS: [Lang, string][] = [

@@ -17,6 +17,8 @@
 !/export_sim_model.py
 !/export_sim_starts.py
 !/export_similar.py
+!/pitch_lang.py
+!/export_pitch_lang.py
 # 논문 초안 (소스 + 최종 PDF, LaTeX 중간 산출물 제외)
 !/paper/
 /paper/*

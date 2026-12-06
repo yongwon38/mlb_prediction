@@ -1,0 +1,47 @@
+# 매주 : Pitch Language Lab 모델 학습 (CPU, doc2vec + 소형 Transformer) -> 전 시즌 pattern.json -> 저장소(pitch_lang/) -> 배포
+# daily 는 저장된 모델로 현재 시즌 추론 · export 만 한다. 구위 웹 스냅샷(web_id)과 따로 저장하므로 구위 재생성과 무관
+# 근거 : export_pitch_lang.py 머리말, experiments/pitch_lang_*.py
+name: pattern
+
+on:
+  push:
+    branches: [main]
+    paths: ['pitch_lang.py', 'export_pitch_lang.py', '.github/workflows/pattern.yml']
+  schedule:
+    - cron: '23 19 * * 0'    # 매주 월요일 04:23 KST
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+env:
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  HF_DATASET: ${{ vars.HF_DATASET || 'elcax1/mlb-statcast' }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  MLB_DATA: store
+
+jobs:
+  pattern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-python
+
+      - name: 모델 학습 (최근 두 시즌) + 전 시즌 export
+        run: python export_pitch_lang.py --train
+
+      - name: 저장소에 올리기
+        run: python ops.py push-pattern --model    # 시즌 생략 = pattern.json 이 있는 전 시즌
+
+      - name: 구위 웹 데이터 스냅샷
+        id: web
+        run: python ops.py pull-web
+
+      - name: 배포 (구위 스냅샷이 모두 있을 때만, 없으면 다음 deploy · daily 가 pattern.json 을 받아 감)
+        if: steps.web.outputs.missing == ''
+        uses: ./.github/actions/deploy-web
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}

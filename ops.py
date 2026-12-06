@@ -8,6 +8,8 @@
     python ops.py pull-shap [2026] / push-shap 2025 ...   SHAP 캐시 (outputs/{ver}/shap) 내려받기 / 올리기
     python ops.py shap-todo                  적재된 시즌 중 현재 모델 SHAP 캐시가 없는 시즌 (JSON 목록)
     --model hof_r                            (pull-shap · push-shap · shap-todo) 대체 모델의 기여 캐시 (기본 : 웹 주 모델)
+    python ops.py push-pattern 2026 ... [--model]   Pitch Language Lab pattern.json (+ 모델) -> 저장소 pitch_lang/
+    python ops.py pull-pattern [--model]     저장소 pattern.json -> web/public/data/{season}/ (이미 있는 파일은 유지), --model 은 모델만
 
 결과값은 GITHUB_OUTPUT 이 있으면 거기에 key=value 로도 쓴다.
 """
@@ -186,6 +188,49 @@ def cmd_models(args):
     _out(models=json.dumps([ew.MODEL_VERSION] + [ew.ALT_MODELS[k] for k in ew.available_alts()]))
 
 
+PATTERN_PREFIX = 'pitch_lang/'
+PATTERN_MODEL = os.path.join('outputs', 'pitch_lang', 'model', 'bundle.pt')    # export_pitch_lang.MODEL_PATH
+WEB_DATA = os.path.join('web', 'public', 'data')                               # export_web_data.OUT_DIR
+
+
+def cmd_push_pattern(args):
+    """Pitch Language Lab 산출물 (export_pitch_lang.py) : 구위 웹 스냅샷(web_id)과 따로 저장 -> 구위 모델 · export 코드와 무관하게 갱신"""
+    seasons = args.seasons or sorted(int(d) for d in os.listdir(WEB_DATA) if d.isdigit()) if os.path.isdir(WEB_DATA) else args.seasons    # 시즌을 안 주면 pattern.json 이 있는 전 시즌
+    files = [(os.path.join(WEB_DATA, str(s), 'pattern.json'), f'{PATTERN_PREFIX}{s}/pattern.json') for s in seasons]
+    files = [f for f in files if os.path.exists(f[0])]
+    if args.model and os.path.exists(PATTERN_MODEL):
+        files.append((PATTERN_MODEL, f'{PATTERN_PREFIX}model.pt'))
+    if not files:
+        print('올릴 pattern 파일 없음')
+        return
+    ds.store().upload(files, f'pitch_lang : {" ".join(map(str, seasons))}{" + model" if args.model else ""}')
+
+
+def cmd_pull_pattern(args):
+    """--model : 모델만 내려받기 (daily 추론용). 아니면 웹 데이터 폴더가 있는 시즌의 pattern.json (로컬에 이미 있으면 유지)"""
+    have = ds.store().list(PATTERN_PREFIX)
+    if args.model:
+        r = f'{PATTERN_PREFIX}model.pt'
+        if r not in have:
+            print('저장소에 pattern 모델 없음')
+            return
+        os.makedirs(os.path.dirname(PATTERN_MODEL), exist_ok=True)
+        ds.shutil.copyfile(ds.store().download(r), PATTERN_MODEL)
+        print('pattern 모델 ->', PATTERN_MODEL)
+        return
+    got = []
+    for r in have:
+        parts = r[len(PATTERN_PREFIX):].split('/')
+        if len(parts) != 2 or parts[1] != 'pattern.json':
+            continue
+        d = os.path.join(WEB_DATA, parts[0])
+        dst = os.path.join(d, 'pattern.json')
+        if os.path.isdir(d) and not os.path.exists(dst):
+            ds.shutil.copyfile(ds.store().download(r), dst)
+            got.append(parts[0])
+    print(f'pattern.json 받음 : {got}')
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -209,6 +254,10 @@ def main():
     p.add_argument('--models', default='')
     p.add_argument('--shards', type=int, default=8)
     sub.add_parser('models')
+    p = sub.add_parser('push-pattern')
+    p.add_argument('seasons', type=int, nargs='*')
+    p.add_argument('--model', action='store_true')
+    sub.add_parser('pull-pattern').add_argument('--model', action='store_true')
     args = ap.parse_args()
     globals()['cmd_' + args.cmd.replace('-', '_')](args)
 
