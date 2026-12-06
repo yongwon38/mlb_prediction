@@ -94,6 +94,17 @@
 /outputs/hofnet_review/*
 !/outputs/hofnet_review/results.csv
 !/outputs/hofnet_review/log.txt
+# Pitch Language Lab 실험 (experiments/pitch_lang_*.py). cache/ (토큰 parquet · 모델) 는 제외
+!/outputs/pitch_lang/
+/outputs/pitch_lang/*
+!/outputs/pitch_lang/p0/
+!/outputs/pitch_lang/p1/
+!/outputs/pitch_lang/p2/
+!/outputs/pitch_lang/p2_norep/
+/outputs/pitch_lang/p*/*
+!/outputs/pitch_lang/p*/*.csv
+!/outputs/pitch_lang/p*/*.png
+!/outputs/pitch_lang/p*/log.txt
 
 # 클라우드 운영 (GitHub Actions + HF 데이터셋 + Vercel)
 !/.github/

@@ -1,0 +1,9 @@
+﻿토픽,비중(2026 평균),대표 토큰(리그 대비 특이)
+0,0.08858978513646545,"CU-z14-avg(8.4x), CU-z13-avg(8.4x), CU-z14-fast(8.4x), CU-z13-fast(8.4x), CU-z8-avg(8.4x), CU-z14-slow(8.4x), CU-z9-avg(8.4x), CU-z5-avg(8.4x), CU-z13-slow(8.4x), CU-z7-avg(8.4x)"
+1,0.17243337407870216,"SL-z14-avg(5.5x), SL-z14-fast(5.5x), SL-z13-avg(4.8x), SL-z14-slow(5.5x), SL-z9-avg(5.5x), SL-z8-avg(5.5x), SL-z5-avg(5.5x), SL-z6-avg(5.5x), SL-z13-fast(5.0x), SL-z4-avg(5.4x)"
+2,0.1569656981933838,"FF-z12-avg(2.8x), FF-z11-slow(4.8x), FF-z12-slow(5.4x), FF-z11-avg(2.1x), FF-z13-avg(3.6x), FF-z2-avg(2.6x), FF-z5-avg(2.5x), FF-z5-slow(5.1x), FF-z2-slow(5.1x), FF-z4-avg(2.8x)"
+3,0.08853492238951062,"CH-z13-avg(10.3x), CH-z14-avg(9.0x), CH-z14-fast(11.1x), CH-z13-fast(11.3x), CH-z8-avg(10.3x), CH-z7-avg(10.7x), CH-z11-avg(11.4x), CH-z4-avg(11.2x), CH-z9-avg(9.3x), CH-z5-avg(9.8x)"
+4,0.18032159805854542,"SI-z13-avg(6.3x), SI-z14-avg(6.4x), SI-z11-avg(6.2x), SI-z5-avg(6.4x), SI-z4-avg(6.3x), SI-z8-avg(6.4x), SI-z12-avg(6.4x), SI-z6-avg(6.4x), SI-z7-avg(6.3x), SI-z9-avg(6.4x)"
+5,0.08663275662297423,"FC-z14-avg(12.2x), FC-z12-avg(12.2x), FC-z11-avg(12.2x), FC-z6-avg(12.2x), FC-z5-avg(12.2x), FC-z14-fast(12.2x), FC-z13-avg(12.2x), FC-z2-avg(12.2x), FC-z9-avg(12.2x), FC-z14-slow(12.2x)"
+6,0.054928889351298346,"FS-z13-avg(17.5x), FS-z14-avg(17.5x), FS-z14-fast(17.5x), FS-z13-fast(17.5x), FS-z8-avg(17.5x), FS-z7-avg(17.5x), FS-z11-avg(17.5x), FS-z13-slow(17.5x), FS-z4-avg(17.5x), FS-z14-slow(17.5x)"
+7,0.17159297616912,"SW-z14-avg(6.1x), SW-z14-fast(6.4x), SW-z13-avg(5.9x), FF-z11-fast(3.9x), FF-z12-fast(3.9x), SW-z9-avg(6.3x), SW-z8-avg(6.3x), SW-z5-avg(6.4x), SW-z6-avg(6.3x), FF-z2-fast(4.3x)"

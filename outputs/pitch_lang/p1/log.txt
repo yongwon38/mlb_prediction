@@ -1,0 +1,185 @@
+[      0s] 시작 full | device cuda NVIDIA GeForce RTX 4070 Ti
+[      0s] 2025 문서 20,868 | 2026 문서 20,795
+[      1s] [mix] word2vec 쌍 12,403,956
+[      7s]   mix w2v epoch 1/4 loss 2.5221
+[     12s]   mix w2v epoch 2/4 loss 2.4944
+[     17s]   mix w2v epoch 3/4 loss 2.4936
+[     22s]   mix w2v epoch 4/4 loss 2.4933
+[     22s]   mix PV-DBOW epoch 1/15 loss 2.5132
+[     23s]   mix PV-DBOW epoch 2/15 loss 2.3504
+[     23s]   mix PV-DBOW epoch 3/15 loss 2.2967
+[     24s]   mix PV-DBOW epoch 4/15 loss 2.2637
+[     24s]   mix PV-DBOW epoch 5/15 loss 2.2434
+[     25s]   mix PV-DBOW epoch 6/15 loss 2.2281
+[     26s]   mix PV-DBOW epoch 7/15 loss 2.2184
+[     26s]   mix PV-DBOW epoch 8/15 loss 2.2092
+[     27s]   mix PV-DBOW epoch 9/15 loss 2.2030
+[     27s]   mix PV-DBOW epoch 10/15 loss 2.1990
+[     28s]   mix PV-DBOW epoch 11/15 loss 2.1946
+[     29s]   mix PV-DBOW epoch 12/15 loss 2.1915
+[     29s]   mix PV-DBOW epoch 13/15 loss 2.1890
+[     30s]   mix PV-DBOW epoch 14/15 loss 2.1854
+[     30s]   mix PV-DBOW epoch 15/15 loss 2.1822
+[     31s]   mix 추론 epoch 1/20 loss 2.5819
+[     31s]   mix 추론 epoch 2/20 loss 2.3609
+[     32s]   mix 추론 epoch 3/20 loss 2.3326
+[     32s]   mix 추론 epoch 4/20 loss 2.3230
+[     33s]   mix 추론 epoch 5/20 loss 2.3187
+[     33s]   mix 추론 epoch 6/20 loss 2.3129
+[     34s]   mix 추론 epoch 7/20 loss 2.3115
+[     34s]   mix 추론 epoch 8/20 loss 2.3089
+[     34s]   mix 추론 epoch 9/20 loss 2.3071
+[     35s]   mix 추론 epoch 10/20 loss 2.3069
+[     35s]   mix 추론 epoch 11/20 loss 2.3050
+[     36s]   mix 추론 epoch 12/20 loss 2.3046
+[     36s]   mix 추론 epoch 13/20 loss 2.3039
+[     37s]   mix 추론 epoch 14/20 loss 2.3024
+[     37s]   mix 추론 epoch 15/20 loss 2.2964
+[     38s]   mix 추론 epoch 16/20 loss 2.3025
+[     38s]   mix 추론 epoch 17/20 loss 2.3016
+[     38s]   mix 추론 epoch 18/20 loss 2.3014
+[     39s]   mix 추론 epoch 19/20 loss 2.2998
+[     39s]   mix 추론 epoch 20/20 loss 2.3006
+[     40s]   mix 추론 epoch 1/20 loss 2.6082
+[     40s]   mix 추론 epoch 2/20 loss 2.3948
+[     41s]   mix 추론 epoch 3/20 loss 2.3668
+[     41s]   mix 추론 epoch 4/20 loss 2.3560
+[     42s]   mix 추론 epoch 5/20 loss 2.3497
+[     42s]   mix 추론 epoch 6/20 loss 2.3461
+[     43s]   mix 추론 epoch 7/20 loss 2.3439
+[     43s]   mix 추론 epoch 8/20 loss 2.3400
+[     43s]   mix 추론 epoch 9/20 loss 2.3401
+[     44s]   mix 추론 epoch 10/20 loss 2.3386
+[     44s]   mix 추론 epoch 11/20 loss 2.3375
+[     45s]   mix 추론 epoch 12/20 loss 2.3372
+[     45s]   mix 추론 epoch 13/20 loss 2.3353
+[     46s]   mix 추론 epoch 14/20 loss 2.3345
+[     46s]   mix 추론 epoch 15/20 loss 2.3331
+[     46s]   mix 추론 epoch 16/20 loss 2.3334
+[     47s]   mix 추론 epoch 17/20 loss 2.3325
+[     47s]   mix 추론 epoch 18/20 loss 2.3312
+[     48s]   mix 추론 epoch 19/20 loss 2.3315
+[     48s]   mix 추론 epoch 20/20 loss 2.3304
+[     48s] [inter] word2vec 쌍 18,082,640
+[     56s]   inter w2v epoch 1/4 loss 2.5128
+[     63s]   inter w2v epoch 2/4 loss 2.4934
+[     70s]   inter w2v epoch 3/4 loss 2.4929
+[     77s]   inter w2v epoch 4/4 loss 2.4928
+[     78s]   inter PV-DBOW epoch 1/15 loss 2.5503
+[     79s]   inter PV-DBOW epoch 2/15 loss 2.4388
+[     80s]   inter PV-DBOW epoch 3/15 loss 2.4028
+[     81s]   inter PV-DBOW epoch 4/15 loss 2.3821
+[     82s]   inter PV-DBOW epoch 5/15 loss 2.3679
+[     83s]   inter PV-DBOW epoch 6/15 loss 2.3581
+[     84s]   inter PV-DBOW epoch 7/15 loss 2.3519
+[     84s]   inter PV-DBOW epoch 8/15 loss 2.3466
+[     85s]   inter PV-DBOW epoch 9/15 loss 2.3429
+[     86s]   inter PV-DBOW epoch 10/15 loss 2.3395
+[     87s]   inter PV-DBOW epoch 11/15 loss 2.3364
+[     88s]   inter PV-DBOW epoch 12/15 loss 2.3339
+[     89s]   inter PV-DBOW epoch 13/15 loss 2.3327
+[     90s]   inter PV-DBOW epoch 14/15 loss 2.3310
+[     90s]   inter PV-DBOW epoch 15/15 loss 2.3294
+[     91s]   inter 추론 epoch 1/20 loss 2.6154
+[     92s]   inter 추론 epoch 2/20 loss 2.4580
+[     92s]   inter 추론 epoch 3/20 loss 2.4412
+[     93s]   inter 추론 epoch 4/20 loss 2.4341
+[     94s]   inter 추론 epoch 5/20 loss 2.4301
+[     94s]   inter 추론 epoch 6/20 loss 2.4271
+[     95s]   inter 추론 epoch 7/20 loss 2.4256
+[     96s]   inter 추론 epoch 8/20 loss 2.4241
+[     96s]   inter 추론 epoch 9/20 loss 2.4228
+[     97s]   inter 추론 epoch 10/20 loss 2.4211
+[     98s]   inter 추론 epoch 11/20 loss 2.4199
+[     98s]   inter 추론 epoch 12/20 loss 2.4189
+[     99s]   inter 추론 epoch 13/20 loss 2.4189
+[    100s]   inter 추론 epoch 14/20 loss 2.4180
+[    100s]   inter 추론 epoch 15/20 loss 2.4150
+[    101s]   inter 추론 epoch 16/20 loss 2.4177
+[    102s]   inter 추론 epoch 17/20 loss 2.4172
+[    102s]   inter 추론 epoch 18/20 loss 2.4162
+[    103s]   inter 추론 epoch 19/20 loss 2.4162
+[    104s]   inter 추론 epoch 20/20 loss 2.4162
+[    104s]   inter 추론 epoch 1/20 loss 2.6342
+[    105s]   inter 추론 epoch 2/20 loss 2.4810
+[    106s]   inter 추론 epoch 3/20 loss 2.4623
+[    106s]   inter 추론 epoch 4/20 loss 2.4555
+[    107s]   inter 추론 epoch 5/20 loss 2.4523
+[    108s]   inter 추론 epoch 6/20 loss 2.4493
+[    108s]   inter 추론 epoch 7/20 loss 2.4458
+[    109s]   inter 추론 epoch 8/20 loss 2.4446
+[    110s]   inter 추론 epoch 9/20 loss 2.4431
+[    110s]   inter 추론 epoch 10/20 loss 2.4418
+[    111s]   inter 추론 epoch 11/20 loss 2.4412
+[    111s]   inter 추론 epoch 12/20 loss 2.4398
+[    112s]   inter 추론 epoch 13/20 loss 2.4409
+[    113s]   inter 추론 epoch 14/20 loss 2.4390
+[    113s]   inter 추론 epoch 15/20 loss 2.4384
+[    114s]   inter 추론 epoch 16/20 loss 2.4378
+[    115s]   inter 추론 epoch 17/20 loss 2.4386
+[    115s]   inter 추론 epoch 18/20 loss 2.4364
+[    116s]   inter 추론 epoch 19/20 loss 2.4368
+[    116s]   inter 추론 epoch 20/20 loss 2.4372
+[    132s] LDA 토픽 저장
+[    137s] 저자 식별 : 후보 투수 471 | 쿼리 경기 7,662
+[    138s]   저자 식별    doc2vec_mix: top1 0.109 top5 0.273 top10 0.377
+[    138s]   저자 식별  doc2vec_inter: top1 0.105 top5 0.253 top10 0.341
+[    138s]   저자 식별           구종비율: top1 0.193 top5 0.461 top10 0.603
+[    138s]   저자 식별       구종×카운트비율: top1 0.133 top5 0.332 top10 0.467
+[    138s]   저자 식별           토큰빈도: top1 0.086 top5 0.243 top10 0.355
+[    138s]   저자 식별     word2vec평균: top1 0.135 top5 0.313 top10 0.425
+[    138s]   저자 식별 구종비율+doc2vec_mix: top1 0.137 top5 0.329 top10 0.440
+[    138s]   저자 식별 구종비율+doc2vec_inter: top1 0.138 top5 0.310 top10 0.415
+[    138s]   저자 식별          LDA토픽: top1 0.143 top5 0.357 top10 0.484
+[    138s]   저자 식별            무작위: top1 0.002 top5 0.011 top10 0.021
+[    138s] 안정성 : 전·후반기 각 5경기 이상 투수 411
+[    139s]   저자 식별 top1 차이 | doc2vec_mix − 구종비율: -0.083 [-0.101, -0.065]
+[    139s]   저자 식별 top10 차이 | doc2vec_mix − 구종비율: -0.226 [-0.254, -0.196]
+[    139s]   저자 식별 top1 차이 | doc2vec_mix − 토큰빈도: 0.023 [0.013, 0.033]
+[    139s]   저자 식별 top10 차이 | doc2vec_mix − 토큰빈도: 0.022 [0.002, 0.042]
+[    139s]   저자 식별 top1 차이 | doc2vec_mix − word2vec평균: -0.026 [-0.040, -0.012]
+[    139s]   저자 식별 top10 차이 | doc2vec_mix − word2vec평균: -0.048 [-0.070, -0.025]
+[    139s]   저자 식별 top1 차이 | doc2vec_mix − LDA토픽: -0.033 [-0.049, -0.015]
+[    139s]   저자 식별 top10 차이 | doc2vec_mix − LDA토픽: -0.108 [-0.133, -0.079]
+[    139s]   저자 식별 top1 차이 | doc2vec_mix − doc2vec_inter: 0.004 [-0.004, 0.012]
+[    139s]   저자 식별 top10 차이 | doc2vec_mix − doc2vec_inter: 0.036 [0.022, 0.049]
+[    139s]   저자 식별 top1 차이 | 구종비율+doc2vec_mix − 구종비율: -0.056 [-0.074, -0.037]
+[    139s]   저자 식별 top10 차이 | 구종비율+doc2vec_mix − 구종비율: -0.162 [-0.190, -0.135]
+[    139s]   저자 식별 top1 차이 | 구종비율+doc2vec_inter − 구종비율+doc2vec_mix: 0.001 [-0.008, 0.011]
+[    139s]   저자 식별 top10 차이 | 구종비율+doc2vec_inter − 구종비율+doc2vec_mix: -0.026 [-0.039, -0.012]
+[    139s]   전·후반기 k=10 이웃 겹침 | doc2vec_mix: 0.374 [0.356, 0.391]
+[    139s]   전→후반기 자기 일치 top1 | doc2vec_mix: 0.450 [0.401, 0.496]
+[    139s]   전·후반기 k=10 이웃 겹침 | doc2vec_inter: 0.342 [0.324, 0.359]
+[    139s]   전→후반기 자기 일치 top1 | doc2vec_inter: 0.445 [0.394, 0.494]
+[    139s]   전·후반기 k=10 이웃 겹침 | 구종비율: 0.436 [0.417, 0.455]
+[    139s]   전→후반기 자기 일치 top1 | 구종비율: 0.462 [0.416, 0.509]
+[    139s]   전·후반기 k=10 이웃 겹침 | 구종×카운트비율: 0.358 [0.341, 0.375]
+[    139s]   전→후반기 자기 일치 top1 | 구종×카운트비율: 0.489 [0.440, 0.540]
+[    139s]   전·후반기 k=10 이웃 겹침 | 토큰빈도: 0.371 [0.355, 0.388]
+[    139s]   전→후반기 자기 일치 top1 | 토큰빈도: 0.321 [0.275, 0.365]
+[    139s]   전·후반기 k=10 이웃 겹침 | word2vec평균: 0.439 [0.421, 0.457]
+[    139s]   전→후반기 자기 일치 top1 | word2vec평균: 0.319 [0.273, 0.365]
+[    139s]   전·후반기 k=10 이웃 겹침 | 구종비율+doc2vec_mix: 0.404 [0.387, 0.421]
+[    139s]   전→후반기 자기 일치 top1 | 구종비율+doc2vec_mix: 0.484 [0.435, 0.530]
+[    139s]   전·후반기 k=10 이웃 겹침 | 구종비율+doc2vec_inter: 0.377 [0.360, 0.393]
+[    139s]   전→후반기 자기 일치 top1 | 구종비율+doc2vec_inter: 0.489 [0.436, 0.535]
+[    139s]   전·후반기 k=10 이웃 겹침 | LDA토픽: 0.372 [0.351, 0.392]
+[    139s]   전→후반기 자기 일치 top1 | LDA토픽: 0.328 [0.282, 0.372]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | doc2vec_mix: 0.588 [0.540, 0.637]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | doc2vec_inter: 0.560 [0.509, 0.606]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | 구종비율: 0.335 [0.284, 0.381]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | 구종×카운트비율: 0.422 [0.373, 0.471]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | 토큰빈도: 0.499 [0.450, 0.552]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | word2vec평균: 0.514 [0.465, 0.563]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | 구종비율+doc2vec_mix: 0.601 [0.555, 0.647]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | 구종비율+doc2vec_inter: 0.578 [0.527, 0.624]
+[    139s]   2025→2026 자기 일치 top1 (투수 391) | LDA토픽: 0.320 [0.274, 0.366]
+[    139s]   전→후반기 자기 일치 top1 차이 | doc2vec_mix − 구종비율: -0.012 [-0.071, 0.041]
+[    139s]   전→후반기 자기 일치 top1 차이 | doc2vec_mix − 토큰빈도: 0.129 [0.080, 0.175]
+[    139s]   전→후반기 자기 일치 top1 차이 | 구종비율+doc2vec_mix − 구종비율: 0.022 [-0.036, 0.075]
+[    139s]   전→후반기 자기 일치 top1 차이 | doc2vec_inter − doc2vec_mix: -0.005 [-0.049, 0.034]
+[    139s]   2025→2026 자기 일치 top1 차이 | doc2vec_mix − 구종비율: 0.253 [0.197, 0.309]
+[    139s]   2025→2026 자기 일치 top1 차이 | doc2vec_mix − 토큰빈도: 0.090 [0.041, 0.136]
+[    139s]   2025→2026 자기 일치 top1 차이 | 구종비율+doc2vec_mix − 구종비율: 0.266 [0.210, 0.322]
+[    139s]   2025→2026 자기 일치 top1 차이 | doc2vec_inter − doc2vec_mix: -0.028 [-0.064, 0.008]
+[    140s] 끝
