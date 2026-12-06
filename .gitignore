@@ -109,6 +109,12 @@
 !/outputs/pitch_lang/p*/*.csv
 !/outputs/pitch_lang/p*/*.png
 !/outputs/pitch_lang/p*/log.txt
+# 구위 쌍둥이 추천시스템 실험 (experiments/twin_reco_*.py). smoke/ 는 제외
+!/outputs/twin_reco/
+/outputs/twin_reco/*
+!/outputs/twin_reco/*.csv
+!/outputs/twin_reco/*.json
+!/outputs/twin_reco/log*.txt
 
 # 클라우드 운영 (GitHub Actions + HF 데이터셋 + Vercel)
 !/.github/
