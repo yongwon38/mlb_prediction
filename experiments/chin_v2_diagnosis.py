@@ -145,13 +145,13 @@ lg_tr = sm.AngleAdjustedStuffModel(lgb.LGBMRegressor(**lgb_params).fit(Xtr_frame
                                    vaa_default=getattr(v4, 'vaa_default', None))
 va_all['LGBM tr만'] = np.where(WASTE, np.nan, -lg_tr.predict(va_all[v4.input_features]))
 p_lg_tr = lg_tr.predict(va_rows[v4.input_features])
-rowsA = [{'모델': 'LGBM v4 (운영, tr+es 166,896구)', '학습 표본': len(tr_rows) + len(es_rows),
+rowsA = [{'모델': 'LGBM v4 (데이터 기준 모델, tr+es 166,896구)', '학습 표본': len(tr_rows) + len(es_rows),
           'ρ whiff': summary['rho_whiff']['LGBM v4'], 'RMSE': float(np.sqrt(np.mean((y_va - pred_va['LGBM v4']) ** 2)))},
          {'모델': 'LGBM v4 하이퍼파라미터, tr 만', '학습 표본': len(tr_rows),
           'ρ whiff': grho('LGBM tr만'),
           'RMSE': float(np.sqrt(np.mean((y_va - p_lg_tr) ** 2)))}]
 log('A1', rowsA[-1])
-# CHIN E02 학습 곡선 (λ = 운영 실험 선택값 0.1, 같은 학습 절차)
+# CHIN E02 학습 곡선 (λ = 본 실험(chin_v2_experiment)에서 es 로 고른 값 0.1, 같은 학습 절차)
 lam = {'s': 1e-3, 'o2': 0.1, 'o3': 0.3}
 ystd = lambda y: torch.tensor((y - Y_MEAN) / Y_STD, dtype=torch.float32)
 es = (Xes.to(DEV), Mes.to(DEV), ystd(y_es).to(DEV))

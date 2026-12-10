@@ -9,7 +9,7 @@ CHIN v2 단계 실험 (v1.0 → v1.1 → v2.0) vs LGBM v4 · HOF-Net-R P4 — �
        --device : auto = CUDA → MPS → CPU 순으로 쓸 수 있는 장치 (chin_v2.pick_device). 학습 텐서는 장치에 한 번만 올린다
 단계 : main (주효과만) · E01 v1.0 (+2차) · E02 v1.1 (+저랭크 3차) · E04a v2.0 (E02 + 맥락 게이트) · E04b v2.0 3차 대체형 (E01 + 게이트)
 규칙 : seed 42 단일 (시드 앙상블·공유 앙상블 없음). 정칙화 격자는 holdout(es) 에서만 고른다. 2026 은 평가에만 쓴다
-비교 : LGBM v4 = 운영 모델 그대로 (tr+es 로 학습됨), HOF-Net-R P4 = outputs/hofnet_r/hofnet_r_seed42.pt (재학습 없음). CHIN 은 tr 학습 · es early stopping
+비교 : LGBM v4 = 데이터 기준 모델 models/v4 그대로 (tr+es 로 학습됨), HOF-Net-R P4 seed 42 = 웹 기본(실제 운영) 모델 = outputs/hofnet_r/hofnet_r_seed42.pt (재학습 없음). CHIN 은 tr 학습 · es early stopping
 """
 import _root  # noqa: F401  프로젝트 루트 기준으로 실행 (experiments/_root.py)
 import argparse, json, os, sys, time, warnings
@@ -361,7 +361,7 @@ for st, m in models.items():
 log('게이트 진단', overlap)
 
 # ===========================================================================
-# 3. 점 예측 · 비교군 (LGBM v4 운영 모델, HOF-Net-R P4 seed 42 체크포인트)
+# 3. 점 예측 · 비교군 (LGBM v4 데이터 기준 모델, HOF-Net-R P4 seed 42 = 웹 기본 운영 모델 체크포인트)
 # ===========================================================================
 preds_va = {'LGBM v4': v4.predict(va_rows[v4.input_features])}
 ck = torch.load(os.path.join('outputs', 'hofnet_r', 'hofnet_r_seed42.pt'), map_location='cpu', weights_only=False)
