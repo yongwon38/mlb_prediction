@@ -5,6 +5,7 @@ import { Section } from "@/components/Panels";
 import ContribBars from "@/components/explain/ContribBars";
 import ExplainShell from "@/components/explain/ExplainShell";
 import { ReasonList } from "@/components/explain/Parts";
+import { NativeSections } from "@/components/explain/Native";
 import { ctxHref } from "@/lib/appState";
 import { fmtSigned, meanContrib, meanScore, mixReference, scored, topReasons } from "@/lib/explain";
 import { useExplainState } from "@/lib/useExplain";
@@ -42,6 +43,7 @@ export default function ExplainOverview() {
               <ReasonList reasons={reasons} />
             </Section>
           </div>
+          {lg.native && <NativeSections ps={ps} lg={lg} />}
           <div className="grid gap-3 sm:grid-cols-3">
             {SUBPAGES.map((k) => (
               <Link key={k} href={ctxHref(`/explain/${k}`, c, keep)} className="card p-5 flex items-center gap-3 group">

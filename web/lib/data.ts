@@ -130,13 +130,24 @@ export async function loadExplainPitches(season: number, id: number, m: ModelId 
   if (ex.n !== pitches.length) throw new Error(`explain file pitch count mismatch (${ex.n} / ${pitches.length})`);
   const pre = MODEL_FIELD[m] || "c"; // 기여 열 접두사 : 주 모델 c0.. / 대체 모델 h0..
   const groups = Object.keys(ex.cols).filter((k) => new RegExp(`^${pre}\\d+$`).test(k)).length;
+  // CHIN 고유 분해 (export_web_data.native_cols) : {pre}m0.. 주효과 · {pre}w0.. 헛스윙 경로 · {pre}xi/xv 상위 상호작용 · {pre}xr 나머지 (0.1점 단위)
+  const col = (k: string, i: number) => ((ex.cols[k]?.[i] as number | null) ?? 0) / 10;
+  const nTop = Object.keys(ex.cols).filter((k) => new RegExp(`^${pre}xi\\d+$`).test(k)).length;
+  const native = ex.cols[`${pre}m0`]
+    ? (i: number) => ({
+        main: Array.from({ length: groups }, (_, j) => col(`${pre}m${j}`, i)),
+        whiff: Array.from({ length: groups }, (_, j) => col(`${pre}w${j}`, i)),
+        top: Array.from({ length: nTop }, (_, t) => ({ set: ex.cols[`${pre}xi${t}`][i] as number, v: col(`${pre}xv${t}`, i) })).filter((x) => x.set !== null),
+        rest: col(`${pre}xr`, i),
+      })
+    : null;
   return {
     file,
     pitches: pitches.map((p, i) => {
       const c0 = ex.cols[`${pre}0`][i];
       const c = c0 === null ? null : Array.from({ length: groups }, (_, j) => (ex.cols[`${pre}${j}`][i] as number) / 10);
       const f = Object.fromEntries(EXPLAIN_FEATS.map((k) => [k, ex.cols[k]?.[i] ?? null]));
-      return { ...p, c, f };
+      return native ? { ...p, c, f, n: c === null ? null : native(i) } : { ...p, c, f };
     }),
   };
 }

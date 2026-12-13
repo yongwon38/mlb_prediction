@@ -1,5 +1,6 @@
 "use client";
 import Waterfall from "@/components/explain/Waterfall";
+import { ChinCaveatItems, NativePitchDetail } from "@/components/explain/Native";
 import { pitchColor } from "@/lib/colors";
 import { EXPLAIN_FEAT_KEYS, FEAT_INFO, GROUP_FEATS, fmtSigned, groupDetail, topReasons } from "@/lib/explain";
 import type { ExplainMethod, ExplainPitch, LeagueExplain } from "@/lib/types";
@@ -81,6 +82,7 @@ export function PitchDetail({ p, lg }: { p: ExplainPitch; lg: LeagueExplain }) {
       <p className="text-xs text-muted">
         {groupDetail([p], lg.groups.length - 1, lg, t)}: {t.common.points(fmtSigned(p.c![lg.groups.length - 1], 1))}
       </p>
+      {lg.native && <NativePitchDetail p={p} lg={lg} />}
     </div>
   );
 }
@@ -123,19 +125,22 @@ export function VariableGuide({ lg }: { lg: LeagueExplain }) {
 export function Caveats({ method }: { method: ExplainMethod }) {
   const c = useT().explain.caveats;
   const hof = method.startsWith("shapley"); // HOF-Net-R : 요인 그룹 Shapley
-  const name = { shap: c.shap, saabas: c.saabas, shapley: c.shapley, "shapley-sampled": c.shapleySampled, "shapley-mixed": c.shapleyMixed }[method];
+  const chin = method === "lfc"; // CHIN : 모델 고유 분해
+  const name = { shap: c.shap, saabas: c.saabas, shapley: c.shapley, "shapley-sampled": c.shapleySampled, "shapley-mixed": c.shapleyMixed, lfc: c.lfc }[method];
   return (
     <details className="card p-4 text-xs text-ink-2 leading-relaxed" open>
       <summary className="cursor-pointer font-semibold text-ink text-sm flex items-center gap-2"><Icon name="chevronRight" size={14} className="chev text-muted" />{c.summary}</summary>
       <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
         <li>
-          {hof ? c.c1aHof : c.c1a}
+          {chin ? c.c1aChin : hof ? c.c1aHof : c.c1a}
           <b>{name}</b>.{method === "saabas" && c.saabasNote}
           {hof && c.shapleyNote}
+          {chin && c.lfcNote}
           {c.c1b}
           <b>{c.c1c}</b>
-          {hof ? c.c1dHof : c.c1d}
+          {chin ? c.c1dChin : hof ? c.c1dHof : c.c1d}
         </li>
+        {chin && <ChinCaveatItems />}
         <li>{c.c2}</li>
         <li>{c.c3}</li>
         <li>{c.c4}</li>

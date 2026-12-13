@@ -11,6 +11,7 @@ on:
       - 'stuff_model.py'
       - 'hof_net.py'
       - 'hof_net_r.py'
+      - 'chin_model.py'
       - 'export_web_data.py'
       - 'export_sim_starts.py'
       - 'export_similar.py'

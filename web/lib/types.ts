@@ -7,7 +7,7 @@ export interface Meta {
   gameTypes: string[]; // 경기 유형 이름 (0 정규시즌 / 1 포스트시즌 / 2 시범경기)
   rounds: Record<string, string>; // Statcast game_type -> 라운드 이름
   importanceWeight: Record<string, number>;
-  models?: { id: "lgbm" | "hof"; version: string }[]; // 고를 수 있는 구위 모델 (없으면 lgbm 만)
+  models?: { id: "lgbm" | "hof" | "chin"; version: string }[]; // 고를 수 있는 구위 모델 (없으면 lgbm 만)
 }
 
 export interface PitcherEntry {
@@ -63,8 +63,35 @@ export interface League {
   explain?: LeagueExplain;
 }
 
-/** 기여 계산 방법 : LGBM = shap(TreeSHAP) / saabas(근사), HOF = shapley(요인 그룹 Shapley) / shapley-sampled(순열 표본 근사) / shapley-mixed(일부 근사) */
-export type ExplainMethod = "shap" | "saabas" | "shapley" | "shapley-sampled" | "shapley-mixed";
+/** 기여 계산 방법 : LGBM = shap(TreeSHAP) / saabas(근사), HOF = shapley(요인 그룹 Shapley) / shapley-sampled(순열 표본 근사) / shapley-mixed(일부 근사),
+ *  CHIN = lfc (모델 고유 항 분해 : 학습 배경 투구 평균 기준, CHIN-XAI) */
+export type ExplainMethod = "shap" | "saabas" | "shapley" | "shapley-sampled" | "shapley-mixed" | "lfc";
+
+/** CHIN 고유 분해 리그 집계 (점수 단위 평균). sets = 상호작용 요인 집합 (그룹 내부 8 · 그룹 쌍 28 · 그룹 3개 56) */
+export interface NativeSummary {
+  n: number;
+  main: number[]; // 그룹별 주효과 몫
+  whiff: number[]; // 그룹별 헛스윙 경로 몫 (나머지 = 타구 억제 경로)
+  setMean: number[]; // 집합별 상호작용 평균
+  setAbs: number[]; // 집합별 상호작용 평균 절댓값
+}
+export interface LeagueNative {
+  sets: string[];
+  setGroups: number[][]; // 집합을 이루는 요인 그룹 번호 (길이 1 = 그룹 내부 상호작용)
+  baseline: string;
+  nRefs: number;
+  top: number; // 투구별로 남긴 상위 상호작용 수
+  overall: NativeSummary;
+  pitchTypes: Record<string, NativeSummary>;
+}
+
+/** CHIN 투구별 고유 분해 (점) : 그룹별 주효과 · 헛스윙 경로 몫, 상위 상호작용 집합, 나머지 상호작용 합 */
+export interface NativePitch {
+  main: number[];
+  whiff: number[];
+  top: { set: number; v: number }[];
+  rest: number;
+}
 
 /** 구위 산출 근거 : 리그 기준 */
 export interface LeagueExplain {
@@ -74,6 +101,7 @@ export interface LeagueExplain {
   overall: number[]; // 리그 전체 평균 그룹 기여
   pitchTypes: Record<string, { n: number; feat: Record<string, number | null>; contrib: number[] }>;
   method?: ExplainMethod; // 기여 계산 방법
+  native?: LeagueNative; // CHIN 고유 분해 집계
 }
 
 /** 설명 페이지 전용 투수 파일 (투수 파일과 같은 투구 순서) */
@@ -87,6 +115,7 @@ export interface ExplainFile {
 export interface ExplainPitch extends Pitch {
   c: number[] | null;
   f: Record<string, number | null>;
+  n?: NativePitch | null; // CHIN 고유 분해 (그 외 모델 없음)
 }
 
 export interface PitcherFile {

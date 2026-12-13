@@ -14,6 +14,8 @@
 !/hof_net.py
 !/hof_net_r.py
 !/build_hof_web_model.py
+!/chin_model.py
+!/build_chin_web_model.py
 !/export_sim_model.py
 !/export_sim_starts.py
 !/export_similar.py
@@ -145,6 +147,10 @@
 /models/hof_r/*
 !/models/hof_r/*.joblib
 !/models/hof_r/*.json
+!/models/chin/
+/models/chin/*
+!/models/chin/*.joblib
+!/models/chin/*.json
 # 기획서·검토 보고서 (기획서 markdown + 보고서 PDF, 참고문헌 PDF·명세 xlsx 는 제외)
 !/docs/
 /docs/*

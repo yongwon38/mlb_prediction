@@ -22,7 +22,7 @@ import tarfile
 import data_store as ds
 
 STATUS_FILE = 'data_status.json'
-WEB_CODE = ['export_web_data.py', 'export_sim_starts.py', 'export_similar.py', 'stuff_pipeline.py', 'stuff_model.py', 'hof_net.py', 'hof_net_r.py']    # 웹 산출물에 영향을 주는 코드
+WEB_CODE = ['export_web_data.py', 'export_sim_starts.py', 'export_similar.py', 'stuff_pipeline.py', 'stuff_model.py', 'hof_net.py', 'hof_net_r.py', 'chin_model.py']    # 웹 산출물에 영향을 주는 코드
 
 
 def _out(**kv):
@@ -163,7 +163,7 @@ def cmd_shap_plan(args):
     """shap 워크플로 계획 : 모델 × 시즌 × 조각 작업 목록 (JSON)
     - 시즌을 주면 그 시즌, 아니면 모델별 캐시 없는 시즌 + 대체 모델은 현재 시즌(매일 근사로 채운 투구를 정확값으로)"""
     ew = _ew()
-    models = json.loads(args.models) if args.models else [ew.MODEL_VERSION] + [ew.ALT_MODELS[k] for k in ew.available_alts()]
+    models = json.loads(args.models) if args.models else [ew.MODEL_VERSION] + ew.shap_alts()
     data = {f.split('/')[1] for f in ds.store().list('statcast/')}
     plan = {}
     for m in models:
@@ -183,9 +183,9 @@ def cmd_shap_plan(args):
 
 
 def cmd_models(args):
-    """웹에 쓰는 모델 버전 목록 (주 모델 + 파일이 있는 대체 모델, JSON) — 워크플로의 모델 루프용"""
+    """SHAP 캐시를 쓰는 모델 버전 목록 (주 모델 + 파일이 있는 대체 모델, 고유 분해 CHIN 제외, JSON) — 워크플로의 모델 루프용"""
     ew = _ew()
-    _out(models=json.dumps([ew.MODEL_VERSION] + [ew.ALT_MODELS[k] for k in ew.available_alts()]))
+    _out(models=json.dumps([ew.MODEL_VERSION] + ew.shap_alts()))
 
 
 PATTERN_PREFIX = 'pitch_lang/'

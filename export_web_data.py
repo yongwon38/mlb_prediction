@@ -47,11 +47,15 @@ MODELS = {
 }
 # HOF-Net-R P4 (ZIB) 시드 앙상블 (build_hof_web_model.py). 입력은 v4 와 같고 근거는 요인 그룹 Shapley (hof_net_r.HOFNetRStuffModel)
 MODELS['hof_r'] = {**MODELS['v4'], 'dir': os.path.join('models', 'hof_r'), 'outputs': os.path.join('outputs', 'hof_r')}
+# CHIN v3.1-Lite E20-F (build_chin_web_model.py). 입력은 v4 와 같고 근거는 고유 분해 LFC (chin_model.ChinStuffModel, SHAP 캐시 없음)
+MODELS['chin'] = {**MODELS['v4'], 'dir': os.path.join('models', 'chin'), 'outputs': os.path.join('outputs', 'chin')}
 CFG = MODELS[MODEL_VERSION]
 # 웹에서 고를 수 있는 대체 모델 : 웹 id -> 버전. 주 모델(MODEL_VERSION)은 웹 id 'lgbm'
 # 대체 모델의 점수·근거는 같은 투수 파일에 접미사 필드로(p/ : sh, e/ : h0..), 집계 파일은 {이름}.{웹 id}.json 으로 저장
-ALT_MODELS = {'hof': 'hof_r'}
-ALT_FIELD = {'hof': 'h'}    # 투수 파일 필드 접두사 (점수 s -> sh, 기여 c0 -> h0)
+ALT_MODELS = {'hof': 'hof_r', 'chin': 'chin'}
+ALT_FIELD = {'hof': 'h', 'chin': 'k'}    # 투수 파일 필드 접두사 (점수 s -> sh, 기여 c0 -> h0)
+NATIVE_EXPLAIN = {'chin'}    # 기여를 모델이 직접 계산하는 대체 모델 (SHAP 캐시 · shap 워크플로 대상 아님)
+NATIVE_TOP = 3    # 고유 분해 모델 (explain_native) : 투구별로 남길 상위 상호작용 집합 수
 
 # 2024 ~ 현재 시즌 (3월 1일에 새 시즌 자동 추가). 로컬 pkl 이 없으면 온라인 저장소(data_store)에서 읽는다
 SEASONS = {y: 'games_25_final.pkl' if y == 2025 else f'games_{y % 100}.pkl'
@@ -197,17 +201,89 @@ def explain_contrib(model, scaler, X, pred, score, season, keys, ver=MODEL_VERSI
         method = model.method(exact=False)
     assert np.abs(base + contrib.sum(axis=1) - pred).max() < 1e-6, '기여 합 != 예측'
     S0 = float(scaler.transform([base])[0])
-    # 분모는 기여 합 자체 (= pred - base, 1e-6 이내). float32 모델(HOF)의 잔차가 k 로 증폭돼 점수 가법성이 깨지지 않게 한다
-    diff = contrib.sum(axis=1)
-    h = 2e-3
-    deriv = (scaler.transform(pred + h) - scaler.transform(pred - h)) / (2 * h)
-    near = np.abs(diff) < 1e-4
-    k = np.where(near, deriv, (score - S0) / np.where(near, 1.0, diff))
+    k, near = score_factor(scaler, pred, score, S0, contrib.sum(axis=1))
     # 모델에 없는 피처(예 : v3 의 궤적 초기값)는 그룹에서 빠진다. 위치 열(plate_z 등)은 기여 0 이라 어느 그룹에도 넣지 않는다
     c = np.column_stack([contrib[:, [feats.index(f) for f in fs if f in feats]].sum(axis=1) for _, fs in EXPLAIN_GROUPS]) * k[:, None]
     err = np.abs(S0 + c.sum(axis=1) - score)[~near]
     assert err.max() < 1e-6, f'기여도 가법성 오차 {err.max()}'
     return c, S0, method
+
+
+def score_factor(scaler, pred, score, S0, diff):
+    """예측 단위 기여 -> 점수 단위 비례 계수 k = (s - S0) / Σ기여. 분모는 기여 합 자체 (= pred - base, 1e-6 이내) :
+    float32 모델(HOF)의 잔차가 k 로 증폭돼 점수 가법성이 깨지지 않게 한다. 기준값 근처 (|Σ| < 1e-4) 는 스케일러 수치 미분"""
+    h = 2e-3
+    deriv = (scaler.transform(pred + h) - scaler.transform(pred - h)) / (2 * h)
+    near = np.abs(diff) < 1e-4
+    return np.where(near, deriv, (score - S0) / np.where(near, 1.0, diff)), near
+
+
+def native_cols(key):
+    """고유 분해 모델의 추가 열 : 그룹 주효과 몫 m · 헛스윙 경로 몫 w · 상위 상호작용 집합 id xi · 값 xv · 나머지 상호작용 합 xr"""
+    G = len(EXPLAIN_GROUPS)
+    return ([f'{key}_m{j}' for j in range(G)] + [f'{key}_w{j}' for j in range(G)] + [f'{key}_xi{t}' for t in range(NATIVE_TOP)]
+            + [f'{key}_xv{t}' for t in range(NATIVE_TOP)] + [f'{key}_xr'])
+
+
+def explain_native_contrib(model, scaler, X, pred, score, agg_mask, pitch_type, chunk=131072):
+    """CHIN 고유 분해 (model.explain_native : LFC · 주효과 · 경로 · 상호작용 집합 LIC, 예측 단위) -> 점수 단위 (같은 k 로 비례 배분).
+    반환 : (그룹 LFC (n, G), S0, 방법, 추가 열 {이름: 배열}, 리그 집계 dict)
+    리그 집계 = agg_mask (정규시즌 · 점수 대상) 투구의 구종별 · 전체 평균 (주효과 몫, 헛스윙 경로 몫, 집합별 LIC 평균 · 평균 절댓값)"""
+    G = len(EXPLAIN_GROUPS)
+    assert [g for g, _ in model.groups] == [g for g, _ in EXPLAIN_GROUPS], '모델 그룹 순서 != EXPLAIN_GROUPS'
+    base = model.base
+    S0 = float(scaler.transform([base])[0])
+    n = len(X)
+    c = np.zeros((n, G))
+    extra = {k: np.full(n, np.nan) for k in [f'm{j}' for j in range(G)] + [f'w{j}' for j in range(G)]
+             + [f'xi{t}' for t in range(NATIVE_TOP)] + [f'xv{t}' for t in range(NATIVE_TOP)] + ['xr']}
+    pts = sorted(set(pitch_type[agg_mask]))
+    pidx = {t: i for i, t in enumerate(pts)}
+    names = None
+    acc = None
+    for i in range(0, n, chunk):
+        sl = slice(i, min(n, i + chunk))
+        e = model.explain_native(X.iloc[sl])
+        assert np.abs(e['base'] + e['lfc'].sum(axis=1) - pred[sl]).max() < 1e-6, '기여 합 != 예측'
+        k, near = score_factor(scaler, pred[sl], score[sl], S0, e['lfc'].sum(axis=1))
+        cg = e['lfc_g'] * k[:, None]
+        err = np.abs(S0 + cg.sum(axis=1) - score[sl])[~near]
+        assert err.size == 0 or err.max() < 1e-6, f'기여도 가법성 오차 {err.max()}'
+        c[sl] = cg
+        main, whiff, lic = e['main_g'] * k[:, None], e['lfc_w_g'] * k[:, None], e['lic'] * k[:, None]
+        names = e['set_names']
+        for j in range(G):
+            extra[f'm{j}'][sl] = main[:, j]
+            extra[f'w{j}'][sl] = whiff[:, j]
+        top = np.argsort(-np.abs(lic), axis=1)[:, :NATIVE_TOP]
+        tv = np.take_along_axis(lic, top, axis=1)
+        for t in range(NATIVE_TOP):
+            extra[f'xi{t}'][sl] = top[:, t]
+            extra[f'xv{t}'][sl] = tv[:, t]
+        extra['xr'][sl] = lic.sum(axis=1) - tv.sum(axis=1)
+        if acc is None:
+            P, S = len(pts) + 1, lic.shape[1]
+            acc = {'n': np.zeros(P), 'main': np.zeros((P, G)), 'whiff': np.zeros((P, G)), 'set': np.zeros((P, S)), 'abs': np.zeros((P, S))}
+        m = agg_mask[sl]
+        code = np.array([pidx.get(t, -1) for t in pitch_type[sl]])
+        rows = np.flatnonzero(m)
+        for slot, sel in [(len(pts), rows)] + [(q, rows[code[rows] == q]) for q in range(len(pts))]:
+            acc['n'][slot] += len(sel)
+            acc['main'][slot] += main[sel].sum(0)
+            acc['whiff'][slot] += whiff[sel].sum(0)
+            acc['set'][slot] += lic[sel].sum(0)
+            acc['abs'][slot] += np.abs(lic[sel]).sum(0)
+    league = None
+    if acc is not None:
+        def summ(slot):
+            nn = max(acc['n'][slot], 1)
+            return {'n': int(acc['n'][slot]), 'main': [_num(v, 3) for v in acc['main'][slot] / nn],
+                    'whiff': [_num(v, 3) for v in acc['whiff'][slot] / nn], 'setMean': [_num(v, 3) for v in acc['set'][slot] / nn],
+                    'setAbs': [_num(v, 3) for v in acc['abs'][slot] / nn]}
+        league = {'sets': names, 'setGroups': [list(s) for s in model.inter_sets], 'baseline': 'train_background',
+                  'nRefs': int(len(model.refs)), 'top': NATIVE_TOP, 'overall': summ(len(pts)),
+                  'pitchTypes': {t: summ(q) for t, q in pidx.items()}}
+    return c, S0, model.method(exact=False), extra, league
 
 
 # ---------------------------------------------------------------------------
@@ -254,14 +330,22 @@ def score_season(df, model, scaler, season, alts=None):
     d['stuff_score'] = scaler.transform(pred)
     c, S0, method = explain_contrib(model, scaler, d[CFG['features']], pred, d['stuff_score'].to_numpy(), season, d[KEY])
     d[EXPLAIN_COLS] = c
-    info = {'lgbm': (S0, method)}
+    info = {'lgbm': (S0, method, None)}
+    scored_all = ~sp.is_unscored(d) if CFG['drop_waste'] else np.ones(len(d), bool)
     for key, (m_, sc_, ver) in (alts or {}).items():
         scol, ecols = alt_cols(key)
         p_ = m_.predict(d[MODELS[ver]['features']])
         d[scol] = sc_.transform(p_)
-        c_, S0_, method_ = explain_contrib(m_, sc_, d[MODELS[ver]['features']], p_, d[scol].to_numpy(), season, d[KEY], ver)
+        native = None
+        if hasattr(m_, 'explain_native'):    # CHIN : 고유 분해 (그룹 LFC + 주효과 · 경로 · 상호작용)
+            agg = np.asarray(scored_all) & (d['game_type'] == 'R').to_numpy()
+            c_, S0_, method_, extra, native = explain_native_contrib(m_, sc_, d[MODELS[ver]['features']], p_, d[scol].to_numpy(), agg,
+                                                                     d['pitch_type'].astype(str).to_numpy())
+            d = d.assign(**{f'{key}_{nm}': v for nm, v in extra.items()})
+        else:
+            c_, S0_, method_ = explain_contrib(m_, sc_, d[MODELS[ver]['features']], p_, d[scol].to_numpy(), season, d[KEY], ver)
         d[ecols] = c_
-        info[key] = (S0_, method_)
+        info[key] = (S0_, method_, native)
         print(f'  {key}({ver}) : 근거 {method_}, 기준 S0 {S0_:.2f}')
     if CFG['drop_waste']:
         scored = ~sp.is_unscored(d)
@@ -276,7 +360,7 @@ def score_season(df, model, scaler, season, alts=None):
         for key in (alts or {}):
             scol, ecols = alt_cols(key)
             d[scol] = d[scol].where(scored)
-            d.loc[~scored, ecols] = np.nan
+            d.loc[~scored, ecols + [c for c in native_cols(key) if c in d.columns]] = np.nan
     for col in sp.STUFF_CAT_FEATURES:
         d[col] = d[col].astype(str)
     return d, info
@@ -554,6 +638,10 @@ def explain_payload(g):
     for k in ALT_MODELS:
         if alt_cols(k)[0] in g.columns:
             cols.update({f'{ALT_FIELD[k]}{j}': _arr(g[col] * 10, 0) for j, col in enumerate(alt_cols(k)[1])})
+        if f'{k}_m0' in g.columns:    # 고유 분해 : km0.. 주효과 몫, kw0.. 헛스윙 경로 몫, kxi/kxv 상위 상호작용 집합 id · 값, kxr 나머지 (0.1점 단위)
+            for col in native_cols(k):
+                nm = col[len(k) + 1:]
+                cols[f'{ALT_FIELD[k]}{nm}'] = _arr(g[col], 0) if nm.startswith('xi') else _arr(g[col] * 10, 0)
     cols.update({k: _arr(g[src], nd) for k, (src, nd) in EXPLAIN_FEATS.items()})
     return {'id': int(g['pitcher'].iloc[0]), 'n': int(len(g)), 'cols': cols}
 
@@ -768,7 +856,7 @@ def export_season(season, path, model, scaler, alts=None):
     print(f'[{season}] {path}')
     raw = sp.load_season(path, year=season)
     d, info = score_season(raw, model, scaler, season, alts)
-    S0, method = info['lgbm']
+    S0, method, _ = info['lgbm']
     score_cols = {'lgbm': 'stuff_score', **{k: alt_cols(k)[0] for k in (alts or {})}}
     print(f'  전체 {len(raw):,}구 -> {len(d):,}구 (점수 없음 {d["stuff_score"].isna().sum():,}), '
           f'투수 {d["pitcher"].nunique():,}명, 유형별 ' +
@@ -851,6 +939,8 @@ def export_season(season, path, model, scaler, alts=None):
         lg_m = league_payload(regm, valid_start)
         lg_m['explain'] = explain_league(regm, info[key][0])
         lg_m['explain']['method'] = info[key][1]
+        if info[key][2] is not None:
+            lg_m['explain']['native'] = info[key][2]
         dump(lg_m, os.path.join(out, f'league{sfx}.json'))
         dump({'byGt': summary_payload(dm, pitchers[key], gm, pm)}, os.path.join(out, f'summary{sfx}.json'))
         if key == 'lgbm':
@@ -892,6 +982,11 @@ def main():
 def available_alts():
     """ALT_MODELS 중 모델 파일이 있는 웹 id 목록"""
     return [k for k, ver in ALT_MODELS.items() if os.path.exists(os.path.join(MODELS[ver]['dir'], sm.MODEL_FILE))]
+
+
+def shap_alts():
+    """SHAP 기여 캐시를 쓰는 대체 모델 버전 (고유 분해 모델 제외) — ops.py 의 shap · models 목록"""
+    return [ALT_MODELS[k] for k in available_alts() if k not in NATIVE_EXPLAIN]
 
 
 def load_alt_models():

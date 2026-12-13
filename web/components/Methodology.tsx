@@ -17,7 +17,7 @@ export default function Methodology() {
         <li>{m.s1}</li>
         <li>{m.s2}</li>
         <li>
-          {model === "hof" ? m.s3aHof : m.s3a} <b>{m.s3b}</b> {m.s3c}
+          {model === "chin" ? m.s3aChin : model === "hof" ? m.s3aHof : m.s3a} <b>{m.s3b}</b> {m.s3c}
         </li>
         <li>{m.s4}</li>
         <li>{m.s5}</li>
