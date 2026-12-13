@@ -348,3 +348,104 @@ def calib(y, p, bins=10):
     idx = np.clip(np.searchsorted(q, p, side='right') - 1, 0, bins - 1)
     ece = sum(abs(y[idx == i].mean() - p[idx == i].mean()) * (idx == i).mean() for i in range(bins) if (idx == i).any())
     return b, ece
+
+
+# ---------------------------------------------------------------------------
+# A3 : 궤적 · 터널링 · 행동 모델 입력 (surprise)
+# ---------------------------------------------------------------------------
+# Statcast CSV 에는 y = 50 ft 위치 (x0 · z0) 가 없다 -> 홈플레이트 앞면 위치 (plate_x · plate_z) 를 기준점으로
+# 등가속 궤적을 거꾸로 맞춘다. 릴리스 위치 (release_pos_x · z, y = 60.5 − extension) 재구성으로 검증 (QA)
+Y50, Y_PLATE, Y_DECISION, T_BEFORE = 50.0, 17 / 12, 23.8, 0.150
+
+
+def _t_at_y(vy0, ay, y):
+    """y = 50 ft 시점 기준, 공이 y 에 있는 시각 (초). y > 50 이면 음수"""
+    vy = -np.sqrt(vy0 ** 2 - 2 * ay * (Y50 - y))
+    return (vy - vy0) / ay
+
+
+def traj_points(df):
+    """투구별 궤적 요약 : 결정 평면 · 도착 150ms 전 · 홈 · 릴리스의 (x, z), 비행 시간, 릴리스 직후 방향각"""
+    vx0, vy0, vz0 = (df[c].to_numpy(float) for c in ('vx0', 'vy0', 'vz0'))
+    ax, ay, az = (df[c].to_numpy(float) for c in ('ax', 'ay', 'az'))
+    tp = _t_at_y(vy0, ay, Y_PLATE)
+    x50 = df['plate_x'].to_numpy(float) - vx0 * tp - 0.5 * ax * tp ** 2
+    z50 = df['plate_z'].to_numpy(float) - vz0 * tp - 0.5 * az * tp ** 2
+
+    def pos(t):
+        return x50 + vx0 * t + 0.5 * ax * t ** 2, z50 + vz0 * t + 0.5 * az * t ** 2
+    y_rel = 60.5 - df['release_extension'].to_numpy(float)
+    tr = _t_at_y(vy0, ay, y_rel)
+    td = _t_at_y(vy0, ay, Y_DECISION)
+    out = {}
+    out['xd'], out['zd'] = pos(td)
+    out['x150'], out['z150'] = pos(tp - T_BEFORE)
+    out['xp'], out['zp'] = df['plate_x'].to_numpy(float), df['plate_z'].to_numpy(float)
+    out['xr'], out['zr'] = pos(tr)
+    out['yr'] = y_rel
+    out['flight'] = tp - tr                                   # 릴리스 -> 홈 (초)
+    vyr = vy0 + ay * tr
+    out['ang_h'] = np.degrees(np.arctan2(vx0 + ax * tr, -vyr))
+    out['ang_v'] = np.degrees(np.arctan2(vz0 + az * tr, -vyr))
+    return pd.DataFrame(out, index=df.index)
+
+
+TUN_LAGS = (1, 2)
+
+
+def tunnel_features(df):
+    """같은 타석 lag 1 · 2 와의 궤적 분리 : early (23.8ft 평면 / 150ms 전) · late (홈) 거리, 증가량, 비행시간 · 릴리스 · 초기각 차"""
+    o = df.sort_values(['game_pk', 'at_bat_number', 'pitch_number'], kind='mergesort')
+    tp = traj_points(o)
+    pa = o['pa'].to_numpy()
+    f = pd.DataFrame(index=o.index)
+    for L in TUN_LAGS:
+        same = np.zeros(len(o), bool)
+        same[L:] = pa[L:] == pa[:-L]
+
+        def d(c):
+            v = tp[c].to_numpy()
+            r = np.full(len(v), np.nan)
+            r[L:] = v[L:] - v[:-L]
+            return np.where(same, r, np.nan)
+        early = np.hypot(d('xd'), d('zd'))
+        e150 = np.hypot(d('x150'), d('z150'))
+        late = np.hypot(d('xp'), d('zp'))
+        f[f'tun_early_m{L}'] = early
+        f[f'tun_late_m{L}'] = late
+        f[f'tun_growth_m{L}'] = late - early
+        f[f'tun_dtime_m{L}'] = d('flight') * 1000
+        f[f'tun_drel_m{L}'] = np.sqrt(d('xr') ** 2 + d('zr') ** 2 + d('yr') ** 2)
+        f[f'tun_dang_m{L}'] = np.hypot(d('ang_h'), d('ang_v'))
+        f[f't150_early_m{L}'] = e150
+        f[f't150_growth_m{L}'] = late - e150
+    return f.reindex(df.index)
+
+
+TUN23 = [f'tun_{k}_m{L}' for L in TUN_LAGS for k in ('early', 'late', 'growth', 'dtime', 'drel', 'dang')]
+TUN150 = [f't150_{k}_m{L}' for L in TUN_LAGS for k in ('early', 'growth')] + \
+         [f'tun_{k}_m{L}' for L in TUN_LAGS for k in ('late', 'dtime', 'drel', 'dang')]
+
+
+def usage_asof(df):
+    """투수 as-of 구종 사용률 (전체 · 상대 타자 손별), 전일까지 누적"""
+    n_pt = len(PLG.PT_GROUPS)
+    ind = pd.DataFrame({f'u{p}': (df['pt'].to_numpy() == p) * 1.0 for p in range(n_pt)})
+    ind['pitcher'], ind['b_hand'], ind['game_date'], ind['n'] = df['pitcher'].to_numpy(), df['b_hand'].to_numpy(), \
+        df['game_date'].to_numpy(), 1.0
+    cols = [f'u{p}' for p in range(n_pt)] + ['n']
+    out = pd.DataFrame(index=df.index)
+    for tag, keys in (('all', ['pitcher']), ('hand', ['pitcher', 'b_hand'])):
+        a = _asof(ind, keys, cols)
+        n = a[:, -1]
+        with np.errstate(invalid='ignore', divide='ignore'):
+            for p in range(n_pt):
+                out[f'use_{tag}_{p}'] = np.where(n > 0, a[:, p] / n, np.nan)
+        out[f'use_{tag}_n'] = n
+    return out
+
+
+BEH_FEATURES = R1_CTX + [f'{c}_m{L}' for L in LAGS for c in ('pt', 'leaf', 'iz')] + \
+    [f'use_{t}_{p}' for t in ('all', 'hand') for p in range(len(PLG.PT_GROUPS))] + ['use_all_n', 'use_hand_n']
+BEH_CATEGORICAL = ['count_id', 'runners'] + [f'pt_m{L}' for L in LAGS] + [f'leaf_m{L}' for L in LAGS]
+SURPRISE = ['sur_bits', 'sur_entropy', 'sur_rel']
