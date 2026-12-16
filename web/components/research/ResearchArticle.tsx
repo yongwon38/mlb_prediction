@@ -200,6 +200,8 @@ export default function ResearchArticle() {
   const T = t.research;
   const M = T.models;
   const ptName = (x: string) => t.pattern.pt[x as keyof typeof t.pattern.pt] ?? x;
+  // FanGraphs 구종 : FA = 포심, SL = 슬라이더 + 스위퍼
+  const fgPt = (x: string) => (x === "SL" ? T.fgSlider : ptName(x === "FA" ? "FF" : x));
   // CHIN 그룹 순서 = EXPLAIN_GROUPS, 마지막 그룹은 투구손만 (구종 이름은 입력이 아님)
   const gName = (i: number) => (i === t.groups.length - 1 ? t.handOnly : t.groups[i]);
   const titles = [T.s1Title, T.s2Title, T.s3Title, T.s4Title, T.s5Title, T.s6Title, T.s7Title, T.s8Title, T.s9Title, T.limitTitle, T.reproTitle];
@@ -365,16 +367,29 @@ export default function ResearchArticle() {
         <P>{T.benchIntro(R)}</P>
         <Table
           head={T.benchHead}
-          rows={(["stuffPlus", "bot", "lgbm", "chin", "w", "c"] as const).map((k) => [
+          rows={(["stuffPlus", "bot", "lgbm", "chin", "w", "c", "pi", "mu"] as const).map((k) => [
             T.benchRows[k],
             ...R.benchmark.within[k].map((x) => ciCell(x)),
           ])}
           hi={[3]}
-          sep={[3]}
+          sep={[3, 6]}
           dense
           caption={T.benchCaption(R)}
         />
         <P>{T.benchRead(R)}</P>
+        <H3>{T.benchPairsTitle}</H3>
+        <P>{T.benchPairs1(R)}</P>
+        <Table
+          head={T.benchPairsHead}
+          rows={R.benchmark.pairs.rows.flatMap((p) =>
+            [p.w, p.c].map((x, i) => [`${x.name} · ${fgPt(p.pt)}`, T.benchLean[i], x.sp, f1(x.stuff), sg(x.w), sg(x.c), pc(x.whiff), `${r3(x.xc)} (${x.bip})`]),
+          )}
+          sep={[2, 4]}
+          dense
+          caption={T.benchPairsCaption(R)}
+        />
+        <P>{T.benchPairs2(R)}</P>
+        <P>{T.benchCase(R)}</P>
         <P>{T.stabIntro}</P>
         <Table
           head={T.stabHead}
@@ -523,6 +538,14 @@ export default function ResearchArticle() {
           caption={T.ptCaption}
         />
         <P>{T.s8b(R)}</P>
+        <P>{T.s8out(R)}</P>
+        <Table
+          head={T.byTypeHead}
+          rows={R.benchmark.byType.map((x) => [fgPt(x.pt), ...[x.chin, x.lgbm, x.sp, x.whiff, x.xc, x.rv].map((c) => Math.round(c[0] * 100))])}
+          hi={[R.benchmark.byType.findIndex((x) => x.pt === "SI")]}
+          dense
+          caption={T.byTypeCaption(R)}
+        />
         <P>{T.s8c(R)}</P>
         <P>{T.s8d(R)}</P>
         <Table

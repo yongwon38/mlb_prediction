@@ -11,8 +11,11 @@ SABR 원고 v2 외부 벤치마크 (피드백 6-C) : FanGraphs Stuff+ · Pitchin
 - 통계 : 전체 Spearman ρ, 구종 안 ρ (구종별 백분위 순위에서 구종 평균을 뺀 상관, v2 와 같은 방법),
         Stuff+ (또는 botStf) 를 고정한 구종 안 부분 상관, 같은 구종 · 비슷한 Stuff+ 칸 안에서 경로 상위 절반 vs 하위 절반.
         95% 구간 = 투수 군집 bootstrap 1,000회, seed 42.
-- 산출 (집계값만, FanGraphs 원값은 저장하지 않음) : outputs/sabr_v2/benchmark_fg_2026.csv, benchmark_fg_partial_2026.csv,
+- 산출 (집계값 위주, FanGraphs 원자료는 저장하지 않음) : outputs/sabr_v2/benchmark_fg_2026.csv, benchmark_fg_partial_2026.csv,
         benchmark_fg_bins_2026.csv, benchmark_fg_summary.json
+- v2.1 추가 : benchmark_fg_by_type_2026.csv (구종 간 위치, 백분위 구종 평균 = 싱커 질문),
+        benchmark_fg_pairs_2026.csv (Stuff+ 가 같은 쌍 중 글에 싣는 3쌍), summary.json pairs · cases.
+        원값 인용은 글에 싣는 공 10개(쌍 6 + 사례 4)의 Stuff+ · PitchingBot 값뿐이며 출처를 밝힌다.
 
 실행 : python experiments/sabr_benchmark_fg.py [엑셀 경로]   (프로젝트 루트, anaconda3 python)
 """
@@ -195,9 +198,77 @@ Q.to_csv(os.path.join(OUT, 'benchmark_fg_bins_2026.csv'), index=False, encoding=
 print(P.round(3).to_string())
 print(Q.round(4).to_string())
 
+# ---------------------------------------------------------------- v2.1 (1) 구종 간 위치 : 매칭 그룹 전체 중 백분위의 구종 평균 (싱커 질문)
+# 높을수록 좋음 (xwOBAcon 은 뒤집음). 그룹 하나 = 투수×구종 하나 (투구 수 가중 없음). CI = 투수 bootstrap 에서 백분위를 다시 매김.
+PTS = ['SI', 'FC', 'FA', 'CH', 'CU', 'SL', 'FS', 'KC']
+PC = [('stuff', True), ('lgbm', True), ('stuff_plus', True), ('botstf', True), ('whiff%', True), ('xc', False), ('rv', True)]
+
+
+def _bytype(s):
+    t = pd.DataFrame({c: (s[c].rank(pct=True) if hi else 1 - s[c].rank(pct=True) + 1 / s[c].notna().sum()) for c, hi in PC})
+    t['pt'] = s['pt'].values
+    return t.groupby('pt')[[c for c, _ in PC]].mean().reindex(PTS).to_numpy().ravel()
+
+
+bt = _bytype(B)
+blo, bhi = pitcher_boot(B, _bytype)
+BT = pd.DataFrame([dict(pt=p, score=c, mean_pct=bt[i * len(PC) + j], lo=blo[i * len(PC) + j], hi=bhi[i * len(PC) + j],
+                        groups=int((B['pt'] == p).sum())) for i, p in enumerate(PTS) for j, (c, _) in enumerate(PC)])
+BT.to_csv(os.path.join(OUT, 'benchmark_fg_by_type_2026.csv'), index=False, encoding='utf-8-sig')
+with pd.option_context('display.width', 200):
+    print(BT.pivot(index='pt', columns='score', values='mean_pct').reindex(PTS)[[c for c, _ in PC]].round(3).to_string())
+
+# ---------------------------------------------------------------- v2.1 (2) Stuff+ 가 같은 쌍 : CHIN 경로 구성이 결과를 가르는가 (설명용)
+# 같은 구종, 둘 다 300구+, |ΔStuff+| ≤ 1, |ΔCHIN| ≤ 3. R = whiff path − contact path, 큰 쪽 = whiff 쪽.
+L = B[B['n'] >= 300].reset_index(drop=True).copy()
+L['R'] = L['whiff_path'] - L['contact_path']
+pr = []
+for p, g in L.groupby('pt'):
+    ix = g.index.to_numpy()
+    for a_ in range(len(ix)):
+        for b_ in range(a_ + 1, len(ix)):
+            a, b = L.loc[ix[a_]], L.loc[ix[b_]]
+            if abs(a['stuff_plus'] - b['stuff_plus']) <= 1 and abs(a['stuff'] - b['stuff']) <= 3:
+                w_, c_ = (a, b) if a['R'] > b['R'] else (b, a)
+                pr.append(dict(pt=p, iw=w_.name, ic=c_.name, dR=w_['R'] - c_['R'], dwh=w_['whiff%'] - c_['whiff%'], dxc=w_['xc'] - c_['xc']))
+PR = pd.DataFrame(pr)
+big = PR[PR['dR'] >= 10]
+# 설명용 선정 규칙 : 구종마다 R 차이가 가장 큰 쌍, 그중 차이가 큰 세 구종
+top = PR.sort_values('dR', ascending=False).drop_duplicates('pt').head(3)
+keep = ['name', 'pt', 'n', 'stuff_plus', 'botstf', 'stuff', 'whiff_path', 'contact_path', 'whiff%', 'xc', 'nxc']
+pairs_out = []
+for r_, (_, t_) in enumerate(top.iterrows(), 1):
+    for side, ii in (('whiff-leaning', t_['iw']), ('contact-leaning', t_['ic'])):
+        pairs_out.append(dict(pair=r_, side=side, dR=t_['dR'], **L.loc[ii, keep].to_dict()))
+PO = pd.DataFrame(pairs_out)
+PO.to_csv(os.path.join(OUT, 'benchmark_fg_pairs_2026.csv'), index=False, encoding='utf-8-sig')
+pairs_sum = {'rule': 'same pitch type, both 300+ eligible pitches, |dStuff+|<=1, |dCHIN|<=3; R = whiff path - contact path',
+             'pairs': int(len(PR)), 'whiff_leaning_higher_whiff': float((PR['dwh'] > 0).mean()),
+             'contact_leaning_lower_xc': float((PR['dxc'] > 0).mean()), 'pitches_in_pairs': int(pd.unique(PR[['iw', 'ic']].values.ravel()).size),
+             'big_dR10': {'pairs': int(len(big)), 'whiff': float((big['dwh'] > 0).mean()), 'xc': float((big['dxc'] > 0).mean())},
+             'shown': 'largest-R-gap pair in each pitch type, the three pitch types with the largest gap'}
+print(json.dumps(pairs_sum, indent=1))
+with pd.option_context('display.width', 250):
+    print(PO.round(3).to_string())
+    print(PR.sort_values('dR', ascending=False).head(10).assign(w=lambda d: L.loc[d['iw'], 'name'].values,
+                                                               c=lambda d: L.loc[d['ic'], 'name'].values).round(3).to_string())
+
+# ---------------------------------------------------------------- v2.1 (3) 글에 나오는 공의 외부 점수 (SL 은 SL+ST 합본일 수 있음)
+CASES = [('Max Meyer', 'SL'), ('Chris Bassitt', 'CU'), ('Matthew Liberatore', 'CU'), ('Tanner Bibee', 'SI')]
+cases = {}
+for nm, p in CASES:
+    r_ = B[(B['name'] == nm) & (B['pt'] == p)].iloc[0]
+    cases[f'{nm} {p}'] = {'stuff_plus': float(r_['stuff_plus']), 'botstf': float(r_['botstf']), 'chin': float(r_['stuff']),
+                          'parts': int(r_['parts']), 'n': int(r_['n']),
+                          'stuff_plus_pct_in_type': float((B.loc[B['pt'] == p, 'stuff_plus'] < r_['stuff_plus']).mean()),
+                          'botstf_pct_in_type': float((B.loc[B['pt'] == p, 'botstf'] < r_['botstf']).mean()),
+                          'chin_pct_in_type': float((B.loc[B['pt'] == p, 'stuff'] < r_['stuff']).mean())}
+print(json.dumps(cases, indent=1))
+
 S = {'source': 'FanGraphs 2026 pitcher leaderboards (Stuff+, PitchingBot) downloaded by the author 2026-12-17; raw values not redistributed',
      'groups_min_n': MIN_N, 'groups_2026_100': int(len(M)), 'groups_matched': int(match.sum()), 'pitchers_matched': int(per_p.shape[0]),
      'match_share': float(match.mean()), 'r_fg_ip_vs_our_pitches': r_ip, 'sl_st_merged_groups': int((agg['parts'] > 1).sum()),
-     'matched_by_pitch_type': B['pt'].value_counts().to_dict(), 'compare_own_models': 'LightGBM v4 only (HOF-Net excluded by user decision)'}
+     'matched_by_pitch_type': B['pt'].value_counts().to_dict(), 'compare_own_models': 'LightGBM v4 only (HOF-Net excluded by user decision)',
+     'pairs': pairs_sum, 'cases': cases}
 json.dump(S, open(os.path.join(OUT, 'benchmark_fg_summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps(S, ensure_ascii=False, indent=1))

@@ -309,6 +309,61 @@ for k, z in (('stuffPlus', 'stuff_plus'), ('bot', 'botstf')):
     for kk, x, y in (('whiff', 'whiff_path', 'whiff%'), ('xc', 'contact_path', 'xc')):
         r_ = bb_[(bb_['fixed'] == z) & (bb_['split_by'] == x) & (bb_['outcome'] == y)].iloc[0]
         chk_ci(f'bench bins {k} {kk}', BM['bins'][k][kk], (r_['diff_top_minus_bottom_half'], r_['lo'], r_['hi']), 4)
+# v2.1 : 헤드 행
+for k, lab in (('pi', 'CHIN whiff head (pi)'), ('mu', 'CHIN contact head (mu)')):
+    for j, oc in enumerate(OCN):
+        r_ = g_('rho', 'within_pitch_type', lab, oc)
+        chk_ci(f'bench within {k} {oc}', BM['within'][k][j], (r_['value'], r_['lo'], r_['hi']), 3)
+# v2.1 : 구종 간 위치 (benchmark_fg_by_type_2026.csv)
+by_ = rd('benchmark_fg_by_type_2026.csv')
+BK = {'chin': 'stuff', 'lgbm': 'lgbm', 'sp': 'stuff_plus', 'bot': 'botstf', 'whiff': 'whiff%', 'xc': 'xc', 'rv': 'rv'}
+chk('byType n', len(BM['byType']), by_['pt'].nunique(), 0)
+for row in BM['byType']:
+    t_ = by_[by_['pt'] == row['pt']].set_index('score')
+    chk(f"byType {row['pt']} groups", row['groups'], t_['groups'].iloc[0], 0)
+    for k, c in BK.items():
+        chk_ci(f"byType {row['pt']} {k}", row[k], (t_.loc[c, 'mean_pct'], t_.loc[c, 'lo'], t_.loc[c, 'hi']), 4)
+# v2.1 : Stuff+ 가 같은 쌍 (summary.json pairs, benchmark_fg_pairs_2026.csv)
+PS, PP = BS['pairs'], BM['pairs']
+chk('pairs n', PP['n'], PS['pairs'], 0)
+chk('pairs pitches', PP['pitches'], PS['pitches_in_pairs'], 0)
+chk('pairs whiff', PP['whiff'], PS['whiff_leaning_higher_whiff'], 3)
+chk('pairs xc', PP['xc'], PS['contact_leaning_lower_xc'], 3)
+chk('pairs big n', PP['big']['n'], PS['big_dR10']['pairs'], 0)
+chk('pairs big whiff', PP['big']['whiff'], PS['big_dR10']['whiff'] * PS['big_dR10']['pairs'], 0)
+chk('pairs big xc', PP['big']['xc'], PS['big_dR10']['xc'] * PS['big_dR10']['pairs'], 0)
+po_ = rd('benchmark_fg_pairs_2026.csv')
+for i, row in enumerate(PP['rows'], 1):
+    for side, key_ in (('whiff-leaning', 'w'), ('contact-leaning', 'c')):
+        t_ = po_[(po_['pair'] == i) & (po_['side'] == side)].iloc[0]
+        x_ = row[key_]
+        if x_['name'] != t_['name'] or row['pt'] != t_['pt']:
+            bad.append(f'pairs {i} {side} name/pt: {x_["name"]} {row["pt"]} vs {t_["name"]} {t_["pt"]}')
+        chk(f'pairs {i} dR', row['dR'], t_['dR'], 1)
+        for k, c, d in (('sp', 'stuff_plus', 0), ('bot', 'botstf', 0), ('stuff', 'stuff', 1), ('w', 'whiff_path', 1), ('c', 'contact_path', 1),
+                        ('whiff', 'whiff%', 4), ('xc', 'xc', 3), ('bip', 'nxc', 0)):
+            chk(f'pairs {i} {side} {k}', x_[k], t_[c], d)
+# 글의 서술이 수치와 맞는지 : 세 쌍 모두 whiff 쪽 whiff% 가 높음, xc 예외는 정확히 하나 = 커브 Arrighetti/Cameron
+if not all(r_['w']['whiff'] > r_['c']['whiff'] for r_ in PP['rows']):
+    bad.append('pairs text: not all whiff-leaning higher whiff%')
+ex_ = [r_ for r_ in PP['rows'] if r_['c']['xc'] >= r_['w']['xc']]
+if len(ex_) != 1 or ex_[0]['pt'] != 'CU' or ex_[0]['w']['name'] != 'Spencer Arrighetti' or ex_[0]['c']['name'] != 'Noah Cameron':
+    bad.append(f'pairs text: xc exception mismatch {ex_}')
+n_ok += 2
+# v2.1 : 사례의 외부 점수 (summary.json cases)
+for k, nm in (('meyer', 'Max Meyer SL'), ('bassitt', 'Chris Bassitt CU'), ('liberatore', 'Matthew Liberatore CU'), ('bibee', 'Tanner Bibee SI')):
+    t_, x_ = BS['cases'][nm], BM['cases'][k]
+    chk(f'case {k} sp', x_['sp'], t_['stuff_plus'], 0)
+    chk(f'case {k} bot', x_['bot'], t_['botstf'], 0)
+    chk(f'case {k} chin', x_['chin'], t_['chin'], 1)
+    for a, b in (('spPct', 'stuff_plus_pct_in_type'), ('botPct', 'botstf_pct_in_type'), ('chinPct', 'chin_pct_in_type')):
+        chk(f'case {k} {a}', x_[a], t_[b], 4)
+    if x_['merged'] != (t_['parts'] > 1):
+        bad.append(f'case {k} merged flag')
+C_ = BM['cases']
+if not (C_['bassitt']['spPct'] > C_['meyer']['spPct'] and C_['meyer']['botPct'] > C_['bassitt']['botPct']):
+    bad.append('case text: Stuff+ / PitchingBot order is not reversed')
+n_ok += 1
 
 # ---------------------------------------------------------------- 산점도
 cpaths = json.load(open(f'{OUT}/chart_paths.json', encoding='utf-8'))

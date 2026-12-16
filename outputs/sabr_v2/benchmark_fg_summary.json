@@ -17,5 +17,60 @@
   "FS": 48,
   "KC": 25
  },
- "compare_own_models": "LightGBM v4 only (HOF-Net excluded by user decision)"
+ "compare_own_models": "LightGBM v4 only (HOF-Net excluded by user decision)",
+ "pairs": {
+  "rule": "same pitch type, both 300+ eligible pitches, |dStuff+|<=1, |dCHIN|<=3; R = whiff path - contact path",
+  "pairs": 2027,
+  "whiff_leaning_higher_whiff": 0.5481006413418845,
+  "contact_leaning_lower_xc": 0.5027133695115935,
+  "pitches_in_pairs": 579,
+  "big_dR10": {
+   "pairs": 14,
+   "whiff": 0.5714285714285714,
+   "xc": 0.7142857142857143
+  },
+  "shown": "largest-R-gap pair in each pitch type, the three pitch types with the largest gap"
+ },
+ "cases": {
+  "Max Meyer SL": {
+   "stuff_plus": 101.0,
+   "botstf": 64.0,
+   "chin": 69.98227226148032,
+   "parts": 2,
+   "n": 841,
+   "stuff_plus_pct_in_type": 0.30632911392405066,
+   "botstf_pct_in_type": 0.8987341772151899,
+   "chin_pct_in_type": 0.9822784810126582
+  },
+  "Chris Bassitt CU": {
+   "stuff_plus": 113.0,
+   "botstf": 50.0,
+   "chin": 68.88471579510639,
+   "parts": 1,
+   "n": 316,
+   "stuff_plus_pct_in_type": 0.7890625,
+   "botstf_pct_in_type": 0.5234375,
+   "chin_pct_in_type": 0.9140625
+  },
+  "Matthew Liberatore CU": {
+   "stuff_plus": 118.0,
+   "botstf": 61.0,
+   "chin": 69.65080260463893,
+   "parts": 1,
+   "n": 346,
+   "stuff_plus_pct_in_type": 0.875,
+   "botstf_pct_in_type": 0.796875,
+   "chin_pct_in_type": 0.9296875
+  },
+  "Tanner Bibee SI": {
+   "stuff_plus": 102.0,
+   "botstf": 43.0,
+   "chin": 47.46096558015068,
+   "parts": 1,
+   "n": 574,
+   "stuff_plus_pct_in_type": 0.6071428571428571,
+   "botstf_pct_in_type": 0.20454545454545456,
+   "chin_pct_in_type": 0.9707792207792207
+  }
+ }
 }

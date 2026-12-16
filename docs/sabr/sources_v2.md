@@ -38,7 +38,10 @@
 | 8절 타구 억제가 좋은 싱커 | `sinkersBest` | `sinkers_best_contact_2026.csv` |
 | 9절 반례 | `counter` | `counterexamples_2026.csv`, `summary.json` counterexample_summary |
 | 10절 2026 좌표 민감도 | `sensitivity` | `sensitivity_2026_coords.csv`, `sensitivity_2026_coords_by_type.csv`, `summary.json` sensitivity |
-| 5절 공개 구위 점수와 비교 (Stuff+ · PitchingBot) | `benchmark` | `benchmark_fg_2026.csv`, `benchmark_fg_partial_2026.csv`, `benchmark_fg_bins_2026.csv`, `benchmark_fg_summary.json` (`experiments/sabr_benchmark_fg.py`) |
+| 5절 공개 구위 점수와 비교 (Stuff+ · PitchingBot) | `benchmark` | `benchmark_fg_2026.csv` (헤드 π · μ 행 포함), `benchmark_fg_partial_2026.csv`, `benchmark_fg_bins_2026.csv`, `benchmark_fg_summary.json` (`experiments/sabr_benchmark_fg.py`) |
+| 5절 Stuff+ 가 같은 쌍 (v2.1) | `benchmark.pairs` | `benchmark_fg_pairs_2026.csv`, `benchmark_fg_summary.json` pairs |
+| 5절 · 9절 사례의 외부 점수 (v2.1) | `benchmark.cases` | `benchmark_fg_summary.json` cases |
+| 8절 구종 간 위치 (v2.1) | `benchmark.byType` | `benchmark_fg_by_type_2026.csv` |
 | (원고 밖) 그룹별 전체 값 | - | `groups_2026_all.csv` (4MB, 다른 표의 원천) |
 
 ## 2. v1 → v2 주요 수치 변화
