@@ -1,0 +1,2 @@
+﻿waste_changed,waste_orig,waste_conv,mean_delta_grade,sd_delta_grade,r_grade,groups,rho_whiff_conv,rho_xwobacon_conv,rho_whiff_orig,rho_xwobacon_orig,rho_group_grade_orig_vs_conv_300,max_abs_group_delta_300
+13773,99534,95943,-0.23804612827913849,0.43901859346974437,0.9990582728815249,1809,0.7843994551862676,-0.15360052997289905,0.7892694635879298,-0.15365300538150925,0.9994724258533211,1.7949293946621196

@@ -1,4 +1,5 @@
 import type { Dict } from "./ko";
+import { r3, r2, sg, p1, p0, ci, s3 } from "../researchFmt";
 
 const n = (x: number) => x.toLocaleString("en-US");
 const ord = (i: number) => {
@@ -30,90 +31,330 @@ export const en: Dict = {
 
   research: {
     eyebrow: "Research",
-    title: "Two Ways to Win: Separating Whiff Stuff from Contact Stuff with an Interpretable Neural Network",
-    dek: "Stuff models grade the ball, not the location. This one also tells you how a pitch wins, by missing bats or by keeping contact weak, split exactly for every pitch thrown since 2024.",
+    title: "Two Ways to Win: What a Single Stuff Grade Hides",
+    dek: "Two pitches with the same stuff grade can win in very different ways. An interpretable pitch-level model shows how each one misses bats, how it limits damage on contact, and where our usual definition of stuff falls short.",
     author: "Yongwon Choi",
     published: (d) => `Published ${fmtEnDate(d)}`,
+    revised: (d) => `Revised ${fmtEnDate(d)}`,
     launched: (d) => `Stuff Lab live since ${fmtEnDate(d)}`,
+    revTitle: "Revision note",
+    revNote: (pub, rev) =>
+      `Revised ${fmtEnDate(rev)}. This version corrects several definitions (the whiff head's training target, the batted-ball value scale, the approach-angle adjustment and what a grade of 50 means), computes every count and average on one set of eligible pitches, and separates the forward 2025→2026 test from the retrospective 2024→2025 one. It adds within-pitch-type validation, a same-grade test, the sinker question, a counterexample analysis and a check of the 2026 coordinate change. The ${fmtEnDate(pub)} version is archived in the code repository.`,
+    tocTitle: "Contents",
     keyTitle: "Key findings",
     key: (r) => [
-      `In 2026, a season the model never saw, CHIN's average grade by pitcher and pitch type ranks pitches by whiff rate better (Spearman ρ ${r.validity2026.chin.whiff.toFixed(3)}) than the two other models running on this site, LightGBM (${r.validity2026.lgbm.whiff.toFixed(3)}) and HOF-Net-R (${r.validity2026.hof.whiff.toFixed(3)}). The gap holds when pitchers are resampled.`,
-      `The same pitch keeps nearly the same grade from one season to the next (r = ${r.stability.y2425.chin.toFixed(2)} from 2024 to 2025), and it predicts next season's whiff rate about as well as this season's whiff rate does (${r.predictive.y2425.chin.toFixed(3)} vs. ${r.predictive.y2425.whiff.toFixed(3)}; ${r.predictive.y2526.chin.toFixed(3)} vs. ${r.predictive.y2526.whiff.toFixed(3)}).`,
-      `Every grade splits exactly, with no approximation, into a whiff path and a weak-contact path. The whiff path tracks actual whiff rate closely (ρ ${r.pathValidity.w.toFixed(2)}); the contact path tracks xwOBA on contact more loosely (ρ ${r.pathValidity.c.toFixed(2)}).`,
-      `Sinkers grade lowest (${r.byPitchType.SI.chin.toFixed(1)} on average). They lose ${Math.abs(r.byPitchType.SI.w).toFixed(1)} points on the whiff path and earn almost nothing back on the contact path. That is the model's biggest weakness.`,
+      `A single stuff grade is mostly a whiff grade. Across the ${n(r.groups2026.g300)} pitcher-pitch types with 300+ eligible pitches in 2026, the whiff path of the grade varies about four times as much as the contact path (standard deviation ${r.pathSize.groupSdW.toFixed(1)} vs. ${r.pathSize.groupSdC.toFixed(1)} grade points).`,
+      `At the same grade, the mix matters for whiffs. Holding grade and pitch type fixed, every 10 points of tilt toward the whiff path came with ${p1(r.sameGrade.whiff.coef26[0])} more percentage points of whiff rate in 2026 (95% interval ${ci(r.sameGrade.whiff.coef26, p1)}), using a model fitted on 2025. One season of batted balls was too noisy to show the same for xwOBA on contact.`,
+      `Contact stuff is stable even when contact results are not. From 2025 to 2026 the contact path repeated at r = ${r2(r.nextSeason.yoy.c)}; xwOBA on contact repeated at r = ${r2(r.nextSeason.yoy.xc)}. The contact path ranked next season's xwOBAcon slightly better than xwOBAcon itself (|ρ| ${r2(-r.nextSeason.contact.pooled.c[0])} vs. ${r2(r.nextSeason.contact.pooled.self[0])}), though within a pitch type the difference cannot be told apart from zero.`,
+      `Sinkers grade lowest (${r.pitchTypes.find((x) => x.pt === "SI")!.stuff.toFixed(1)} on average), and the gap has two layers. The training target ignores foul balls, which end ${p0(r.swingRV.SI.share.foul)}% of swings against sinkers; counting every swing outcome, sinkers saved ${r.pitchTypes.find((x) => x.pt === "SI")!.rvSw.toFixed(2)} runs per 100 swings, more than four-seamers (${r.pitchTypes.find((x) => x.pt === "FF")!.rvSw.toFixed(2)}) or curveballs (${r.pitchTypes.find((x) => x.pt === "CU")!.rvSw.toFixed(2)}). The model also misses its own target, grading sinkers about ${r.pitchTypes.find((x) => x.pt === "SI")!.bias.toFixed(1)} points too low and curveballs ${Math.abs(r.pitchTypes.find((x) => x.pt === "CU")!.bias).toFixed(1)} too high.`,
+      `The grade itself holds up, and it adds something to public grades. In 2026, a season not used to fit the model, CHIN's average grade by pitcher and pitch type ranks whiff rate better (ρ ${r3(r.validity.y2026.chin.whiff)}) than a LightGBM model trained on the same target (${r3(r.validity.y2026.lgbm.whiff)}). Within a pitch type it also ranks whiff rate better than FanGraphs' Stuff+ (${r3(r.benchmark.within.chin[0][0])} vs. ${r3(r.benchmark.within.stuffPlus[0][0])}), and among pitches with similar Stuff+ the half with the larger whiff path missed bats ${(r.benchmark.bins.stuffPlus.whiff[0] * 100).toFixed(1)} percentage points more often. Stuff+ is better on contact quality and run value. In the forward 2025→2026 test CHIN predicts next season's whiff rate about as well as whiff rate itself (${r3(r.predictive.forward.chin)} vs. ${r3(r.predictive.forward.whiff)}).`,
     ],
-    qTitle: "The question",
-    q: [
-      "Stuff models such as Stuff+ and tjStuff+ grade a pitch from its physical traits alone: velocity, movement, release and extension. Location, count and the hitter are left out on purpose, so the grade measures the ball rather than how it was used. Stuff Lab uses the same definition.",
-      "A single number hides something pitchers and coaches care about. Two sliders can both grade 65, one because hitters miss it and the other because they hit it weakly. Most stuff models are gradient-boosted trees or neural networks, and their explanations are approximations added afterward, such as SHAP values.",
-      "This piece asks a simple question. Can a stuff model be as accurate as a black box and still say exactly why a pitch grades the way it does, including whether it wins with whiffs or with weak contact?",
+
+    s1Title: "Same grade, two different pitches",
+    s1a: (r) => {
+      const m = r.cases.meyer, b = r.cases.bassitt;
+      return [
+        `Max Meyer's sweeper and Chris Bassitt's curveball finished 2026 with nearly the same stuff grade: ${m.stuff.toFixed(1)} and ${b.stuff.toFixed(1)} on the 20–80 scouting scale. They got there in opposite ways. The model credits Meyer's sweeper with ${sg(m.w)} points through the whiff path and ${sg(m.c)} through the contact path. Bassitt's curveball gets ${sg(b.w)} and ${sg(b.c)}.`,
+        `The results line up with that split. Meyer's sweeper drew whiffs on ${p1(m.whiff)}% of swings, Bassitt's curveball on ${p1(b.whiff)}%. When hitters made contact, Bassitt's curveball allowed an xwOBA on contact of ${r3(b.xc)} and Meyer's sweeper ${r3(m.xc)}, with Bassitt's barrel rate about half of Meyer's (${p1(b.barrel)}% vs. ${p1(m.barrel)}%). Both samples are small: ${m.bip} and ${b.bip} batted balls.`,
+      ];
+    },
+    pairLegend: ["Whiff path", "Contact path"],
+    pairAria: "Whiff path and contact path, in grade points, for Meyer's sweeper and Bassitt's curveball",
+    pairSub: (pt, g) => `${pt} · grade ${g.toFixed(1)}`,
+    pairCaption: (r) =>
+      `2026 regular season. Bars are each path's grade points relative to the baseline grade of ${r.baseGrade.toFixed(1)}. The two pitches' total grades differ by ${(r.cases.meyer.stuff - r.cases.bassitt.stuff).toFixed(1)} points.`,
+    caseHead: ["", "Meyer · sweeper", "Bassitt · curveball"],
+    caseRows: ["Stuff grade", "Whiff path", "Contact path", "Whiff head π̂", "Contact head μ̂", "Whiff%", "CSW%", "xwOBAcon", "Barrel%", "GB%", "Avg exit velocity (mph)", "Avg launch angle (°)", "Batted balls", "Eligible pitches"],
+    caseCaption: (r) =>
+      `2026 regular season, eligible pitches. Path values are grade points relative to the baseline grade of ${r.baseGrade.toFixed(1)}. π̂ and μ̂ are the raw outputs of the two heads, averaged over the pitch's eligible pitches. CSW% is called strikes plus whiffs per pitch. Data: Baseball Savant.`,
+    s1b: "A curveball and a sweeper are different pitches, so here are pairs within one pitch type: 2026 sweepers with 300+ eligible pitches whose grades differ by less than half a point and whose paths differ the most.",
+    sweeperHead: ["Sweeper", "Grade", "Whiff path", "Contact path", "Whiff%", "xwOBAcon", "BIP"],
+    sweeperCaption: "In each pair the first row is the whiff-leaning pitch and the second the contact-leaning one. In all four pairs the contact-leaning sweeper allowed the lower xwOBAcon; the whiff-leaning one had the higher whiff rate in two of four. BIP = batted balls with an xwOBA.",
+    s1c: (r) => {
+      const p = r.sameGrade.pairs;
+      return `Four pairs are anecdotes. Across all ${n(p.n)} pairs of 2026 pitcher-pitch types with 100+ eligible pitches, grades within one point and tilts at least 10 points apart, the whiff-leaning pitch had the higher whiff rate ${p0(p.whiff[0])}% of the time (95% interval ${p0(p.whiff[1])}–${p0(p.whiff[2])}%). The contact-leaning pitch had the lower xwOBAcon ${p0(p.xc[0])}% of the time (${p0(p.xc[1])}–${p0(p.xc[2])}%), no better than a coin flip. Section 6 tests this properly. The short answer: at a fixed grade the split predicts whiffs, and one season of batted balls is too noisy to show the same for contact quality.`;
+    },
+
+    s2Title: "What a single stuff grade hides",
+    s2: [
+      "Stuff models grade a pitch from its physical traits: velocity, movement, release, extension and spin. Location, count and the hitter are left out on purpose, so the grade describes the ball rather than how it was used. [Stuff+](https://library.fangraphs.com/pitching/stuff-location-and-pitching-primer/) and [tjStuff+](https://medium.com/@thomasjamesnestico/modelling-tjstuff-v3-0-10b48294c7fb) are well-known public examples, and Stuff Lab uses the same definition.",
+      "Splitting a pitch's value by outcome is not new. [PitchingBot](https://library.fangraphs.com/pitching/pitchingbot-pitch-modeling-primer/), developed by Cameron Grove, combines many smaller sub-models that each predict the likelihood of one event, and FanGraphs has used those sub-models to look at [which pitches carry home-run risk](https://blogs.fangraphs.com/the-spiciest-meatballs-of-2024/). What a single headline grade usually does not show is how a specific pitch earned it.",
+      "This article uses CHIN, an interpretable neural network. Its contribution is a combination of three things: explicit higher-order interaction terms chosen for pitch physics, two output heads for whiffs and for contact quality, and an additive split of every grade by path (whiff vs. contact), by factor and by factor combination that follows directly from the model's functional form. Post-hoc explanations can also be exact; TreeSHAP computes exact Shapley values for tree models. The difference here is that the explanation is the model's own structure, so there is nothing to approximate or reconcile.",
+      "Four questions follow. Are the two paths valid inside a pitch type, not just across types? At the same grade, does the mix of paths predict different results? Are sinkers bad pitches, or is our definition of stuff biased toward missing bats? And when the model is wrong, why?",
     ],
-    dataTitle: "Data",
-    data: (p) =>
-      `Pitch-level Statcast data from Baseball Savant (via pybaseball), regular season only: ${n(p.y2024)} graded pitches in 2024, ${n(p.y2025)} in 2025 and ${n(p.y2026)} in 2026. The model was trained on the 2025 regular season through August 28 and checked on the final month. The 2024 and 2026 seasons were never used in training, so every 2024 and 2026 number below is out of sample. Pitches far outside the zone ("waste" pitches) and hit-by-pitches are not graded.`,
-    methodTitle: "Method in four steps",
+
+    s3Title: "Data and scope",
+    s3: (r) => [
+      `Pitch-level Statcast data from Baseball Savant (via pybaseball), regular season only. Every count, grade and outcome below uses one set of eligible pitches: the pitches that receive a stuff grade. Pitches far outside the zone ("waste" pitches), hit-by-pitches and pitches with missing tracking data are not graded. That leaves ${n(r.pitches.y2024)} eligible pitches in 2024, ${n(r.pitches.y2025)} in 2025 and ${n(r.pitches.y2026)} in 2026.`,
+      "The model was fitted on the 2025 regular season through August 28 and checked on the final month (August 29 onward). Its parameters never saw 2024 or 2026. Most results are by pitcher and pitch type (Statcast's pitch classification), using pitches with 100+ or 300+ eligible pitches in a season. Whiff% is whiffs per swing, xwOBAcon is Statcast's expected wOBA on balls in play, and CSW% is called strikes plus whiffs per pitch.",
+      "One disclosure. 2026 was not used to fit CHIN, but it was not untouched either. When we chose the version that now runs on the site, we looked at 2026 results, and another variant scored slightly higher on the 2025→2026 whiff test (.793 vs. .786 on the sample used at the time). We chose this version anyway because its decomposition is exact and it does not depend on a second \"teacher\" model. Treat 2026 as out of sample for the model's parameters, not as a fully blind test of every design choice.",
+    ],
+
+    s4Title: "How CHIN splits a grade",
+    s4Intro: "The grade comes from four steps.",
     steps: [
-      ["Batted-ball value.", "A random forest turns exit velocity, launch angle, spray angle and attack angle into the probability of an out, single, double or triple, or home run."],
-      ["Contact-quality score.", "Expected bases are mapped to a 0–1 score. A whiff scores 0. Called strikes are dropped from training because they depend on location."],
-      ["Stuff model (CHIN).", "Predicts that score from pitch physics only: velocity, movement, release point, extension, spin, arm angle, approach angle adjusted for release height, and differences from the pitcher's primary fastball. Left-handers' horizontal values are mirrored."],
-      ["20–80 scale.", "Predictions are flipped (lower contact quality is better), converted to normal quantiles of the training distribution and reported as 50 + 10z. 50 is a league-average pitch and 10 points is one standard deviation."],
+      ["Batted-ball value.", "A random forest turns exit velocity, launch angle, spray angle and attack angle into the probabilities of four classes: out, single, double or triple, and home run."],
+      ["Target score.", "Those probabilities become an ordinal value, 0 × P(out) + 1 × P(single) + 2 × P(double or triple) + 3 × P(home run). This is not expected bases: doubles and triples share a class, and the scale only orders the outcomes. A fitted Gamma-to-Beta calibration maps the value to a 0–1 score. A whiff scores 0. Foul balls and taken pitches (balls and called strikes) are not part of the training target."],
+      ["Stuff model (CHIN).", "Predicts that score from pitch physics only: velocity, movement, release point, extension, spin, arm angle, vertical approach angle adjusted for plate-crossing height, and differences from the pitcher's primary fastball. Left-handers' horizontal values are mirrored."],
+      ["20–80 scale.", "Lower predicted values are better. Predictions are converted to normal quantiles of the 2025 training distribution and reported as 50 + 10z, so 50 is the median pitch in the training data and 10 points is one standard deviation on that scale."],
     ],
     chinTitle: "CHIN in plain words",
     chin: [
-      "CHIN (Contextual Higher-order Interaction Network) is built like a scoring sheet. Each factor group, such as velocity or vertical movement, gets its own learned curve. On top of that, a short list of two- and three-factor combinations gets curves of their own, so the model can learn that the same velocity is worth more when it comes with ride.",
-      "It has two heads. One predicts the chance of a whiff; the other predicts how hard the ball is hit when it is put in play. The prediction is the product of the two. Because each head is a plain sum of curves, any grade can be split back into its parts with no approximation: by factor, by combination and by path (whiff versus weak contact). In tests the parts add back up to the prediction within 1e-8.",
+      "CHIN (Contextual Higher-order Interaction Network) works like a scoring sheet. Each factor group, such as velocity or vertical movement, has its own learned curve, and a short list of two- and three-factor combinations has curves of their own. That lets the model learn, for example, that the same velocity is worth more when it comes with a particular kind of movement.",
+      "The model has two heads, each a sum of these curves. The whiff head estimates the probability of a swing-and-miss among pitches that result in either a whiff or an eligible batted ball. Foul balls and takes are excluded from the training target. The contact head estimates the expected batted-ball value score when the ball is put in play. The prediction combines them:",
     ],
-    formula: "Prediction = (1 − P(whiff)) × E[contact quality | ball in play]",
-    formulaNote: "Both parts are sums of single-factor and factor-combination curves, so every grade splits exactly by factor and by path.",
-    valTitle: "Validation",
+    formulaLines: [
+      "E[score | X] = (1 − π(X)) · μ(X)",
+      "whiff path D_W = k · ½(μ + μᵣ) · (π − πᵣ)",
+      "contact path D_C = −k · (1 − ½(π + πᵣ)) · (μ − μᵣ)",
+      "stuff grade − baseline grade = D_W + D_C",
+    ],
+    formulaNote: (r) =>
+      `π = whiff head, μ = contact head, r = a reference pitch. The split is averaged over 64 reference pitches and over the ensemble members, and k is the pitch's own ratio of grade change to prediction change. The two terms add up exactly to the change in prediction relative to each reference pitch; on the grade scale the largest remaining error in 2026 is ${r.check.pathSum.toFixed(4)} points (only pitches right at the baseline use a derivative instead). The baseline grade of ${r.baseGrade.toFixed(1)} is the grade of the reference pitches' average prediction.`,
+    quantHead: ["", "What it is", "Scale", "2026 check"],
+    quantRows: (r) => [
+      ["π̂ (whiff head)", "Probability of a whiff, given the pitch ends in a whiff or a batted ball", "0–1", `mean ${r3(r.heads.piTarget)}, actual ${r3(r.heads.wOverWB)}`],
+      ["μ̂ (contact head)", "Expected batted-ball value score, given a ball in play", "0–1 (lower is better)", `mean ${r3(r.heads.muBip)}, actual ${r3(r.heads.hitBip)}`],
+      ["D_W (whiff path)", "Grade points from the change in π̂ relative to the reference pitches", "grade points", `pitch-level SD ${r.pathSize.pitchSdW.toFixed(1)}`],
+      ["D_C (contact path)", "Grade points from the change in μ̂, weighted by how often contact happens", "grade points", `pitch-level SD ${r.pathSize.pitchSdC.toFixed(1)}`],
+    ],
+    quantCaption: (r) =>
+      `π̂ and μ̂ are what the model predicts; D_W and D_C are how far those predictions move the grade. D_C contains π̂: the same drop in μ̂ is worth more for a pitch that is rarely missed. The π̂ and μ̂ shown are averages over ensemble members, while the prediction averages their product, so (1 − π̂)μ̂ differs from the prediction by at most ${r.check.product.toFixed(4)} in 2026.`,
+    cautionTitle: "How to read the split",
+    cautions: [
+      "The paths are contributions, not independent abilities. The contact path depends on π̂ as well as μ̂, and the two heads share inputs. Even within a pitch type, pitches with a better contact path also tend to have higher whiff rates (ρ .33).",
+      "The split is exact but not unique. It depends on the reference pitches and on the rule that divides the product into two terms (here a symmetric one). Another rule, such as crediting whiffs first, gives different numbers that also add up.",
+      "It describes the model, not cause and effect. A large velocity contribution means the model's prediction moves with velocity, not that adding velocity would produce that many more whiffs.",
+    ],
+
+    s5Title: "Is it statistically sound?",
     valIntro:
-      "The three models below all run on Stuff Lab and share the same inputs, training window and 20–80 scale: CHIN (the default since December 2026), a LightGBM model (the reference model) and HOF-Net-R, an attention-based neural network. The first test is the standard one for stuff models. Do pitch types with better grades get more whiffs and weaker contact?",
-    valHead: ["Model", "ρ with whiff%", "ρ with xwOBAcon"],
-    valCaption: (g, dl, dh) =>
-      `2026 regular season, out of sample. ${n(g)} pitcher-pitch types with 100+ pitches; Spearman rank correlation of the average grade with whiff% (whiffs per swing) and with xwOBA on contact (negative is good). Difference in whiff% ρ: CHIN − LightGBM = +${dl[0].toFixed(3)} (95% interval ${dl[1].toFixed(3)} to ${dl[2].toFixed(3)}); CHIN − HOF-Net-R = +${dh[0].toFixed(3)} (${dh[1].toFixed(3)} to ${dh[2].toFixed(3)}). Intervals come from 1,000 bootstrap resamples of pitchers.`,
-    models: { chin: "CHIN (default)", lgbm: "LightGBM", hof: "HOF-Net-R" },
-    stabIntro: "A useful stuff grade should also be stable, and it should tell you something about next season. For each pitcher-pitch type with 100+ pitches in both seasons, we compare the grade with the same pitch's whiff rate.",
-    stabHead: ["", "Grade r, 24→25", "Grade r, 25→26", "ρ with next whiff%, 24→25", "ρ with next whiff%, 25→26"],
+      "CHIN (the site default) and a LightGBM model both run on Stuff Lab and share the same target, inputs, training window and 20–80 scale, so comparing them isolates the model. Outside models (FanGraphs' Stuff+ and PitchingBot) are compared separately below. The first test is the standard one for stuff models: do pitches with better grades get more whiffs and weaker contact?",
+    valHead: ["Model", "ρ with whiff%, 2026", "ρ with xwOBAcon, 2026", "ρ with whiff%, 2024"],
+    models: { chin: "CHIN (default)", lgbm: "LightGBM" },
+    valCaption: (r) =>
+      `Regular seasons not used for fitting: ${n(r.validity.groups.y2026)} pitcher-pitch types with 100+ eligible pitches in 2026 and ${n(r.validity.groups.y2024)} in 2024. Spearman rank correlation of the average grade with whiff% and with xwOBAcon (negative is good). Difference in 2026 whiff% ρ: CHIN − LightGBM = ${s3(r.delta.lgbm[0])} (95% interval ${ci(r.delta.lgbm)}), from 1,000 bootstrap resamples of pitchers. On the 2025 validation month (${n(r.validity.groups.valid25)} groups) the order is the same: ${r3(r.validity.valid25.chin)} vs. ${r3(r.validity.valid25.lgbm)}. On xwOBAcon CHIN is weaker than LightGBM.`,
+    benchTitle: "Against public stuff grades",
+    benchIntro: (r) =>
+      `FanGraphs publishes two stuff grades by pitcher and pitch type: Stuff+, and the stuff grade of PitchingBot. We downloaded both for the 2026 regular season and matched them to our pitcher-pitch types by name (${n(r.benchmark.groups)} pitch types with 100+ eligible pitches, ${p1(r.benchmark.matchShare)}% of them). FanGraphs does not separate sweepers from sliders, so here a pitcher's sliders and sweepers are combined. Both outside models are built to predict run value, not our target, so the question is not which grade is best. It is whether the two paths tell us something a single public grade does not. We compare within pitch type, because Stuff+ sets its scale across pitch types by run value, which makes a pooled correlation with whiff rate unfair to it (pooled whiff ρ: Stuff+ ${r3(r.benchmark.pooledWhiff.stuffPlus)}, CHIN ${r3(r.benchmark.pooledWhiff.chin)}).`,
+    benchHead: ["Grade", "ρ with whiff%", "ρ with xwOBAcon", "ρ with run value"],
+    benchRows: { stuffPlus: "Stuff+ (FanGraphs)", bot: "PitchingBot Stuff (FanGraphs)", lgbm: "LightGBM (ours)", chin: "CHIN grade", w: "CHIN whiff path", c: "CHIN contact path" },
+    benchCaption: (r) =>
+      `2026 regular season, ${n(r.benchmark.groups)} pitcher-pitch types (${n(r.benchmark.pitchers)} pitchers) with 100+ eligible pitches. Spearman ρ within pitch type (percentile ranks with pitch-type means removed), with 95% intervals from 1,000 bootstrap resamples of pitchers. Run value is per 100 pitches from the pitcher's side (higher is better); for xwOBAcon, negative is good. Stuff+ and PitchingBot: [FanGraphs leaderboards](https://www.fangraphs.com/leaders/major-league), retrieved December 17, 2026.`,
+    benchRead: (r) => {
+      const b = r.benchmark, d = b.deltaWithin;
+      return `Three things stand out. First, within a pitch type CHIN ranks whiff rate better than both public grades (difference with Stuff+ ${s3(d.stuffPlus[0][0])}, 95% interval ${ci(d.stuffPlus[0])}; with PitchingBot ${s3(d.bot[0][0])}, ${ci(d.bot[0])}). Second, Stuff+ is better at what it was built for: it ranks xwOBAcon (${r2(b.within.stuffPlus[1][0])} vs. ${r2(b.within.chin[1][0])}) and run value (${r2(b.within.stuffPlus[2][0])} vs. ${r2(b.within.chin[2][0])}) better than CHIN, which fits the finding that our grade is mostly a whiff grade (section 6). Third, the whiff path adds information to a public grade. Holding Stuff+ fixed within a pitch type, the whiff path still correlates with whiff rate at ${r2(b.partial.stuffPlus.wWhiff[0])} (${ci(b.partial.stuffPlus.wWhiff, r2)}); among pitches of the same type in the same fifth of Stuff+, the half with the larger whiff path missed bats ${(b.bins.stuffPlus.whiff[0] * 100).toFixed(1)} percentage points more often (${ci(b.bins.stuffPlus.whiff, (v) => (v * 100).toFixed(1))}). The contact path adds little to Stuff+ for xwOBAcon (partial ρ ${r2(b.partial.stuffPlus.cXc[0])}, ${ci(b.partial.stuffPlus.cXc, r2)}) and a little to PitchingBot (${r2(b.partial.bot.cXc[0])}, ${ci(b.partial.bot.cXc, r2)}).`;
+    },
+    stabIntro:
+      "A useful grade should be stable and should say something about next season. For pitcher-pitch types with 100+ eligible pitches in both seasons, we compare each pitch's grade with the same pitch's whiff rate a year later. The 2025→2026 test is the forward one: 2025 grades predict a season the model was not fitted on. The 2024→2025 test is retrospective, because the 2025 outcomes are the ones the model was trained on.",
+    stabHead: ["", "Grade r, 25→26 (forward)", "Next whiff% ρ, 25→26 (forward)", "Grade r, 24→25 (retro.)", "Next whiff% ρ, 24→25 (retro.)"],
     whiffItself: "Whiff% itself",
-    stabCaption: (g) =>
-      `${n(g[0])} and ${n(g[1])} pitcher-pitch types. "Grade r" is the Pearson correlation of the same pitch's average grade (or whiff%) in consecutive seasons. "Next whiff%" is the Spearman correlation with the following season's whiff%. The 2025 grades come from the training season, so the 2025→2026 test uses in-sample inputs to predict an out-of-sample outcome.`,
-    splitHalf: (s) =>
-      `Split the 2026 season in half by alternating each pitcher's appearances and the two halves agree almost perfectly on stuff (r = ${s.stuffR.toFixed(2)} after removing pitch-type averages, ${n(s.groups)} pitcher-pitch types). Stuff reaches a reliability of 0.5 after about ${Math.max(1, Math.round(s.stuffN))} pitches; whiff rate needs about ${Math.round(s.whiffN)} swings (r = ${s.whiffR.toFixed(2)} on the same basis). A stuff grade can judge a pitch long before the results do.`,
-    findTitle: "2026 findings: two ways to win",
-    findIntro: (pv) =>
-      `Splitting each grade into its two paths gives a scouting read that a single number cannot. Across ${n(pv.groups)} pitcher-pitch types with 300+ pitches in 2026, the whiff path lines up closely with actual whiff rate (ρ ${pv.w.toFixed(2)}). The weak-contact path lines up with xwOBA on contact (ρ ${pv.c.toFixed(2)}), but less tightly. Contact quality is noisier and depends more on location, which the model leaves out by design.`,
+    stabCaption: (r) =>
+      `${n(r.stability.forward.groups)} (forward) and ${n(r.stability.retro.groups)} (retrospective) pitcher-pitch types. "Grade r" is the Pearson correlation of a pitch's average grade (or whiff%) in consecutive seasons; "next whiff%" is the Spearman correlation with the following season's whiff%. In the forward test the grade predicts next season's whiff rate about as well as whiff rate itself (${r3(r.predictive.forward.chin)} vs. ${r3(r.predictive.forward.whiff)}).`,
+    stabilizeTitle: "How fast a grade stabilizes",
+    stabilize1: (r) =>
+      `A reliability model fitted to the split-half correlations suggests that stuff grades may stabilize considerably faster than observed whiff rates. Splitting each 2026 pitch's appearances into alternating halves (${n(r.splitHalf.groups)} pitcher-pitch types, pitch-type averages removed), the halves agree at r = ${r2(r.splitHalf.stuffR)} for the grade and ${r2(r.splitHalf.whiffR)} for whiff rate. Under r(n) = n/(n + K), that implies a reliability of 0.5 after about ${Math.round(r.splitHalf.stuffK)} pitches for the grade and about ${Math.round(r.splitHalf.whiffK)} swings for whiff rate.`,
+    stabilize2:
+      "That is an extrapolation, so we also measured it directly. For each pitch we drew two non-overlapping random samples of n pitches (or n swings), computed the correlation across pitches, and repeated this 200 times.",
+    curveSeries: ["Stuff grade (n pitches)", "Whiff% (n swings)"],
+    curveLabels: {
+      x: "Sample size n (log scale)",
+      y: "Correlation between two samples",
+      ref: "Reliability 0.5",
+      aria: "Correlation between two random samples by sample size, for the stuff grade and for whiff rate",
+      hover: (nn, vals) => `n = ${nn}: stuff grade ${vals[0]}, whiff% ${vals[1]}`,
+      hint: "Hover or tap the chart to read the values.",
+      table: "Show as a table (with reliability-model values)",
+      cols: ["n", "Stuff grade r (95% range)", "Stuff model", "Whiff% r (95% range)", "Whiff% model"],
+    },
+    curveCaption: (r) =>
+      `2026, pitcher-pitch types large enough for two samples of 100 (stuff grade: ${n(r.curve.stuff.groups)} with 200+ eligible pitches; whiff%: ${n(r.curve.whiff.groups)} with 200+ swings). Pitch-type averages removed. Bands show the 2.5–97.5% range across 200 repetitions.`,
+    stabilize3: (r) =>
+      `The direct curve agrees on the order and is, if anything, faster for the grade. Two samples of only 5 pitches already correlate at ${r2(r.curve.stuff.r[0])}, while whiff rates from 5 swings correlate at ${r2(r.curve.whiff.r[0])} and pass 0.5 only between 50 and 100 swings. Random samples mix pitches from the whole season, while the split-half used whole appearances, so the two measures are not identical. Keep in mind what this measures. The grade is a function of pitch physics, which are themselves stable, so a stable grade can still be stably wrong. It is a reason to trust a grade's consistency early, not its accuracy.`,
+    headsTitle: "The raw heads",
+    heads: (r) =>
+      `Each head was checked against its own target. Among 2026 pitches that ended in a whiff or a batted ball, the average π̂ is ${r3(r.heads.piTarget)} against an actual whiff share of ${r3(r.heads.wOverWB)}, and across deciles of π̂ the two stay within ${r3(r.heads.deciles.maxGap)} (lowest decile ${r3(r.heads.deciles.lo[0])} vs. ${r3(r.heads.deciles.lo[1])}, highest ${r3(r.heads.deciles.hi[0])} vs. ${r3(r.heads.deciles.hi[1])}). π̂ is not whiffs per swing: on all swings the actual whiff rate is ${r3(r.heads.wOverSwing)}, because fouls count as swings but are not training targets. Even so, across the ${n(r.groups2026.g300)} pitches with 300+ eligible pitches π̂ ranks ordinary whiff% well (ρ = ${r2(r.heads.rhoPiWhiff)}). The contact head's average μ̂ on balls in play is ${r3(r.heads.muBip)}, against a realized score of ${r3(r.heads.hitBip)}.`,
+    pvTitle: "Are the paths valid within a pitch type?",
+    pvIntro: (r) => {
+      const w = r.pathValidity.rows.find((x) => x.key === "wWhiff")!, c = r.pathValidity.rows.find((x) => x.key === "cXc")!;
+      return `The first version of this article reported that the whiff path tracks whiff rate (ρ ${r2(w.pooled[0])}) and the contact path tracks xwOBAcon (ρ ${r2(c.pooled[0])}). Those numbers pool pitch types. Sliders get more whiffs than sinkers, and a model only needs to know the pitch type to get part of that right. The table also shows the correlations after removing each pitch type's average.`;
+    },
+    pvHead: ["Pair", "Pooled ρ", "Within pitch type ρ"],
+    pvLabels: {
+      wWhiff: "Whiff path ~ whiff%",
+      piWhiff: "Whiff head π̂ ~ whiff%",
+      cXc: "Contact path ~ xwOBAcon",
+      muXc: "Contact head μ̂ ~ xwOBAcon",
+      cBarrel: "Contact path ~ barrel%",
+      cGb: "Contact path ~ GB%",
+      cWhiff: "Contact path ~ whiff%",
+    },
+    pvCaption: (r) =>
+      `2026, ${n(r.pathValidity.groups)} pitcher-pitch types with 300+ eligible pitches. Spearman ρ with 95% intervals from 1,000 bootstrap resamples of pitchers. For the contact path, a negative ρ with xwOBAcon or barrel% is good.`,
+    pvRead: (r) => {
+      const row = (k: string) => r.pathValidity.rows.find((x) => x.key === k)!;
+      const bt = (p: string) => r.pathValidity.byType.find((x) => x.pt === p)!;
+      return `Inside a pitch type both paths keep a clear signal, but a smaller one: ${r2(row("wWhiff").within[0])} for the whiff path and ${r2(row("cXc").within[0])} for the contact path. By pitch type, the contact path does best for sweepers (${r2(bt("ST").rho)}), sinkers (${r2(bt("SI").rho)}), changeups (${r2(bt("CH").rho)}) and sliders (${r2(bt("SL").rho)}), and shows nothing for cutters (${r2(bt("FC").rho)}) or curveballs (${r2(bt("CU").rho)}, only ${bt("CU").groups} pitches). The contact path is not a ground-ball meter: within a pitch type its correlation with GB% is ${r2(row("cGb").within[0])}. It also overlaps with the whiff side (ρ ${r2(row("cWhiff").within[0])} with whiff%), so pitches that keep contact weak tend to miss bats too.`;
+    },
+
+    s6Title: "2026 findings",
+    sizeTitle: "The grade is mostly a whiff grade",
+    size: (r) =>
+      `Plotting every 2026 pitch with 300+ eligible pitches by its two paths shows the shape of the grade. The whiff path has a standard deviation of ${r.pathSize.groupSdW.toFixed(1)} grade points, the contact path ${r.pathSize.groupSdC.toFixed(1)}. Pitches spread far more along the horizontal axis than the vertical one, so most of the difference between a 40 and a 60 is the whiff path. The two paths are positively correlated (r = ${r2(r.pathSize.groupCorr)}), not opposites.`,
+    scatter: {
+      x: "Whiff path (grade points)",
+      y: "Contact path (grade points)",
+      iso: (g) => `grade ${g}`,
+      aria: "Scatter plot of whiff path against contact path for 2026 pitcher-pitch types with 300+ pitches",
+      hover: (p, pt) =>
+        `${p.name} · ${pt}: grade ${p.stuff.toFixed(1)}, whiff path ${sg(p.whiff_path)}, contact path ${sg(p.contact_path)}, whiff% ${p1(p["whiff%"])}%, xwOBAcon ${p.xc === null ? "-" : r3(p.xc)}`,
+      hint: "Hover or tap a point to see the pitch.",
+      table: "Show every pitch as a table",
+      cols: ["Pitch", "Grade", "Whiff path", "Contact path", "Whiff%", "xwOBAcon"],
+    },
+    scatterCaption: (r) =>
+      `2026 regular season, ${n(r.groups2026.g300)} pitcher-pitch types with 300+ eligible pitches. Dashed lines connect pitches with the same total grade (grade = ${r.baseGrade.toFixed(1)} + whiff path + contact path). Blue points are the pitches discussed in this article.`,
+    stableTitle: "Contact stuff is stable; contact results are not",
+    stable1: (r) =>
+      `The contact path is small, but it is not noise. From 2025 to 2026 the same pitch's contact path correlated at r = ${r2(r.nextSeason.yoy.c)}, close to the whiff path (${r2(r.nextSeason.yoy.w)}). Its xwOBAcon correlated at only ${r2(r.nextSeason.yoy.xc)}. Results on contact swing from year to year; the physical traits behind the contact path do not.`,
+    stableHead: ["2025 → 2026", "Pooled ρ", "Within pitch type ρ"],
+    stableRows: ["Whiff path → whiff%", "Stuff grade → whiff%", "Whiff% → whiff%", "Contact path → xwOBAcon", "Stuff grade → xwOBAcon", "xwOBAcon → xwOBAcon"],
+    stableCaption: (r) =>
+      `${n(r.nextSeason.groups)} pitcher-pitch types with 100+ eligible pitches in both seasons. Spearman ρ with 95% intervals from 1,000 pitcher bootstraps. Year-over-year r: whiff path ${r3(r.nextSeason.yoy.w)}, contact path ${r3(r.nextSeason.yoy.c)}, grade ${r3(r.nextSeason.yoy.stuff)}, whiff% ${r3(r.nextSeason.yoy.whiff)}, xwOBAcon ${r3(r.nextSeason.yoy.xc)}.`,
+    stable2: (r) => {
+      const c = r.nextSeason.contact, w = r.nextSeason.whiff;
+      return `For contact, the model's contact path ranks next season's xwOBAcon a little better than last season's xwOBAcon does (|ρ| ${r3(-c.pooled.c[0])} vs. ${r3(c.pooled.self[0])}; difference ${s3(c.pooled.delta[0])}, 95% interval ${ci(c.pooled.delta)}). Within a pitch type both are weak (${r3(c.within.c[0])} vs. ${r3(c.within.self[0])}) and the difference cannot be told apart from zero (${s3(c.within.delta[0])}, ${ci(c.within.delta)}). For whiffs the order reverses within a pitch type: last season's whiff rate beats the whiff path (${r3(w.within.self[0])} vs. ${r3(w.within.w[0])}; difference ${s3(w.within.delta[0])}, ${ci(w.within.delta)}). The model does not beat a full season of observed whiff rate; its advantage is that it gets close in a handful of pitches.`;
+    },
+    compTitle: "Does the mix matter at the same grade?",
+    comp1: (r) =>
+      `Here is the test the Meyer–Bassitt pair suggests. Define a pitch's tilt as R = whiff path − contact path. We fit two models on 2025 (${n(r.sameGrade.whiff.nTrain)} pitcher-pitch types with 100+ eligible pitches): one predicts an outcome from grade and pitch type, the other adds the tilt. Then we test both on 2026 (${n(r.sameGrade.whiff.nTest)}).`,
+    comp2: (r) => {
+      const w = r.sameGrade.whiff, x = r.sameGrade.xc;
+      return `For whiff rate the tilt carries a real signal at a fixed grade. Every 10 points of tilt toward the whiff path came with ${sg(w.coef26[0] * 100)} percentage points of whiff rate in 2026 (95% interval ${ci(w.coef26, (v) => (v * 100).toFixed(1))}; ${sg(w.coef25 * 100)} in the 2025 fit). It is small next to what the grade already explains: out-of-sample R² rises only from ${w.r2m0.toFixed(4)} to ${w.r2m1.toFixed(4)} (${w.dR2[0] >= 0 ? "+" : "−"}${Math.abs(w.dR2[0]).toFixed(4)}, interval ${w.dR2[1].toFixed(4)} to ${w.dR2[2].toFixed(4)}). For xwOBAcon the 2025 coefficient (${s3(x.coef25)} per 10 points) did not carry over (2026: ${s3(x.coef26[0])}, ${ci(x.coef26)}), and adding the tilt made the out-of-sample fit worse (R² ${x.dR2[0].toFixed(3)}).`;
+    },
+    comp3: "The same thing shows up without a regression. Within each pitch type and grade level (pitch type plus a quadratic in grade), we split 2026 pitches into thirds by tilt and compared each third's results with what its grade predicts.",
+    tercileLabels: ["Contact-leaning third", "Middle third", "Whiff-leaning third"],
+    tercilePanels: ["Whiff% vs. expected (pct. points)", "xwOBAcon vs. expected"],
+    tercileAria: "Difference from expected whiff% and xwOBAcon by tilt third, at the same grade",
+    tercileCaption: (r) =>
+      `2026, ${n(r.sameGrade.whiff.nTest)} pitcher-pitch types with 100+ eligible pitches (${r.sameGrade.terciles.groups.join(", ")} per third). Points are average differences from the grade-and-pitch-type expectation; lines are 95% intervals from 1,000 pitcher bootstraps. Average grade differs little across thirds (${r.sameGrade.terciles.stuff.map((v) => sg(v, 2)).join(", ")} points).`,
+    comp4: (r) => {
+      const t = r.sameGrade.terciles;
+      return `Whiff-leaning pitches beat their expected whiff rate by ${(t.whiff[2][0] * 100).toFixed(1)} percentage points and contact-leaning ones fell ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)} points short. On xwOBAcon the thirds are within ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} of each other and every interval crosses zero. At the same grade the split tells you something about whiffs; for contact quality, one season of batted balls cannot settle it.`;
+    },
+    leadersTitle: "Leaders by path",
     whiffLeaders: "Best whiff path, 2026",
-    contactLeaders: "Best weak-contact path, 2026",
-    leadersSub: "Pitcher-pitch types with 300+ graded pitches. Path values are Stuff points above or below the baseline grade.",
-    leaderCols: ["Pitch", "Stuff", "Whiff path", "Contact path", "Whiff%", "xwOBAcon"],
+    contactLeaders: "Best contact path, 2026",
+    leadersSub: "Pitcher-pitch types with 300+ eligible pitches. Paths are grade points relative to the baseline grade of 49.4. BIP = batted balls with an xwOBA.",
+    leaderCols: ["Pitch", "Grade", "Whiff path", "Contact path", "Whiff%", "xwOBAcon", "BIP"],
+    leadersNote:
+      "Read the xwOBAcon column with care. With about 60 batted balls, a pitch's xwOBAcon has a 95% interval of roughly ±.07 to ±.09, which is how Liberatore's curveball (35 batted balls, .450) can sit on the contact list. Section 9 looks at these cases.",
     findRead:
-      "The whiff list is mostly sliders, sweepers and curveballs, as expected. The contact list is more mixed and includes pitches with only ordinary whiff rates. That is the point of the split: these pitches win by staying off the barrel rather than by missing the bat.",
+      "The whiff list is mostly sliders, sweepers and curveballs. The contact list mixes pitch types and includes pitches with ordinary whiff rates, such as Taylor Rogers's sweeper (20.2%) and Michael Wacha's changeup (25.2%).",
+
+    s7Title: "Why: the physics behind each case",
+    s7a: "Because each grade splits by factor as well as by path, the Meyer–Bassitt contrast can be traced to specific traits. The table gives each factor group's contribution to each path; a group's number includes its share of the combination terms it belongs to.",
+    factorHead: ["Factor group", "Meyer: whiff", "Meyer: contact", "Bassitt: whiff", "Bassitt: contact"],
+    totalLabel: "Total",
+    factorCaption: "2026, grade points. Totals match the paths in section 1, up to rounding.",
+    physHead: ["", "Meyer sweeper", "Bassitt curveball"],
+    physRows: ["Velocity (mph)", "Induced vertical break (in.)", "Horizontal break, glove side (in.)", "Approach angle, height-adjusted (°)", "Spin (rpm)", "Arm angle (°)", "Extension (ft)", "Velocity vs. primary fastball (mph)", "Vertical break vs. fastball (in.)", "Horizontal break vs. fastball (in.)"],
+    physCaption: "2026 averages over eligible pitches. Horizontal values are mirrored for left-handers.",
+    s7b: (r) => {
+      const fm = r.cases.factors.meyer, fb = r.cases.factors.bassitt, pm = r.cases.physics.meyer, pb = r.cases.physics.bassitt;
+      return `Meyer's whiff path rests on spin (${sg(fm[6][0])}) and vertical movement (${sg(fm[1][0])}): an ${pm.velo.toFixed(0)} mph sweeper at ${n(pm.spin)} rpm that drops ${Math.abs(pm.divb).toFixed(1)} inches more than his fastball. Bassitt's grade rests on velocity, which here includes the gap from his fastball. A ${pb.velo.toFixed(0)} mph curveball, ${Math.abs(pb.dv).toFixed(0)} mph slower than his fastball, adds ${sg(fb[0][0])} points through the whiff path and ${sg(fb[0][1])} through the contact path. That one group supplies more than half of Bassitt's contact path: the model treats a slow, big-breaking curve as hard to square up, not just hard to hit.`;
+    },
+    s7c: (r) => {
+      const tm = r.cases.topSets.meyer[0], tb = r.cases.topSets.bassitt;
+      return `Combination terms can be large and of either sign. Velocity × vertical movement adds ${sg(tm.pts)} points to Meyer's sweeper and subtracts ${Math.abs(tb[0].pts).toFixed(1)} from Bassitt's curveball (velocity × horizontal movement adds another ${sg(tb[1].pts)}), offset by large single-factor terms. Across all 2026 pitches, velocity × vertical movement is also the combination with the largest average effect.`;
+    },
     interTitle: "Which combinations matter",
-    interIntro:
-      "CHIN learns only the combination curves it needs. Ranked by their average absolute effect on a 2026 grade, the biggest is velocity with vertical movement: the same velocity is worth more or less depending on how much the pitch rides or sinks.",
-    interHead: ["Factor combination", "Avg |effect| (Stuff pts)"],
-    interCaption: "2026 regular season, graded pitches. A group listed on its own is the interaction inside that group (for example, velocity with the velocity gap from the primary fastball).",
+    interHead: ["Factor combination", "Avg |effect| (grade pts)"],
+    interCaption: "2026 regular season, eligible pitches. A group listed on its own is the interaction inside that group (for example, velocity with the velocity gap from the primary fastball).",
     within: (g) => `Within ${g.toLowerCase()}`,
+
+    s8Title: "The sinker question",
+    s8Quote: "Are sinkers bad pitches, or is our definition of stuff biased toward missing bats?",
+    s8a: (r) => {
+      const si = r.pitchTypes.find((x) => x.pt === "SI")!;
+      return `Sinkers average ${si.stuff.toFixed(1)} under CHIN, the lowest of any pitch type (LightGBM: ${si.lgbm.toFixed(1)}). Almost all of the gap is the whiff path (${sg(si.w)} points); the contact path gives nothing back (${sg(si.c)}). The table puts each pitch type's grade next to what it actually did.`;
+    },
+    ptHead: ["Pitch type", "Grade", "Whiff path", "Contact path", "Whiff%", "Foul/swing", "xwOBAcon", "GB%", "Runs saved/100 swings", "Bias vs. own target"],
+    ptCaption:
+      "2026, eligible pitches, pitch types with 5,000+ pitches. Runs saved/100 swings is Statcast run value from the pitcher's side per 100 swings, counting whiffs, fouls and balls in play. Bias vs. own target is how many grade points the type's average grade would move if its predictions matched its realized training target (whiff = 0, ball in play = batted-ball value score); positive means the model grades the type too low.",
+    s8b: (r) => {
+      const s = r.swingRV, pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!;
+      return `The first layer is the definition. The training target counts a whiff as 0 and ignores foul balls. Against sinkers, ${p0(s.SI.share.foul)}% of swings end in a foul and only ${p0(s.SI.share.whiff)}% in a whiff. Counting every swing outcome, sinkers saved ${pt("SI").rvSw.toFixed(2)} runs per 100 swings, more than four-seamers (${pt("FF").rvSw.toFixed(2)}) or curveballs (${pt("CU").rvSw.toFixed(2)}): ${s.SI.whiff.toFixed(2)} from whiffs, ${s.SI.foul.toFixed(2)} from fouls and ${sg(s.SI.bip, 2)} on balls in play, the smallest loss on contact of the three (four-seamers ${sg(s.FF.bip, 2)}, curveballs ${sg(s.CU.bip, 2)}). A target built around missing bats has nowhere to record that value. Run values depend on count and usage as well as on the pitch, so this is a description, not a grade.`;
+    },
+    s8c: (r) => {
+      const tc = r.targetCheck.SI, pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!;
+      return `The second layer is the model. Even against its own target, CHIN predicts sinkers to be worse than they were (average predicted score ${r3(tc.pred)} vs. realized ${r3(tc.real)} on target pitches). On the grade scale that is about ${pt("SI").bias.toFixed(1)} points too low. Curveballs go the other way (${Math.abs(pt("CU").bias).toFixed(1)} points too high) and knuckle-curves further still (${Math.abs(pt("KC").bias).toFixed(1)}). Splitters (${sg(pt("FS").bias)}), changeups (${sg(pt("CH").bias)}) and cutters (${sg(pt("FC").bias)}) are also graded low against their own target; four-seamers and sliders are within half a point.`;
+    },
+    s8d: (r) => {
+      const w = r.sinkerWithin;
+      return `Inside the sinker group the contact path does its job. Across ${w.groups} sinkers with 300+ eligible pitches, the contact path correlates with xwOBAcon at ${r2(w.cXc[0])} (95% interval ${ci(w.cXc, r2)}), one of the strongest results by pitch type, and with GB% at ${r2(w.cGb[0])} (${ci(w.cGb, r2)}). The model can tell good sinkers from bad ones; it just puts all of them low.`;
+    },
+    sinkerHead: ["Sinker", "Grade", "Grade pct. among sinkers", "Contact path", "μ̂ pct. among sinkers", "Whiff%", "xwOBAcon", "GB%", "BIP"],
+    sinkerCaption: (r) =>
+      `2026 sinkers with 300+ eligible pitches and 100+ batted balls, sorted by xwOBAcon. Percentiles rank each pitch among the ${r.sinkerWithin.groups} sinkers with 300+ pitches (higher is better). All grade below 50.`,
+    s8e: "So, are sinkers bad pitches? On the target the model was given, they are below average, but by less than their grade says, and the target itself leaves out the foul balls that sinkers live on. The fair reading of a sinker's grade is \"how well this pitch misses bats and limits damage compared with all pitches\", not \"how valuable this pitch is.\" A target that credits fouls and weak contact by run value, or a scale within pitch type, could address this. In the current grade, the part that already ranks sinkers well is the contact path.",
+
+    s9Title: "When the model is wrong",
+    s9a: (r) => {
+      const lb = r.counter.rows[0], bb = r.counter.rows[1];
+      return `Some pitches on the contact leaderboard allowed hard contact anyway. Matthew Liberatore's curveball has the fourth-best contact path in 2026 (${sg(lb.c)}) and allowed a ${r3(lb.xc)} xwOBAcon. Tanner Bibee's sinker (${sg(bb.c)}) allowed ${r3(bb.xc)}. We tested four explanations.`;
+    },
+    ceHead: ["Pitch", "Contact path", "BIP", "xwOBAcon (95% CI)", "Expected", "z", "2025 xwOBAcon (BIP)"],
+    ceCaption: (r) =>
+      `2026. "Expected" is the xwOBAcon predicted from the contact head's average on balls in play, fitted within pitch type (${n(r.counter.groups)} pitcher-pitch types with 300+ eligible pitches and 50+ batted balls, weighted by batted balls). z = (actual − expected) / standard error; intervals are ±1.96 standard errors. Liberatore (35 batted balls) is scored with the same fit.`,
+    ceItems: (r) => {
+      const c = r.counter, lb = c.rows[0], bb = c.rows[1];
+      return [
+        ["Noise.", `Sampling error alone accounts for about ${p0(c.noiseShare)}% of the variance of actual minus expected xwOBAcon across the ${n(c.groups)} pitches, and only ${p1(c.shareZ)}% miss by more than 1.96 standard errors (5% would by chance). Liberatore's curveball is a noise case: ${lb.bip} batted balls, an interval from ${r3(lb.lo)} to ${r3(lb.hi)}, z = ${lb.z.toFixed(1)}, and ${r3(lb.xc25)} in 2025.`],
+        ["Location.", `The model ignores location by design. Regressing the misses on each pitch's share in the heart of the zone, its zone rate and its average height and horizontal location explains ${p1(c.locationR2)}% of their variance. Location is not what the contact path is missing here.`],
+        ["Target mismatch.", `The training target (batted-ball value) and xwOBAcon agree closely: within a pitch type, a pitch's realized batted-ball value and its xwOBAcon correlate at ${r2(c.rhoHitXc)}. Nor is it the coupling of the two paths: within a pitch type the contact path and the contact head rank pitches almost identically (ρ = −.99).`],
+        ["A real miss.", `Bibee's sinker is the one case that looks real: ${bb.bip} batted balls, an expected ${r3(bb.exp)} against an actual ${r3(bb.xc)} (z = ${bb.z.toFixed(1)}), with an average exit velocity of ${c.bibee.ev.toFixed(1)} mph at a ${c.bibee.la.toFixed(1)}° launch angle. In 2025 the same pitch allowed ${r3(bb.xc25)} on ${bb.bip25} batted balls, close to what the model expects. 2026 may be a change the physics did not capture, or a bad year; one season cannot separate the two.`],
+      ];
+    },
+    s9b: "The pattern: the contact path is right more often than xwOBAcon makes it look, because one season of contact results is mostly noise. When it is wrong, location and the target definition are not the reason.",
+
     limitTitle: "Limitations",
-    limits: (r) => [
-      `Pitch-type bias. Under CHIN, curveballs average ${r.byPitchType.CU.chin.toFixed(1)} and sinkers ${r.byPitchType.SI.chin.toFixed(1)}, compared with ${r.byPitchType.CU.lgbm.toFixed(1)} and ${r.byPitchType.SI.lgbm.toFixed(1)} under LightGBM. Sinkers lose ${Math.abs(r.byPitchType.SI.w).toFixed(1)} points on the whiff path and get almost nothing back on the contact path, so ground-ball sinkers are probably underrated.`,
-      `Contact quality is the weak side. CHIN's correlation with xwOBA on contact (${r.validity2026.chin.xwobacon.toFixed(3)}) is weaker than LightGBM's (${r.validity2026.lgbm.xwobacon.toFixed(3)}).`,
-      "Stuff is not pitch value. Location, sequencing, deception and the count are left out on purpose, so a pitch can grade well and still be used badly.",
-      "Measurement changes. In 2026 Statcast moved the reference point for pitch location from the front of home plate to its center, and the top and bottom of the strike zone switched to the fixed, hitter-specific zone used by the automated ball-strike (ABS) system. The grades do not use location as an input, but approach angles and the waste-pitch filter are computed near the plate, so 2026 values may have shifted slightly. A full check is in progress, and the model has not been retrained on 2026 data.",
-      "One training season, one seed. The model was trained on a single season (2025) with one random seed. Results for other seasons are out of sample but have not been independently replicated.",
-    ],
+    limits: (r) => {
+      const pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!, s = r.sensitivity;
+      return [
+        `Pitch-type bias. Against its own target the model grades sinkers about ${pt("SI").bias.toFixed(1)} points low and curveballs ${Math.abs(pt("CU").bias).toFixed(1)} high (section 8). Comparisons within a pitch type are safer than comparisons across types.`,
+        `Contact quality is the weak side. CHIN's correlation with xwOBAcon (${r3(r.validity.y2026.chin.xwobacon)}) is weaker than LightGBM's (${r3(r.validity.y2026.lgbm.xwobacon)}), within a pitch type it is weaker than Stuff+'s (${r2(r.benchmark.within.chin[1][0])} vs. ${r2(r.benchmark.within.stuffPlus[1][0])}), and the contact-path signal within a pitch type is small (${r2(r.pathValidity.rows.find((x) => x.key === "cXc")!.within[0])}).`,
+        "The outside comparison is limited. The FanGraphs grades were downloaded by hand and matched by name; sliders and sweepers are combined; Stuff+ and PitchingBot are built for run value rather than our target; and we do not know whether their 2026 values were fitted with 2026 outcomes. The raw FanGraphs values are not redistributed in our repository.",
+        `2026 measurement changes. In 2026 Statcast measures plate location at the middle of home plate rather than the front, and the top and bottom of the strike zone follow the fixed zone used by the automated ball-strike (ABS) system. The grade does not use location, but the approach-angle adjustment and the waste-pitch filter do. Converting 2026 plate coordinates back to the front of the plate with each pitch's trajectory (mean shift ${s.dz.toFixed(2)} ft) and re-grading moved grades by ${sg(s.meanDelta, 2)} points on average (SD ${s.sdDelta.toFixed(2)}, r = ${r3(s.r)}); curveballs moved ${sg(s.byType.CU)} and knuckle-curves ${sg(s.byType.KC)}. Average grades for pitches with 300+ pitches correlate at ${String(s.rhoGroup300).replace(/^0/, "")} (largest change ${s.maxGroupDelta.toFixed(1)} points), the whiff ρ moves from ${r3(s.rhoWhiff[0])} to ${r3(s.rhoWhiff[1])}, and the xwOBAcon ρ is unchanged. ${n(s.wasteChanged)} pitches changed waste status. The ABS zone boundaries cannot be converted back, so that part is untested.`,
+        "Not pitch value. Location, sequencing, deception and count are left out on purpose. A pitch can grade well and still be used badly, and a sinker's job is not fully captured by its grade.",
+        "One training season, one seed, one season of results. The model was fitted on 2025 with one random seed, and most findings rest on 2026 alone. 2026 was consulted when choosing among model variants (section 3).",
+        "The split is a description. Path contributions depend on the reference pitches and on the symmetric rule that divides the product; they are not causal effects.",
+      ];
+    },
+
     reproTitle: "Reproduce it",
-    repro:
-      "The code is public on GitHub: the four-step pipeline, the CHIN model, the export scripts and the validation script behind every number on this page (experiments/sabr_validation.py). A free GitHub Actions job pulls new Statcast data every day, grades the new pitches and redeploys the site.",
+    repro: (r) =>
+      `The code is public on GitHub: the pipeline, the CHIN model, the export scripts and the validation script behind every number in this version (experiments/sabr_validation_v2.py). The model is ${r.model.name}, checkpoint ${r.model.ckpt}, seed ${r.model.seed}. Each table and chart has its own CSV in outputs/sabr_v2. The repository tag sabr-manuscript-v2 pins this version; the ${fmtEnDate(r.published)} version is tag sabr-manuscript-v1, with its text in docs/sabr/manuscript_v1. A GitHub Actions job pulls new Statcast data every day, grades the new pitches and redeploys the site.`,
     links: [
       ["Stuff Lab home", "/"],
       ["Why each pitch grades the way it does", "/explain"],
       ["Code on GitHub", "https://github.com/yongwon38/mlb_prediction"],
-      ["Validation script", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_validation.py"],
+      ["Validation script (v2)", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_validation_v2.py"],
+      ["Outside benchmark script", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_benchmark_fg.py"],
+      ["Result tables (CSV)", "https://github.com/yongwon38/mlb_prediction/tree/main/outputs/sabr_v2"],
+      ["Original version (December 16)", "https://github.com/yongwon38/mlb_prediction/tree/main/docs/sabr/manuscript_v1"],
+    ],
+    refsTitle: "References",
+    refs: [
+      ["Grove, C. “PitchingBot Pitch Modeling Primer.” FanGraphs Library, 2023.", "https://library.fangraphs.com/pitching/pitchingbot-pitch-modeling-primer/"],
+      ["Clemens, B. “The Spiciest Meatballs of 2024.” FanGraphs, August 14, 2024.", "https://blogs.fangraphs.com/the-spiciest-meatballs-of-2024/"],
+      ["“Stuff+, Location+, and Pitching+ Primer.” FanGraphs Library.", "https://library.fangraphs.com/pitching/stuff-location-and-pitching-primer/"],
+      ["Nestico, T. “Modelling tjStuff+ v3.0.” Medium.", "https://medium.com/@thomasjamesnestico/modelling-tjstuff-v3-0-10b48294c7fb"],
+      ["FanGraphs. 2026 pitching leaderboards, Stuff+ and PitchingBot by pitch type. Retrieved December 17, 2026.", "https://www.fangraphs.com/leaders/major-league"],
     ],
     citeTitle: "Cite as",
-    cite: (d) =>
-      `Choi, Yongwon. "Two Ways to Win: Separating Whiff Stuff from Contact Stuff with an Interpretable Neural Network." Stuff Lab, ${fmtEnDate(d)}. https://stuff-lab.vercel.app/research`,
+    cite: (pub, rev) =>
+      `Choi, Yongwon. "Two Ways to Win: What a Single Stuff Grade Hides." Stuff Lab, ${fmtEnDate(pub)} (revised ${fmtEnDate(rev)}). https://stuff-lab.vercel.app/research`,
   },
 
   common: {
@@ -181,7 +422,7 @@ export const en: Dict = {
     s3a: "Contact-quality score predicted from pitch characteristics with LightGBM: velocity, movement, release point, extension, spin rate and axis, arm angle, differences from the primary fastball, HAVAA. Raw release velocity and acceleration components excluded (they leak location).",
     s3b: "No location, count, hitter or pitch-type label in the inputs,",
     s3c: "so a pitch gets the same grade wherever it's thrown.",
-    s4: "Predictions mapped to normal quantiles of the training distribution: 50 + 10z, bounded at 20 and 80. 50 = league-average pitch.",
+    s4: "Predictions mapped to normal quantiles of the training distribution: 50 + 10z, bounded at 20 and 80. 50 = the median pitch of the 2025 training data.",
     s5: "Waste-region balls (Savant) and HBPs are not graded; plotted for location only.",
     note: "Data: Statcast via pybaseball. Training and league baselines use regular-season pitches only; spring training and postseason pitches are graded with the same model. Pitch height scaled to a 1.5–3.5 ft zone per hitter. Batted-ball coordinates converted to feet; outfield wall approximated at 330–400 ft. The Stuff band filter affects the location and spray charts only.",
   },
@@ -227,7 +468,7 @@ export const en: Dict = {
   },
 
   home: {
-    tagline: "A Stuff grade for every MLB pitch, built only from velocity, movement and release. 50 is league average on the 20–80 scale.",
+    tagline: "Stuff grades for MLB pitches, built only from velocity, movement and release. 50 is the 2025 median on the 20–80 scale.",
     eyebrow: "",
     heroTitle: "Stuff Lab",
     researchTag: "Research",

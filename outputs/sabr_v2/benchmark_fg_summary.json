@@ -1,0 +1,21 @@
+{
+ "source": "FanGraphs 2026 pitcher leaderboards (Stuff+, PitchingBot) downloaded by the author 2026-12-17; raw values not redistributed",
+ "groups_min_n": 100,
+ "groups_2026_100": 1759,
+ "groups_matched": 1758,
+ "pitchers_matched": 593,
+ "match_share": 0.9994314951677089,
+ "r_fg_ip_vs_our_pitches": 0.9944280838378831,
+ "sl_st_merged_groups": 188,
+ "matched_by_pitch_type": {
+  "FA": 472,
+  "SL": 395,
+  "SI": 308,
+  "CH": 214,
+  "FC": 168,
+  "CU": 128,
+  "FS": 48,
+  "KC": 25
+ },
+ "compare_own_models": "LightGBM v4 only (HOF-Net excluded by user decision)"
+}

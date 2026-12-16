@@ -6,7 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { LANG_INIT_SCRIPT } from "@/lib/i18n/init";
 
 const DESCRIPTION =
-  "Location-free MLB Stuff grades (20–80) for every pitch since 2024, from an interpretable neural network that splits each grade into whiff and weak-contact paths.";
+  "Location-free MLB Stuff grades (20–80) for graded pitches since 2024 (waste pitches excluded), from an interpretable neural network that splits each grade into a whiff path and a contact path.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://stuff-lab.vercel.app"),

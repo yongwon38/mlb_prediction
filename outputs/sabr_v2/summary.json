@@ -1,0 +1,135 @@
+{
+ "S0": 49.423198194073144,
+ "valid_start": "2025-08-29",
+ "n_pitches_eligible": {
+  "2024": 626000,
+  "2025": 630717,
+  "2026": 613643
+ },
+ "groups_2026_100": 1792,
+ "groups_2026_300": 655,
+ "path_validity_pooled": {
+  "rho(whiff_path, whiff%)": 0.8615773666097449,
+  "rho(contact_path, xwOBAcon)": -0.34155129740246215
+ },
+ "heads": {
+  "league_pi_hat_on_target": 0.3957906089694344,
+  "league_W_over_WB": 0.3851749599034704,
+  "league_pi_hat_on_swings": 0.3898051202581451,
+  "league_W_over_swing": 0.22803036093293433,
+  "league_mu_hat_on_bip": 0.1599998889529476,
+  "league_hit_score_on_bip": 0.1550567353427266,
+  "groups300_rho_pi_W_WB": 0.8433458975268346,
+  "groups300_rho_pi_whiff%": 0.8626168219610189,
+  "groups300_rho_mu_b_y_bip": 0.2951931371159079
+ },
+ "sinker_within": {
+  "groups": 135,
+  "contact_path~xc": -0.3612428055799435,
+  "contact_path~gb": 0.15809099689560047,
+  "contact_path~rv": 0.23467954345917474,
+  "contact_path~rv_sw": 0.19321041849575654,
+  "mu~xc": 0.352107111501317,
+  "mu~gb": -0.15767152153244166,
+  "mu~rv": -0.22840210711150138,
+  "mu~rv_sw": -0.1870500438981563,
+  "whiff_path~xc": -0.38914740025363387,
+  "whiff_path~gb": 0.20031167995958446,
+  "whiff_path~rv": 0.244932201736416,
+  "whiff_path~rv_sw": 0.21699834162520734,
+  "stuff~xc": -0.4173202614379085,
+  "stuff~gb": 0.181791354914073,
+  "stuff~rv": 0.2777729002048581,
+  "stuff~rv_sw": 0.23870841869085946,
+  "ci_contact_path~xc": [
+   -0.5088924599654632,
+   -0.19210365986284944
+  ],
+  "ci_mu~xc": [
+   0.18455013448009594,
+   0.5010487709135518
+  ],
+  "ci_contact_path~gb": [
+   -0.001985618245428069,
+   0.33600360844258687
+  ]
+ },
+ "counterexample_summary": {
+  "groups": 630,
+  "noise_share_of_resid_var": 0.8815300492156622,
+  "location_R2_of_resid": 0.00624977801767157,
+  "share_|z|>1.96": 0.0761904761904762,
+  "within_rho_mu_b~xc": 0.21424520122128285,
+  "within_rho_contact_path~xc": -0.21965445622017363,
+  "within_rho_mu_b~contact_path": -0.988413451506281,
+  "within_rho_hit_value_bip~xc": 0.8750598210503234,
+  "within_rho_mu_b~hit_value_bip": 0.15790261908466027
+ },
+ "sensitivity": {
+  "waste_changed": 13773,
+  "waste_orig": 99534,
+  "waste_conv": 95943,
+  "mean_delta_grade": -0.23804612827913849,
+  "sd_delta_grade": 0.43901859346974437,
+  "r_grade": 0.9990582728815249,
+  "groups": 1809,
+  "rho_whiff_conv": 0.7843994551862676,
+  "rho_xwobacon_conv": -0.15360052997289905,
+  "rho_whiff_orig": 0.7892694635879298,
+  "rho_xwobacon_orig": -0.15365300538150925,
+  "rho_group_grade_orig_vs_conv_300": 0.9994724258533211,
+  "max_abs_group_delta_300": 1.7949293946621196,
+  "by_pitch_type_mean_delta": {
+   "CH": -0.366,
+   "CU": 0.818,
+   "FC": -0.257,
+   "FF": -0.37,
+   "FS": -0.32,
+   "KC": 0.657,
+   "SI": -0.272,
+   "SL": -0.33,
+   "ST": -0.259
+  }
+ },
+ "pairs": {
+  "groups": "2026 100+",
+  "pairs": 388,
+  "whiff_leaning_higher_whiff%": 0.5824742268041238,
+  "w_lo": 0.47668235294117645,
+  "w_hi": 0.7037252869042936,
+  "contact_leaning_lower_xwobacon": 0.4845360824742268,
+  "c_lo": 0.3673173769426545,
+  "c_hi": 0.6100800630398691,
+  "contact_leaning_higher_gb%": 0.4381443298969072,
+  "g_lo": 0.30892494929006087,
+  "g_hi": 0.5712590497737555
+ },
+ "year_over_year_2025_2026": {
+  "r_whiff_path": 0.9485515351618,
+  "r_contact_path": 0.8715513568086946,
+  "r_stuff": 0.9408481243727457,
+  "r_whiff%": 0.8087958094747362,
+  "r_xc": 0.13122760366642805
+ },
+ "path_size": {
+  "pitch_sd_whiff_path": 8.696106103231003,
+  "pitch_sd_contact_path": 2.574903554982619,
+  "pitch_corr_paths": 0.3612783812659311,
+  "group300_sd_whiff_path": 7.537533182635127,
+  "group300_sd_contact_path": 1.9409961951820072,
+  "group300_corr_paths": 0.36754287597392804,
+  "group300_sd_stuff": 8.446088731521685
+ },
+ "sinker_bias_grade_pts": {
+  "KC": -6.9308028013892695,
+  "CU": -3.6220647561176875,
+  "FS": 3.115724014192949,
+  "ST": -1.0922858610412405,
+  "SL": -0.38900654859827455,
+  "CH": 2.309176437771761,
+  "FF": -0.5357282490041939,
+  "FC": 1.9030291101603112,
+  "SI": 4.013824435148329
+ },
+ "chin_model": "11873ec4e7954c8a"
+}

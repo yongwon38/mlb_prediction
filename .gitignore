@@ -117,6 +117,12 @@
 !/outputs/sabr/*.csv
 !/outputs/sabr/*.json
 !/outputs/sabr/log.txt
+# SABR 원고 v2 검증 (experiments/sabr_validation_v2.py, 2026-12-17 개정본 /research 수치 출처)
+!/outputs/sabr_v2/
+/outputs/sabr_v2/*
+!/outputs/sabr_v2/*.csv
+!/outputs/sabr_v2/*.json
+!/outputs/sabr_v2/log.txt
 # 구위 쌍둥이 추천시스템 실험 (experiments/twin_reco_*.py). smoke/ 는 제외
 !/outputs/twin_reco/
 /outputs/twin_reco/*
@@ -163,6 +169,15 @@
 !/docs/plans/
 /docs/plans/*
 !/docs/plans/*.md
+# SABR 출품 원고 백업 (v1 원본) · v2 숫자 출처표
+!/docs/sabr/
+/docs/sabr/*
+!/docs/sabr/*.md
+!/docs/sabr/manuscript_v1/
+/docs/sabr/manuscript_v1/*
+!/docs/sabr/manuscript_v1/*.md
+!/docs/sabr/manuscript_v1/*.ts
+!/docs/sabr/manuscript_v1/*.tsx
 !/docs/reports/
 /docs/reports/*
 !/docs/reports/*.pdf
