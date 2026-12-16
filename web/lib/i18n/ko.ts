@@ -3,7 +3,13 @@
 // 모델·계산 용어(doc2vec, 코사인, 퍼플렉시티, Shapley 등)는 "계산 방법"·"읽는 법" 같은 접기 영역에만 둔다.
 // 명령형("…하세요"), 훈수("…해야 합니다"), 슬로건, "~음/~함" 전보체, "·" 로 이어 붙인 나열은 쓰지 않는다.
 // 부제가 필요 없으면 "" (Section·EmptyState 는 빈 문자열이면 그리지 않음)
+import type { Research } from "../research";
+
 const n = (x: number) => x.toLocaleString("ko-KR");
+const ymd = (d: string) => d.split("-").map(Number);
+const fmtKoDate = (d: string) => (([y, m, dd]) => `${y}년 ${m}월 ${dd}일`)(ymd(d));
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmtEnDate = (d: string) => (([y, m, dd]) => `${EN_MONTHS[m - 1]} ${dd}, ${y}`)(ymd(d));
 
 export const ko = {
   meta: {
@@ -20,8 +26,97 @@ export const ko = {
       "신경망 모델(HOF-Net-R)로 매긴 점수다. 공 하나하나의 예측 정확도는 기본 모델과 비슷하고, 구위 순위가 헛스윙률과 맞아떨어지는 정도는 조금 낮다.",
   },
 
-  nav: { home: "홈", pitcher: "투수", games: "경기", explain: "점수 근거", simulator: "시뮬레이터", similar: "비슷한 공", pattern: "볼배합" },
+  nav: { home: "홈", pitcher: "투수", games: "경기", explain: "점수 근거", simulator: "시뮬레이터", similar: "비슷한 공", pattern: "볼배합", research: "연구" },
   footer: { credit: "데이터 출처 Baseball Savant (Statcast). 선수 사진과 구단 로고의 저작권은 MLB에 있으며, MLB와 관계없는 개인 분석 사이트다." },
+
+  // /research : 대표 연구 글 (수치는 lib/research.ts)
+  research: {
+    eyebrow: "연구",
+    title: "이기는 방법은 두 가지다 : 해석형 신경망으로 헛스윙 구위와 타구 억제 구위 나누기",
+    dek: "구위 모델은 코스가 아니라 공 자체를 평가한다. 이 모델은 거기에 더해 공이 어떻게 이기는지도 알려 준다. 헛스윙을 끌어내서인지, 약한 타구를 만들어서인지를 2024년 이후 모든 투구마다 정확히 나눠 보여 준다.",
+    author: "최용원 (Yongwon Choi)",
+    published: (d: string) => `${fmtKoDate(d)} 공개`,
+    launched: (d: string) => `Stuff Lab 은 ${fmtKoDate(d)}부터 운영 중`,
+    keyTitle: "핵심 결과",
+    key: (r: Research) => [
+      `2026 시즌 (학습에 쓰지 않은 표본) 투수×구종 평균 구위와 실제 헛스윙률의 순위 상관은 CHIN ${r.validity2026.chin.whiff.toFixed(3)} 로, 같은 사이트에서 함께 돌리는 LightGBM (${r.validity2026.lgbm.whiff.toFixed(3)}) 과 HOF-Net-R (${r.validity2026.hof.whiff.toFixed(3)}) 보다 높다. 투수 단위로 다시 뽑아 계산해도 차이가 유지된다.`,
+      `같은 공의 구위는 해가 바뀌어도 거의 그대로다 (2024→2025 r ${r.stability.y2425.chin.toFixed(2)}). 다음 시즌 헛스윙률을 맞히는 힘은 직전 시즌 헛스윙률 자체와 비슷하다 (${r.predictive.y2425.chin.toFixed(3)} 대 ${r.predictive.y2425.whiff.toFixed(3)}, ${r.predictive.y2526.chin.toFixed(3)} 대 ${r.predictive.y2526.whiff.toFixed(3)}).`,
+      `모든 구위 점수는 헛스윙 경로와 약한 타구 경로로 근사 없이 나뉜다. 헛스윙 경로는 실제 헛스윙률과 잘 맞고 (ρ ${r.pathValidity.w.toFixed(2)}), 약한 타구 경로는 그보다 약하게 맞는다 (타구 xwOBA 와 ρ ${r.pathValidity.c.toFixed(2)}).`,
+      `싱커는 평균 ${r.byPitchType.SI.chin.toFixed(1)} 로 가장 낮다. 헛스윙 경로에서 ${Math.abs(r.byPitchType.SI.w).toFixed(1)}점을 잃고 약한 타구 경로에서 거의 돌려받지 못하기 때문이다. 이 모델의 가장 큰 약점이다.`,
+    ],
+    qTitle: "던지는 질문",
+    q: [
+      "Stuff+ 나 tjStuff+ 같은 구위 모델은 구속, 무브먼트, 릴리스, 익스텐션처럼 공의 물리량만 보고 점수를 매긴다. 코스, 카운트, 타자는 일부러 뺀다. 공을 어떻게 썼는지가 아니라 공 자체를 재기 위해서다. Stuff Lab 도 같은 정의를 따른다.",
+      "그런데 점수 하나에는 투수와 코치가 궁금해하는 내용이 가려진다. 똑같이 65점인 슬라이더 두 개가 있어도, 하나는 타자가 헛치기 때문이고 다른 하나는 맞아도 약하게 맞기 때문일 수 있다. 구위 모델은 대부분 부스팅 트리나 신경망이고, 점수 설명은 SHAP 값처럼 나중에 덧붙인 근사치다.",
+      "이 글의 질문은 간단하다. 블랙박스만큼 정확하면서도, 점수가 왜 그렇게 나왔는지, 특히 헛스윙으로 이기는 공인지 약한 타구로 이기는 공인지를 정확히 말해 주는 구위 모델을 만들 수 있을까?",
+    ],
+    dataTitle: "데이터",
+    data: (p: Research["pitches"]) =>
+      `Baseball Savant 의 투구 단위 Statcast 데이터 (pybaseball) 를 정규시즌만 썼다. 점수를 매긴 투구는 2024년 ${n(p.y2024)}구, 2025년 ${n(p.y2025)}구, 2026년 ${n(p.y2026)}구다. 모델은 2025 정규시즌 8월 28일까지로 학습하고 마지막 1개월로 점검했다. 2024 · 2026 시즌은 학습에 전혀 쓰지 않았으므로 아래의 2024 · 2026 수치는 모두 표본 밖 결과다. 존에서 크게 벗어난 공 (waste) 과 몸에 맞는 공은 점수를 매기지 않는다.`,
+    methodTitle: "4단계 방법",
+    steps: [
+      ["타구 가치.", "랜덤 포레스트가 타구 속도, 발사각, 방향, 어택 앵글로 아웃 · 1루타 · 2 · 3루타 · 홈런 확률을 낸다."],
+      ["타구 질 점수.", "기대 루타를 0~1 점수로 바꾼다. 헛스윙은 0점이다. 루킹 스트라이크는 코스에 달려 있으므로 학습에서 뺀다."],
+      ["구위 모델 (CHIN).", "그 점수를 공의 물리량만으로 예측한다. 구속, 무브먼트, 릴리스 위치, 익스텐션, 회전, 팔 각도, 릴리스 높이로 보정한 진입각, 주 직구와의 차이를 쓴다. 좌투수는 수평 값을 뒤집는다."],
+      ["20~80 척도.", "예측값을 뒤집고 (타구 질이 낮을수록 좋음) 학습 분포의 정규 분위수로 바꿔 50 + 10z 로 나타낸다. 50 이 리그 평균 투구이고 10점이 표준편차 1개다."],
+    ] as [string, string][],
+    chinTitle: "CHIN 을 쉬운 말로",
+    chin: [
+      "CHIN (Contextual Higher-order Interaction Network) 은 채점표처럼 생겼다. 구속, 수직 무브먼트 같은 요인 묶음마다 학습된 곡선이 하나씩 있다. 그 위에 요인 2~3개 조합 몇 개가 따로 곡선을 갖는다. 그래서 같은 구속이라도 라이징 무브먼트와 함께 오면 더 가치가 있다는 것을 배울 수 있다.",
+      "출력은 두 갈래다. 하나는 헛스윙 확률을, 다른 하나는 인플레이 됐을 때 얼마나 세게 맞는지를 예측하고, 둘을 곱한 값이 예측이다. 갈래마다 곡선을 더하기만 하므로 어떤 점수든 근사 없이 다시 나눌 수 있다. 요인별로, 조합별로, 그리고 경로별 (헛스윙 경로 대 약한 타구 경로) 로 나뉜다. 시험에서 나눈 값을 다시 더하면 예측과 1e-8 이내로 같았다.",
+    ],
+    formula: "예측 = (1 − P(헛스윙)) × E[타구 질 | 인플레이]",
+    formulaNote: "두 부분이 모두 요인 곡선과 조합 곡선의 합이라서, 모든 점수가 요인별 · 경로별로 정확히 나뉜다.",
+    valTitle: "검증",
+    valIntro:
+      "아래 세 모델은 모두 Stuff Lab 에서 돌아가며 입력, 학습 구간, 20~80 척도가 같다. CHIN (2026년 12월부터 기본), LightGBM (데이터 기준 모델), 어텐션 기반 신경망 HOF-Net-R 이다. 첫 시험은 구위 모델의 표준 시험이다. 구위가 높은 구종일수록 헛스윙이 많고 타구가 약한가?",
+    valHead: ["모델", "헛스윙률과 ρ", "타구 xwOBA 와 ρ"],
+    valCaption: (g: number, dl: [number, number, number], dh: [number, number, number]) =>
+      `2026 정규시즌, 표본 밖. 100구 이상인 투수×구종 ${n(g)}개의 평균 구위와 헛스윙률 (스윙당 헛스윙), 타구 xwOBA (음수가 좋음) 의 Spearman 순위 상관이다. 헛스윙률 ρ 차이는 CHIN − LightGBM = +${dl[0].toFixed(3)} (95% 구간 ${dl[1].toFixed(3)} ~ ${dl[2].toFixed(3)}), CHIN − HOF-Net-R = +${dh[0].toFixed(3)} (${dh[1].toFixed(3)} ~ ${dh[2].toFixed(3)}) 이다. 구간은 투수 단위 bootstrap 1,000회로 구했다.`,
+    models: { chin: "CHIN (기본)", lgbm: "LightGBM", hof: "HOF-Net-R" },
+    stabIntro: "쓸모 있는 구위 점수라면 해마다 안정적이고 다음 시즌에 대해서도 무언가를 알려 줘야 한다. 두 시즌 모두 100구 이상인 투수×구종으로 구위와 같은 공의 헛스윙률을 비교했다.",
+    stabHead: ["", "구위 r 24→25", "구위 r 25→26", "다음 시즌 헛스윙률 ρ 24→25", "다음 시즌 헛스윙률 ρ 25→26"],
+    whiffItself: "헛스윙률 자체",
+    stabCaption: (g: [number, number]) =>
+      `투수×구종 ${n(g[0])}개, ${n(g[1])}개. '구위 r' 은 같은 공의 평균 구위 (또는 헛스윙률) 를 이어진 두 시즌끼리 잰 Pearson 상관이다. '다음 시즌 헛스윙률' 은 다음 시즌 헛스윙률과의 Spearman 상관이다. 2025 구위는 학습 시즌 점수이므로 25→26 시험은 표본 안 입력으로 표본 밖 결과를 맞힌 것이다.`,
+    splitHalf: (s: Research["splitHalf"]) =>
+      `2026 시즌을 투수별 등판일 홀짝으로 반씩 나누면 구위는 반쪽끼리 거의 같다 (구종 평균을 뺀 뒤 r ${s.stuffR.toFixed(2)}, 투수×구종 ${n(s.groups)}개). 신뢰도 0.5 에 이르는 데 구위는 약 ${Math.max(1, Math.round(s.stuffN))}구면 되지만 헛스윙률은 약 ${Math.round(s.whiffN)}번의 스윙이 필요하다 (같은 방식 r ${s.whiffR.toFixed(2)}). 구위는 결과보다 훨씬 적은 투구로 공을 판단할 수 있다는 뜻이다.`,
+    findTitle: "2026 시즌 결과 : 이기는 두 가지 방법",
+    findIntro: (pv: Research["pathValidity"]) =>
+      `점수를 두 경로로 나누면 점수 하나로는 알 수 없는 스카우팅 정보가 생긴다. 2026 시즌 300구 이상 던진 투수×구종 ${n(pv.groups)}개에서 헛스윙 경로는 실제 헛스윙률과 잘 맞는다 (ρ ${pv.w.toFixed(2)}). 약한 타구 경로는 타구 xwOBA 와 덜 맞는다 (ρ ${pv.c.toFixed(2)}). 타구 질은 우연의 영향이 크고 코스에 더 많이 좌우되는데, 이 모델은 설계상 코스를 보지 않기 때문이다.`,
+    whiffLeaders: "헛스윙 경로 상위, 2026",
+    contactLeaders: "약한 타구 경로 상위, 2026",
+    leadersSub: "점수를 매긴 투구가 300구 이상인 투수×구종. 경로 값은 기준 점수보다 높거나 낮은 구위 점수다.",
+    leaderCols: ["구종", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA"],
+    findRead:
+      "헛스윙 목록은 예상대로 슬라이더, 스위퍼, 커브가 대부분이다. 약한 타구 목록은 더 섞여 있고, 헛스윙률은 평범한데 이 목록에 오른 공도 있다. 경로를 나누는 이유가 여기 있다. 이런 공은 배트를 피해서가 아니라 배럴을 피해서 이긴다.",
+    interTitle: "어떤 조합이 중요한가",
+    interIntro:
+      "CHIN 은 필요한 조합 곡선만 배운다. 2026 점수에 주는 평균 절대 효과로 줄을 세우면 가장 큰 것은 구속과 수직 무브먼트의 조합이다. 같은 구속이라도 공이 얼마나 떠오르거나 가라앉는지에 따라 가치가 달라진다.",
+    interHead: ["요인 조합", "평균 |효과| (구위 점수)"],
+    interCaption: "2026 정규시즌, 점수를 매긴 투구. 묶음 하나만 적힌 줄은 그 묶음 안의 상호작용이다 (예 : 구속과 주 직구 대비 구속 차이).",
+    within: (g: string) => `${g} 내부`,
+    limitTitle: "한계",
+    limits: (r: Research) => [
+      `구종 편향. CHIN 에서 커브는 평균 ${r.byPitchType.CU.chin.toFixed(1)}, 싱커는 ${r.byPitchType.SI.chin.toFixed(1)} 이다. LightGBM 은 각각 ${r.byPitchType.CU.lgbm.toFixed(1)}, ${r.byPitchType.SI.lgbm.toFixed(1)} 이다. 싱커는 헛스윙 경로에서 ${Math.abs(r.byPitchType.SI.w).toFixed(1)}점을 잃고 약한 타구 경로에서 거의 돌려받지 못하므로, 땅볼형 싱커는 낮게 평가됐을 가능성이 크다.`,
+      `약한 쪽은 타구 질이다. 타구 xwOBA 와의 상관이 CHIN 은 ${r.validity2026.chin.xwobacon.toFixed(3)} 로 LightGBM (${r.validity2026.lgbm.xwobacon.toFixed(3)}) 보다 약하다.`,
+      "구위는 투구 가치 전체가 아니다. 코스, 볼배합, 디셉션, 카운트는 일부러 뺐다. 구위가 높아도 공을 잘못 쓸 수 있다.",
+      "측정 기준 변화. 2026년에 Statcast 의 투구 위치 기준점이 홈플레이트 앞면에서 가운데로 옮겨졌고, 스트라이크존 위 · 아래 경계는 자동 볼 판정 (ABS) 에서 쓰는 타자별 고정 존으로 바뀌었다. 구위는 위치를 입력으로 쓰지 않지만 진입각과 waste 판정은 홈플레이트 근처에서 계산하므로 2026 값이 조금 움직였을 수 있다. 영향 점검은 진행 중이고, 모델은 2026 데이터로 다시 학습하지 않았다.",
+      "학습 시즌 하나, 시드 하나. 모델은 한 시즌 (2025) 과 난수 시드 하나로 학습했다. 다른 시즌 결과는 표본 밖이지만 다른 사람이 독립적으로 재현하지는 않았다.",
+    ],
+    reproTitle: "재현 방법",
+    repro:
+      "코드는 GitHub 에 공개돼 있다. 4단계 파이프라인, CHIN 모델, export 스크립트, 그리고 이 페이지의 모든 수치를 만든 검증 스크립트 (experiments/sabr_validation.py) 가 있다. 무료 GitHub Actions 작업이 매일 새 Statcast 데이터를 받아 점수를 매기고 사이트를 다시 배포한다.",
+    links: [
+      ["Stuff Lab 홈", "/"],
+      ["공 하나하나의 점수 근거", "/explain"],
+      ["GitHub 코드", "https://github.com/yongwon38/mlb_prediction"],
+      ["검증 스크립트", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_validation.py"],
+    ] as [string, string][],
+    citeTitle: "인용",
+    cite: (d: string) =>
+      `Choi, Yongwon. "Two Ways to Win: Separating Whiff Stuff from Contact Stuff with an Interpretable Neural Network." Stuff Lab, ${fmtEnDate(d)}. https://stuff-lab.vercel.app/research`,
+  },
 
   common: {
     loadError: (e: string) => `데이터 로드 실패: ${e}`,
@@ -140,6 +235,9 @@ export const ko = {
     tagline: "구속·무브먼트·릴리스만 보고 매긴 MLB 투구별 구위 점수. 50이 리그 평균이고 20~80 척도로 나타낸다.",
     eyebrow: "",
     heroTitle: "Stuff Lab",
+    researchTag: "연구",
+    researchTitle: "이기는 방법은 두 가지다 : 헛스윙 구위와 타구 억제 구위",
+    researchSub: "방법, 검증, 2026 시즌 결과를 한 글에 정리했다",
     highlights: "하이라이트",
     highlightsAria: "하이라이트 종류",
     tabs: { imp: "승부처 경기", stuff: "구위 상위 경기", pa: "승부처 타석" } as Record<string, string>,

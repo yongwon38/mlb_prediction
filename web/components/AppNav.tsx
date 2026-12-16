@@ -19,6 +19,7 @@ const ITEMS = [
   { href: "/simulator", key: "simulator", match: (p: string) => p.startsWith("/simulator") },
   { href: "/similar", key: "similar", match: (p: string) => p.startsWith("/similar") },
   { href: "/pattern", key: "pattern", match: (p: string) => p.startsWith("/pattern") },
+  { href: "/research", key: "research", match: (p: string) => p.startsWith("/research") },
 ] as const;
 
 const LANGS: [Lang, string][] = [
@@ -97,7 +98,7 @@ export default function AppNav() {
         key={it.href}
         href={ctxHref(it.href, it.href === "/" ? { season: c.season, gt: c.gt } : c)}
         aria-current={active ? "page" : undefined}
-        className={`shrink-0 flex items-center border-b-2 transition-colors ${mobile ? "px-2.5 text-[14px]" : "px-3 text-[15px]"} ${active ? "border-ink text-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}
+        className={`shrink-0 flex items-center border-b-2 transition-colors ${mobile ? "px-2.5 text-[14px]" : "px-2 text-[14px] xl:px-3 xl:text-[15px]"} ${active ? "border-ink text-ink font-semibold" : "border-transparent text-muted hover:text-ink"}`}
       >
         {t.nav[it.key]}
       </Link>

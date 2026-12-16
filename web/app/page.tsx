@@ -75,6 +75,14 @@ export default function Home() {
             </Link>
           ))}
         </nav>
+        <Link href="/research" className="card group mt-3 flex items-center gap-3.5 px-5 py-4">
+          <span className="eyebrow text-accent shrink-0">{t.researchTag}</span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[15px] font-semibold text-ink">{t.researchTitle}</span>
+            <span className="block text-[13px] text-muted truncate">{t.researchSub}</span>
+          </span>
+          <Icon name="chevronRight" size={18} className="text-muted group-hover:translate-x-0.5 transition-transform" />
+        </Link>
       </section>
 
       {error && <div className="card p-3 text-sm text-bad">{tt.common.loadError(error)}</div>}

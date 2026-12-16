@@ -10,7 +10,7 @@ export type { Dict };
 const DICTS: Record<Lang, Dict> = { ko, en };
 
 const listeners = new Set<() => void>();
-const readLang = (): Lang => (document.documentElement.getAttribute("data-lang") === "en" ? "en" : "ko");
+const readLang = (): Lang => (document.documentElement.getAttribute("data-lang") === "ko" ? "ko" : "en");
 
 export function setLang(l: Lang) {
   try {
@@ -20,12 +20,12 @@ export function setLang(l: Lang) {
   listeners.forEach((f) => f());
 }
 
-/** 현재 언어. 서버(정적 HTML) 렌더는 한국어, 하이드레이션 직후 실제 언어로 다시 그린다 */
+/** 현재 언어. 서버(정적 HTML) 렌더는 영어 (링크 미리보기 · 검색 · 자동 수집기용), 하이드레이션 직후 실제 언어로 다시 그린다 */
 export function useLang(): Lang {
   return useSyncExternalStore(
     (f) => (listeners.add(f), () => listeners.delete(f)),
     readLang,
-    () => "ko",
+    () => "en",
   );
 }
 
