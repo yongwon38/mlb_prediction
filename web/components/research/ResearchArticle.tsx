@@ -192,7 +192,7 @@ function Leaders({ rows, title, sub, focus }: { rows: LeaderRow[]; title: string
   );
 }
 
-const SECTIONS = ["same-grade", "question", "data", "method", "validation", "findings", "physics", "sinkers", "counter", "limits", "reproduce"] as const;
+const SECTIONS = ["same-grade", "question", "data", "method", "validation", "findings", "physics", "sinkers", "counter", "conclusion", "limits", "reproduce"] as const;
 
 /** /research : SABR 출품용 연구 글 v2 */
 export default function ResearchArticle() {
@@ -204,7 +204,7 @@ export default function ResearchArticle() {
   const fgPt = (x: string) => (x === "SL" ? T.fgSlider : ptName(x === "FA" ? "FF" : x));
   // CHIN 그룹 순서 = EXPLAIN_GROUPS, 마지막 그룹은 투구손만 (구종 이름은 입력이 아님)
   const gName = (i: number) => (i === t.groups.length - 1 ? t.handOnly : t.groups[i]);
-  const titles = [T.s1Title, T.s2Title, T.s3Title, T.s4Title, T.s5Title, T.s6Title, T.s7Title, T.s8Title, T.s9Title, T.limitTitle, T.reproTitle];
+  const titles = [T.s1Title, T.s2Title, T.s3Title, T.s4Title, T.s5Title, T.s6Title, T.s7Title, T.s8Title, T.s9Title, T.conclTitle, T.limitTitle, T.reproTitle];
   const num = (id: (typeof SECTIONS)[number]) => SECTIONS.indexOf(id) + 1;
   const { meyer: m, bassitt: b } = R.cases;
   const v = R.validity;
@@ -583,7 +583,13 @@ export default function ResearchArticle() {
         </ul>
         <P>{T.s9b}</P>
 
-        {/* 10. 한계 */}
+        {/* 10. 결론 */}
+        <H2 id="conclusion" num={num("conclusion")}>{T.conclTitle}</H2>
+        {T.concl(R).map((x, i) => (
+          <P key={i}>{x}</P>
+        ))}
+
+        {/* 11. 한계 */}
         <H2 id="limits" num={num("limits")}>{T.limitTitle}</H2>
         <ul className="mt-3 flex flex-col gap-2.5 text-[16px] leading-[1.75] text-ink-2 list-disc pl-5">
           {T.limits(R).map((x, i) => (
