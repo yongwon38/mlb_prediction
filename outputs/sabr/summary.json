@@ -1,0 +1,16 @@
+{
+ "S0": 49.423198194073144,
+ "valid_start": "2025-08-29",
+ "path_validity": {
+  "rho(whiff_path, whiff%)": 0.8615773666097449,
+  "rho(contact_path, xwOBAcon)": -0.34155129740246215,
+  "rho(whiff_path, xwOBAcon)": -0.16026212807824558,
+  "rho(contact_path, whiff%)": 0.44212596984813246,
+  "groups_300plus": 655
+ },
+ "n_pitches": {
+  "2024": 626000,
+  "2025": 630717,
+  "2026": 613643
+ }
+}

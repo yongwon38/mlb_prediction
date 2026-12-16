@@ -111,6 +111,12 @@
 !/outputs/pitch_lang/p*/*.csv
 !/outputs/pitch_lang/p*/*.png
 !/outputs/pitch_lang/p*/log.txt
+# SABR 연구상 출품 검증 (experiments/sabr_validation.py, /research 수치 출처)
+!/outputs/sabr/
+/outputs/sabr/*
+!/outputs/sabr/*.csv
+!/outputs/sabr/*.json
+!/outputs/sabr/log.txt
 # 구위 쌍둥이 추천시스템 실험 (experiments/twin_reco_*.py). smoke/ 는 제외
 !/outputs/twin_reco/
 /outputs/twin_reco/*
