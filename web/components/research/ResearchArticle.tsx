@@ -225,11 +225,6 @@ export default function ResearchArticle() {
           </p>
         </header>
 
-        <aside aria-label={T.revTitle} className="mt-6 border-l-2 border-line-strong pl-4">
-          <p className="text-[12px] font-semibold text-ink">{T.revTitle}</p>
-          <p className="text-[13px] text-muted mt-1 leading-relaxed">{T.revNote(R.published, R.revised)}</p>
-        </aside>
-
         <section aria-label={T.keyTitle} className="mt-8 card p-5 sm:p-6 bg-accent-soft border-0">
           <h2 className="text-[15px] font-semibold text-ink flex items-center gap-2">
             <Icon name="layers" size={16} className="text-accent" />

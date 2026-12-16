@@ -40,9 +40,6 @@ export const en: Dict = {
     published: (d) => `Published ${fmtEnDate(d)}`,
     revised: (d) => `Revised ${fmtEnDate(d)}`,
     launched: (d) => `Stuff Lab live since ${fmtEnDate(d)}`,
-    revTitle: "Revision note",
-    revNote: (pub, rev) =>
-      `Revised ${fmtEnDate(rev)}. This version corrects several definitions (the whiff head's training target, the batted-ball value scale, the approach-angle adjustment and what a grade of 50 means), computes every count and average on one set of eligible pitches, and separates the forward 2025→2026 test from the retrospective 2024→2025 one. It adds within-pitch-type validation, a same-grade test, the sinker question, a counterexample analysis, a check of the 2026 coordinate change and a comparison with FanGraphs' Stuff+ and PitchingBot. A second review added a conclusion and more careful wording of several claims. The ${fmtEnDate(pub)} version is archived in the code repository.`,
     tocTitle: "Contents",
     keyTitle: "Key findings",
     key: (r) => [

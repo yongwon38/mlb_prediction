@@ -41,9 +41,6 @@ export const ko = {
     published: (d: string) => `${fmtKoDate(d)} 공개`,
     revised: (d: string) => `${fmtKoDate(d)} 개정`,
     launched: (d: string) => `Stuff Lab 은 ${fmtKoDate(d)}부터 운영 중`,
-    revTitle: "개정 안내",
-    revNote: (pub: string, rev: string) =>
-      `${fmtKoDate(rev)} 개정판이다. 여러 정의를 바로잡았고 (헛스윙 헤드의 학습 타깃, 타구 가치 척도, 진입각 보정 기준, 50점의 뜻), 모든 개수와 평균을 같은 eligible 투구 표본으로 다시 계산했다. 2025→2026 전향 시험과 2024→2025 회고 시험을 나눴고, 구종 안 타당성, 같은 점수 시험, 싱커 질문, 반례 분석, 2026 좌표 점검, FanGraphs Stuff+ · PitchingBot 비교를 새로 넣었다. 2차 검토 뒤에는 결론 절을 더하고 몇몇 주장의 표현을 신중하게 고쳤다. ${fmtKoDate(pub)} 원본은 코드 저장소에 보관돼 있다.`,
     tocTitle: "목차",
     keyTitle: "핵심 결과",
     key: (r: Research) => [
