@@ -8,6 +8,7 @@
 | `.claude/rules/pipeline.md` | 1~4단계 상세 정의, 모델 인터페이스, 모델 버전 표, 노트북·실험 실행 | 파이프라인·모델·노트북·실험 파일 작업 시 |
 | `.claude/rules/web.md` | export 스크립트, 웹 앱, 대체 모델(HOF) 표시 | `web/**`, `export_*.py` 작업 시 |
 | `.claude/rules/cloud-ops.md` | GitHub Actions·HF·Vercel 운영, SHAP 캐시 | `.github/**`, `ops.py`, `data_store.py`, `compute_shap.py` 작업 시 |
+| `.claude/rules/column.md` | 해외 MLB 사이트 투고용 영어 칼럼 작성 (`칼럼/`, 커밋 안 함) | `칼럼/**` 작업 시, 칼럼·기고 요청 시 |
 | `.claude/skills/work-log` | 업무일지 형식·작성 절차 | 업무일지를 쓸 때 |
 | `.claude/skills/push-impact` | push 전 배포 영향(재생성·SHAP 재계산) 점검 | 커밋·push·병합 직전 |
 
@@ -46,6 +47,7 @@ archive/          [커밋 안 함] 이전 작업물 legacy/, OneDrive 충돌 사
 games_*.pkl       로컬 Statcast 캐시 (루트 고정)
 data_cache/ web_cache/   HF 데이터·선수 이름 캐시 (커밋 안 함)
 업무일지/          업무일지_YYYYMMDD.md
+칼럼/              [커밋 안 함] 해외 사이트 투고용 영어 칼럼 원고 (규칙 .claude/rules/column.md)
 .github/workflows/  daily / deploy / shap / bootstrap
 data_status.json  데이터 기준일 (daily 가 커밋)
 ```
