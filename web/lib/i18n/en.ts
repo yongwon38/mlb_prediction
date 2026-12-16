@@ -261,7 +261,7 @@ export const en: Dict = {
       `2026, ${n(r.sameGrade.whiff.nTest)} pitcher-pitch types with 100+ eligible pitches (${r.sameGrade.terciles.groups.join(", ")} per third). Points are average differences from the grade-and-pitch-type expectation; lines are 95% intervals from 1,000 pitcher bootstraps. Average grade differs little across thirds (${r.sameGrade.terciles.stuff.map((v) => sg(v, 2)).join(", ")} points).`,
     comp4: (r) => {
       const t = r.sameGrade.terciles;
-      return `Whiff-leaning pitches beat their expected whiff rate by ${(t.whiff[2][0] * 100).toFixed(1)} percentage points and contact-leaning ones fell ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)} points short. On xwOBAcon the thirds are within ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} of each other and every interval crosses zero. At the same grade the split tells you something about whiffs; for contact quality, one season of batted balls cannot settle it.`;
+      return `Whiff-leaning pitches beat their expected whiff rate by ${(t.whiff[2][0] * 100).toFixed(1)} percentage points and contact-leaning ones fell ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)} points short. On xwOBAcon the thirds are within ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} of each other and every interval crosses zero. Ground-ball rate does not separate either: the thirds are within ${((Math.max(...t.gb.map((x) => x[0])) - Math.min(...t.gb.map((x) => x[0]))) * 100).toFixed(1)} percentage points of each other${t.gb.every((x) => x[1] < 0 && x[2] > 0) ? ", and every interval crosses zero" : ""}. At the same grade the split tells you something about whiffs; for contact quality, one season of batted balls cannot settle it.`;
     },
     leadersTitle: "Leaders by path",
     whiffLeaders: "Best whiff path, 2026",
@@ -364,7 +364,7 @@ export const en: Dict = {
 
     reproTitle: "Reproduce it",
     repro: (r) =>
-      `The code is public on GitHub: the pipeline, the CHIN model, the export scripts and the validation script behind every number in this version (experiments/sabr_validation_v2.py). The model is ${r.model.name}, checkpoint ${r.model.ckpt}, seed ${r.model.seed}. Each table and chart has its own CSV in outputs/sabr_v2. The repository tag sabr-manuscript-v2 pins this version; the ${fmtEnDate(r.published)} version is tag sabr-manuscript-v1, with its text in docs/sabr/manuscript_v1. A GitHub Actions job pulls new Statcast data every day, grades the new pitches and redeploys the site.`,
+      `The code is public on GitHub: the pipeline, the CHIN model, the export scripts and the validation script behind every number in this version (experiments/sabr_validation_v2.py). The model is ${r.model.name}, checkpoint ${r.model.ckpt}, seed ${r.model.seed}. Each table and chart has its own CSV in outputs/sabr_v2. The repository tag sabr-manuscript-v2.2 pins this version; the ${fmtEnDate(r.published)} version is tag sabr-manuscript-v1, with its text in docs/sabr/manuscript_v1. A GitHub Actions job pulls new Statcast data every day, grades the new pitches and redeploys the site.`,
     links: [
       ["Stuff Lab home", "/"],
       ["Why each pitch grades the way it does", "/explain"],

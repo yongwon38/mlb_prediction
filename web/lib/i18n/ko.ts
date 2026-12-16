@@ -268,7 +268,7 @@ export const ko = {
       `2026, eligible 투구 100구 이상 투수×구종 ${n(r.sameGrade.whiff.nTest)}개 (묶음별 ${r.sameGrade.terciles.groups.join(", ")}개). 점은 점수와 구종으로 기대한 값과의 평균 차이, 선은 투수 단위 bootstrap 1,000회 95% 구간이다. 묶음 사이 평균 점수 차이는 작다 (${r.sameGrade.terciles.stuff.map((v) => sg(v, 2)).join(", ")}점).`,
     comp4: (r: Research) => {
       const t = r.sameGrade.terciles;
-      return `헛스윙 쪽 공은 기대 헛스윙률을 ${(t.whiff[2][0] * 100).toFixed(1)}%p 넘었고 타구 쪽 공은 ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)}%p 모자랐다. 타구 xwOBA 에서는 세 묶음이 서로 ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} 이내이고 모든 구간이 0 을 지난다. 같은 점수에서 경로 구성은 헛스윙에 대해 무언가를 알려 준다. 타구 질에 대해서는 한 시즌의 타구로 판단할 수 없다.`;
+      return `헛스윙 쪽 공은 기대 헛스윙률을 ${(t.whiff[2][0] * 100).toFixed(1)}%p 넘었고 타구 쪽 공은 ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)}%p 모자랐다. 타구 xwOBA 에서는 세 묶음이 서로 ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} 이내이고 모든 구간이 0 을 지난다. 땅볼 비율도 갈리지 않는다. 세 묶음이 서로 ${((Math.max(...t.gb.map((x) => x[0])) - Math.min(...t.gb.map((x) => x[0]))) * 100).toFixed(1)}%p 이내${t.gb.every((x) => x[1] < 0 && x[2] > 0) ? "이고 모든 구간이 0 을 지난다" : "다"}. 같은 점수에서 경로 구성은 헛스윙에 대해 무언가를 알려 준다. 타구 질에 대해서는 한 시즌의 타구로 판단할 수 없다.`;
     },
     leadersTitle: "경로별 상위",
     whiffLeaders: "헛스윙 경로 상위, 2026",
@@ -376,7 +376,7 @@ export const ko = {
     // 11. 재현
     reproTitle: "재현 방법",
     repro: (r: Research) =>
-      `코드는 GitHub 에 공개돼 있다. 파이프라인, CHIN 모델, export 스크립트, 그리고 이 판의 모든 수치를 만든 검증 스크립트 (experiments/sabr_validation_v2.py) 가 있다. 모델은 ${r.model.name}, 체크포인트 ${r.model.ckpt}, 시드 ${r.model.seed} 다. 표와 그림마다 CSV 하나씩 outputs/sabr_v2 에 있다. 저장소 태그 sabr-manuscript-v2 가 이 판을 고정하고, ${fmtKoDate(r.published)} 원본은 태그 sabr-manuscript-v1 과 docs/sabr/manuscript_v1 에 있다. GitHub Actions 작업이 매일 새 Statcast 데이터를 받아 점수를 매기고 사이트를 다시 배포한다.`,
+      `코드는 GitHub 에 공개돼 있다. 파이프라인, CHIN 모델, export 스크립트, 그리고 이 판의 모든 수치를 만든 검증 스크립트 (experiments/sabr_validation_v2.py) 가 있다. 모델은 ${r.model.name}, 체크포인트 ${r.model.ckpt}, 시드 ${r.model.seed} 다. 표와 그림마다 CSV 하나씩 outputs/sabr_v2 에 있다. 저장소 태그 sabr-manuscript-v2.2 가 이 판을 고정하고, ${fmtKoDate(r.published)} 원본은 태그 sabr-manuscript-v1 과 docs/sabr/manuscript_v1 에 있다. GitHub Actions 작업이 매일 새 Statcast 데이터를 받아 점수를 매기고 사이트를 다시 배포한다.`,
     links: [
       ["Stuff Lab 홈", "/"],
       ["공 하나하나의 점수 근거", "/explain"],
