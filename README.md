@@ -28,7 +28,7 @@ python experiments/sabr_benchmark_fg.py <xlsx>   # FanGraphs comparison (see bel
 
 - `outputs/sabr_v2/` has one CSV per table and chart, so the results can be checked without rerunning anything.
 - `web/lib/research.ts` holds the figures the article shows, and `experiments/sabr_check_numbers.py` checks each of them against `outputs/sabr_v2/`.
-- Tag `sabr-manuscript-v2.5` pins the current version. The first version (December 16, 2026) is tag `sabr-manuscript-v1`, and its text is in `docs/sabr/manuscript_v1/`.
+- Tag `sabr-manuscript-v2.6` pins the current version. The first version (December 16, 2026) is tag `sabr-manuscript-v1`, and its text is in `docs/sabr/manuscript_v1/`.
 - The FanGraphs comparison needs the 2026 Stuff+ and PitchingBot leaderboards, downloaded by hand. FanGraphs data is not redistributed here; only aggregate results are kept, in `outputs/sabr_v2/benchmark_fg_*`.
 - Statcast data is not in the repository. The scripts download it through pybaseball on first use and cache it locally.
 
