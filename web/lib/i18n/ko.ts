@@ -2,6 +2,8 @@
 // 문체 : 제목은 야구팬이 바로 아는 말(내부 모델 용어 금지). 부제는 "무엇을 보여 주는지"를 한 문장 평서문(…다)으로.
 // 모델·계산 용어(doc2vec, 코사인, 퍼플렉시티, Shapley 등)는 "계산 방법"·"읽는 법" 같은 접기 영역에만 둔다.
 // 명령형("…하세요"), 훈수("…해야 합니다"), 슬로건, "~음/~함" 전보체, "·" 로 이어 붙인 나열은 쓰지 않는다.
+// 영어 · 숫자 · 괄호 뒤 조사는 붙여 쓴다 ("CHIN은", "2025년으로"). 숫자 바로 뒤에는 받침에 따라 바뀌지 않는 조사(에 · 까지 · 만큼 · 보다)나 단위(점 · 구 · 개)를 쓴다.
+// 연구 글 용어 : eligible → 채점 투구, run value → 런 밸류, bootstrap → 부트스트랩, 기울기 R → 쏠림.
 // 부제가 필요 없으면 "" (Section·EmptyState 는 빈 문자열이면 그리지 않음)
 import type { Research } from "../research";
 import { r3, r2, sg, p1, p0, ci, s3 } from "../researchFmt";
@@ -35,20 +37,20 @@ export const ko = {
   // /research : SABR 출품 연구 글 v2 (수치는 lib/research.ts, 출처 outputs/sabr_v2)
   research: {
     eyebrow: "연구",
-    title: "이기는 방법은 두 가지다 : 구위 점수 하나가 가리는 것",
-    dek: "구위 점수가 같은 두 공도 전혀 다른 방식으로 이길 수 있다. 해석형 투구 단위 모델로 공이 헛스윙을 어떻게 끌어내는지, 맞았을 때 피해를 어떻게 줄이는지, 그리고 우리가 쓰는 구위 정의가 어디서 어긋나는지를 살펴본다.",
+    title: "같은 구위, 다른 승부 : 구위 점수 하나가 감추는 것",
+    dek: "구위 점수가 같은 두 공도 이기는 방식은 전혀 다를 수 있다. 해석형 투구 모델 CHIN으로 공마다 헛스윙을 얼마나 끌어내는지, 맞았을 때 피해를 얼마나 줄이는지 나눠 보고, 지금의 구위 정의가 어디서 어긋나는지도 살펴본다.",
     author: "최용원 (Yongwon Choi)",
     published: (d: string) => `${fmtKoDate(d)} 공개`,
     revised: (d: string) => `${fmtKoDate(d)} 개정`,
-    launched: (d: string) => `Stuff Lab 은 ${fmtKoDate(d)}부터 운영 중`,
+    launched: (d: string) => `Stuff Lab은 ${fmtKoDate(d)}부터 운영 중`,
     tocTitle: "목차",
     keyTitle: "핵심 결과",
     key: (r: Research) => [
-      `우리 구위 점수 (CHIN) 는 대부분 헛스윙 점수다. 2026년 eligible 투구가 300구 이상인 투수×구종 ${n(r.groups2026.g300)}개에서 헛스윙 경로는 타구 경로보다 약 4배 넓게 퍼져 있다 (표준편차 ${r.pathSize.groupSdW.toFixed(1)} 대 ${r.pathSize.groupSdC.toFixed(1)} 점). 구위 점수가 무엇을 쳐 주는지는 그 점수를 어떻게 만들었느냐에 달려 있다. run value 에 맞춘 Stuff+ 는 구종 순위를 다르게 매긴다 (8절).`,
-      `같은 점수에서도 구성은 헛스윙률과 관련이 있다. 점수와 구종을 고정하면 헛스윙 경로 쪽으로 10점 기울 때마다 2026 헛스윙률이 ${r.sameGrade.whiff.coef26[0] >= 0 ? "+" : ""}${p1(r.sameGrade.whiff.coef26[0])}%p 높았다 (95% 구간 ${ci(r.sameGrade.whiff.coef26, p1, " ~ ")}). 다만 2025 로 적합한 모델의 표본 밖 예측력 개선은 작고 통계적으로 결론이 나지 않는다 (R² ${((w) => `${w.dR2[0] >= 0 ? "+" : "−"}${Math.abs(w.dR2[0]).toFixed(4)}, 구간 ${w.dR2[1].toFixed(4)} ~ ${w.dR2[2].toFixed(4)}`)(r.sameGrade.whiff)}). 타구 xwOBA 에 대해서는 한 시즌 타구 결과가 너무 흔들려 같은 결론을 낼 수 없었다.`,
-      `타구 점수는 안정적이고 타구 결과는 그렇지 않다. 2025→2026 에 타구 경로는 r ${r2(r.nextSeason.yoy.c)} 로 이어졌지만 타구 xwOBA 는 r ${r2(r.nextSeason.yoy.xc)} 에 그쳤다. 다음 시즌 타구 xwOBA 의 순위는 타구 경로가 직전 xwOBA 자체보다 조금 더 잘 맞혔다 (|ρ| ${r2(-r.nextSeason.contact.pooled.c[0])} 대 ${r2(r.nextSeason.contact.pooled.self[0])}). 다만 구종 안에서는 차이를 가릴 수 없다. 안정적인 점수가 곧 안정적인 능력이라는 증거는 아니다. 모델이 일관되게 틀릴 수도 있다.`,
-      `싱커는 평균 ${r.pitchTypes.find((x) => x.pt === "SI")!.stuff.toFixed(1)} 로 가장 낮고, 여러 요인이 함께 작용한다. 싱커는 헛스윙이 적고, 학습 타깃은 파울을 보지 않는다 (싱커 스윙의 ${p0(r.swingRV.SI.share.foul)}% 가 파울이지만 포심은 ${p0(r.swingRV.FF.share.foul)}% 로 더 많다). 모든 스윙 결과를 run value 로 세면 싱커는 스윙 100번당 ${r.pitchTypes.find((x) => x.pt === "SI")!.rvSw.toFixed(2)} 런을 막아 포심 (${r.pitchTypes.find((x) => x.pt === "FF")!.rvSw.toFixed(2)}) 이나 커브 (${r.pitchTypes.find((x) => x.pt === "CU")!.rvSw.toFixed(2)}) 보다 많다. 모델도 자기 타깃 대비 싱커를 약 ${r.pitchTypes.find((x) => x.pt === "SI")!.bias.toFixed(1)}점 낮게, 커브를 ${Math.abs(r.pitchTypes.find((x) => x.pt === "CU")!.bias).toFixed(1)}점 높게 매긴다. run value 로 보면 다르다. run value 에 맞춰 학습한 Stuff+ 는 평균 싱커를 모든 공 중 백분위 ${pK(r.benchmark.byType.find((x) => x.pt === "SI")!.sp[0])} 에 두고, CHIN 은 ${pK(r.benchmark.byType.find((x) => x.pt === "SI")!.chin[0])} 에 둔다. 낮은 점수는 타깃이 무엇을 쳐 주는지와 CHIN 의 보정 오차를 반영할 뿐, 싱커에 야구적 가치가 없다는 뜻이 아니다.`,
-      `점수 자체는 검증을 통과하고, 공개 구위 점수에 없는 정보도 더한다. 학습에 쓰지 않은 2026 시즌에서 CHIN 의 투수×구종 평균 점수는 같은 타깃으로 학습한 LightGBM 보다 헛스윙률 순위를 잘 맞힌다 (ρ ${r3(r.validity.y2026.chin.whiff)} 대 ${r3(r.validity.y2026.lgbm.whiff)}). 구종 안에서는 FanGraphs Stuff+ 보다도 잘 맞히고 (${r3(r.benchmark.within.chin[0][0])} 대 ${r3(r.benchmark.within.stuffPlus[0][0])}), Stuff+ 가 비슷한 공끼리 보면 헛스윙 경로가 큰 절반의 헛스윙률이 ${(r.benchmark.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높다. 타구 질과 run value 는 Stuff+ 가 더 잘 맞힌다. 2025→2026 전향 시험에서 CHIN 이 다음 시즌 헛스윙률을 맞히는 힘은 헛스윙률 자체와 비슷하다 (${r3(r.predictive.forward.chin)} 대 ${r3(r.predictive.forward.whiff)}).`,
+      `CHIN의 구위 점수는 대부분 헛스윙 점수다. 2026년 채점 투구가 300구 이상인 투수별 구종 ${n(r.groups2026.g300)}개를 보면 헛스윙 경로가 타구 경로보다 4배쯤 넓게 퍼져 있다(표준편차 ${r.pathSize.groupSdW.toFixed(1)}점 대 ${r.pathSize.groupSdC.toFixed(1)}점). 구위 점수가 무엇에 점수를 주는지는 모델을 어떻게 만들었는지에 따라 달라진다. 런 밸류에 맞춘 Stuff+는 구종 순위를 다르게 매긴다(8절).`,
+      `점수가 같아도 구성에 따라 헛스윙률이 달랐다. 점수와 구종을 고정하고 헛스윙 경로 쪽으로 10점 쏠릴 때마다 2026년 헛스윙률이 ${r.sameGrade.whiff.coef26[0] >= 0 ? "+" : ""}${p1(r.sameGrade.whiff.coef26[0])}%p 높았다(95% 구간 ${ci(r.sameGrade.whiff.coef26, p1, " ~ ")}). 다만 2025년 데이터로 적합한 모델에서 표본 밖 예측력이 늘어난 폭은 작았고, 통계적으로 확실하다고 할 수 없다(R² ${((w) => `${w.dR2[0] >= 0 ? "+" : "−"}${Math.abs(w.dR2[0]).toFixed(4)}, 구간 ${w.dR2[1].toFixed(4)} ~ ${w.dR2[2].toFixed(4)}`)(r.sameGrade.whiff)}). 타구 xwOBA는 한 시즌 타구 결과의 변동이 너무 커서 같은 결론을 내리지 못했다.`,
+      `타구 점수는 안정적이지만 타구 결과는 그렇지 않다. 같은 공의 타구 경로는 2025년에서 2026년으로 꾸준히 이어졌지만(r ${r2(r.nextSeason.yoy.c)}) 타구 xwOBA는 r ${r2(r.nextSeason.yoy.xc)}에 그쳤다. 다음 시즌 타구 xwOBA 순위는 직전 시즌 xwOBA보다 타구 경로가 조금 더 잘 맞혔다(|ρ| ${r2(-r.nextSeason.contact.pooled.c[0])} 대 ${r2(r.nextSeason.contact.pooled.self[0])}). 다만 같은 구종 안에서는 두 값의 차이를 가릴 수 없다. 점수가 안정적이라고 해서 능력까지 안정적이라는 증거가 되지는 않는다. 모델이 매번 같은 방향으로 틀릴 수도 있기 때문이다.`,
+      `싱커는 평균 ${r.pitchTypes.find((x) => x.pt === "SI")!.stuff.toFixed(1)}점으로 가장 낮은데, 여기에는 여러 이유가 겹쳐 있다. 싱커는 헛스윙을 적게 끌어내고, 학습 타깃은 파울을 세지 않는다(싱커 상대 스윙의 ${p0(r.swingRV.SI.share.foul)}%가 파울인데, 포심은 ${p0(r.swingRV.FF.share.foul)}%로 더 많다). 스윙 결과를 모두 런 밸류로 따지면 싱커는 스윙 100번당 ${r.pitchTypes.find((x) => x.pt === "SI")!.rvSw.toFixed(2)}점을 막아 포심(${r.pitchTypes.find((x) => x.pt === "FF")!.rvSw.toFixed(2)})이나 커브(${r.pitchTypes.find((x) => x.pt === "CU")!.rvSw.toFixed(2)})보다 많다. 모델 자체도 자기 타깃과 비교해 싱커를 약 ${r.pitchTypes.find((x) => x.pt === "SI")!.bias.toFixed(1)}점 낮게, 커브를 ${Math.abs(r.pitchTypes.find((x) => x.pt === "CU")!.bias).toFixed(1)}점 높게 매긴다. 런 밸류를 기준으로 하면 순위가 달라진다. 런 밸류에 맞춰 학습한 Stuff+는 평균 싱커를 전체 공 가운데 백분위 ${pK(r.benchmark.byType.find((x) => x.pt === "SI")!.sp[0])}에 두지만, CHIN은 ${pK(r.benchmark.byType.find((x) => x.pt === "SI")!.chin[0])}에 둔다. 점수가 낮은 것은 타깃이 무엇에 점수를 주는지와 CHIN의 보정 오차가 함께 반영된 결과일 뿐, 싱커에 야구적 가치가 없다는 뜻은 아니다.`,
+      `점수 자체는 검증을 통과하고, 공개 구위 점수에 없는 정보도 담고 있다. 학습에 쓰지 않은 2026년 시즌에서 CHIN의 투수별 구종 평균 점수는 같은 타깃으로 학습한 LightGBM보다 헛스윙률 순위를 잘 맞힌다(ρ ${r3(r.validity.y2026.chin.whiff)} 대 ${r3(r.validity.y2026.lgbm.whiff)}). 같은 구종 안에서는 FanGraphs Stuff+보다도 낫고(${r3(r.benchmark.within.chin[0][0])} 대 ${r3(r.benchmark.within.stuffPlus[0][0])}), Stuff+가 비슷한 공끼리 비교해도 헛스윙 경로가 큰 쪽 절반의 헛스윙률이 ${(r.benchmark.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높다. 타구 질과 런 밸류는 Stuff+가 더 잘 맞힌다. 2025년 점수로 2026년을 맞히는 전향 시험에서 CHIN의 예측력은 헛스윙률 자체와 비슷하다(${r3(r.predictive.forward.chin)} 대 ${r3(r.predictive.forward.whiff)}).`,
     ],
 
     // 1. 같은 점수, 다른 두 공
@@ -56,57 +58,57 @@ export const ko = {
     s1a: (r: Research) => {
       const m = r.cases.meyer, b = r.cases.bassitt;
       return [
-        `맥스 마이어의 스위퍼와 크리스 배싯의 커브는 2026 시즌을 거의 같은 구위 점수로 마쳤다. 20~80 스카우팅 척도로 ${m.stuff.toFixed(1)} 와 ${b.stuff.toFixed(1)} 다. 거기에 이른 길은 정반대다. 모델은 마이어의 스위퍼에 헛스윙 경로로 ${sg(m.w)}점, 타구 경로로 ${sg(m.c)}점을 준다. 배싯의 커브는 ${sg(b.w)}점과 ${sg(b.c)}점이다.`,
-        `실제 결과도 그 구성과 맞는다. 마이어의 스위퍼는 스윙의 ${p1(m.whiff)}% 를 헛스윙으로 만들었고 배싯의 커브는 ${p1(b.whiff)}% 였다. 맞았을 때 배싯의 커브는 타구 xwOBA ${r3(b.xc)} 를, 마이어의 스위퍼는 ${r3(m.xc)} 를 허용했고 배럴 비율은 배싯 쪽이 절반 수준이다 (${p1(b.barrel)}% 대 ${p1(m.barrel)}%). 두 표본 모두 작다. 인플레이 타구는 ${m.bip}개와 ${b.bip}개다.`,
+        `맥스 마이어의 스위퍼와 크리스 배싯의 커브는 2026 시즌을 거의 같은 구위 점수로 마쳤다. 20~80 스카우팅 척도로 각각 ${m.stuff.toFixed(1)}점과 ${b.stuff.toFixed(1)}점이다. 그런데 그 점수에 이른 길은 정반대다. 모델은 마이어의 스위퍼에 헛스윙 경로로 ${sg(m.w)}점, 타구 경로로 ${sg(m.c)}점을 주고, 배싯의 커브에는 ${sg(b.w)}점과 ${sg(b.c)}점을 준다.`,
+        `실제 결과도 그 구성대로 나왔다. 마이어의 스위퍼는 스윙의 ${p1(m.whiff)}%를 헛스윙으로 만들었고 배싯의 커브는 ${p1(b.whiff)}%였다. 맞은 타구는 배싯 쪽이 더 약했다. 타구 xwOBA가 배싯의 커브는 ${r3(b.xc)}, 마이어의 스위퍼는 ${r3(m.xc)}이고, 배럴 비율은 배싯 쪽이 절반 수준이다(${p1(b.barrel)}% 대 ${p1(m.barrel)}%). 다만 두 공 모두 표본이 작아서 인플레이 타구가 ${m.bip}개와 ${b.bip}개뿐이다.`,
       ];
     },
     pairLegend: ["헛스윙 경로", "타구 경로"] as [string, string],
     pairAria: "마이어 스위퍼와 배싯 커브의 헛스윙 경로와 타구 경로 (점수)",
     pairSub: (pt: string, g: number) => `${pt} · 구위 ${g.toFixed(1)}`,
     pairCaption: (r: Research) =>
-      `2026 정규시즌. 막대는 기준 점수 ${r.baseGrade.toFixed(1)} 대비 두 경로의 점수다. 두 공의 총점 차이는 ${(r.cases.meyer.stuff - r.cases.bassitt.stuff).toFixed(1)}점이다.`,
+      `2026 정규시즌. 막대는 기준 점수 ${r.baseGrade.toFixed(1)}점에서 두 경로가 더하거나 뺀 점수다. 두 공의 총점 차이는 ${(r.cases.meyer.stuff - r.cases.bassitt.stuff).toFixed(1)}점이다.`,
     caseHead: ["", "마이어 · 스위퍼", "배싯 · 커브"],
-    caseRows: ["구위 점수", "헛스윙 경로", "타구 경로", "헛스윙 헤드 π̂", "타구 헤드 μ̂", "헛스윙률", "CSW%", "타구 xwOBA", "배럴 비율", "땅볼 비율", "평균 타구 속도 (mph)", "평균 발사각 (°)", "인플레이 타구", "eligible 투구"],
+    caseRows: ["구위 점수", "헛스윙 경로", "타구 경로", "헛스윙 헤드 π̂", "타구 헤드 μ̂", "헛스윙률", "CSW%", "타구 xwOBA", "배럴 비율", "땅볼 비율", "평균 타구 속도 (mph)", "평균 발사각 (°)", "인플레이 타구", "채점 투구"],
     caseCaption: (r: Research) =>
-      `2026 정규시즌, eligible 투구. 경로 값은 기준 점수 ${r.baseGrade.toFixed(1)} 대비 점수다. π̂ 와 μ̂ 는 두 헤드의 원출력을 그 공의 eligible 투구로 평균한 값이다. CSW% 는 투구당 루킹 스트라이크와 헛스윙의 비율이다. 데이터 : Baseball Savant.`,
-    s1b: "커브와 스위퍼는 다른 구종이므로, 같은 구종 안에서도 쌍을 찾았다. 2026 시즌 300구 이상 스위퍼 가운데 점수 차이가 0.5점 미만이면서 경로 구성이 가장 다른 쌍들이다.",
+      `2026 정규시즌, 채점 투구 기준. 경로 값은 기준 점수 ${r.baseGrade.toFixed(1)}점에서 더하거나 뺀 점수다. π̂와 μ̂는 두 헤드의 출력값을 그 공의 채점 투구 전체에서 평균한 값이다. CSW%는 전체 투구 가운데 루킹 스트라이크와 헛스윙의 비율이다. 데이터 : Baseball Savant.`,
+    s1b: "커브와 스위퍼는 구종이 다르니, 같은 구종 안에서도 짝을 찾아봤다. 2026 시즌 300구 이상 던진 스위퍼 가운데 점수 차이가 0.5점이 안 되면서 경로 구성은 가장 다른 쌍들이다.",
     sweeperHead: ["스위퍼", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA", "BIP"],
-    sweeperCaption: "쌍마다 위 줄이 헛스윙 쪽, 아래 줄이 타구 쪽이다. 네 쌍 모두 타구 쪽 스위퍼의 타구 xwOBA 가 낮았고, 헛스윙 쪽 스위퍼의 헛스윙률이 높았던 쌍은 넷 중 둘이다. BIP 는 xwOBA 가 있는 인플레이 타구 수다.",
+    sweeperCaption: "쌍마다 위 줄이 헛스윙형, 아래 줄이 타구 억제형이다. 네 쌍 모두 타구 억제형 스위퍼의 타구 xwOBA가 낮았고, 헛스윙형 스위퍼의 헛스윙률이 높았던 쌍은 넷 중 둘이다. BIP는 xwOBA가 있는 인플레이 타구 수다.",
     s1c: (r: Research) => {
       const p = r.sameGrade.pairs;
-      return `네 쌍은 일화다. 2026 시즌 100구 이상 투수×구종에서 점수 차이가 1점 이내이고 기울기 차이가 10점 이상인 쌍 ${n(p.n)}개 전체를 보면, 헛스윙 쪽 공의 헛스윙률이 높았던 비율은 ${p0(p.whiff[0])}% (95% 구간 ${p0(p.whiff[1])}~${p0(p.whiff[2])}%) 다. 타구 쪽 공의 타구 xwOBA 가 낮았던 비율은 ${p0(p.xc[0])}% (${p0(p.xc[1])}~${p0(p.xc[2])}%) 로 동전 던지기와 다르지 않다. 6절에서 제대로 시험한다. 결론부터 말하면, 같은 점수에서 경로 구성은 헛스윙률과 관련이 있지만 한 시즌의 타구로는 타구 질에 대해 같은 것을 보여 줄 수 없다.`;
+      return `네 쌍만으로는 아무것도 증명하지 못한다. 2026 시즌 100구 이상 던진 투수별 구종 가운데 점수 차이가 1점 이내이고 쏠림 차이가 10점 이상인 쌍 ${n(p.n)}개를 모두 보면, 헛스윙형 공의 헛스윙률이 더 높았던 경우가 ${p0(p.whiff[0])}%(95% 구간 ${p0(p.whiff[1])}~${p0(p.whiff[2])}%)다. 타구 억제형 공의 타구 xwOBA가 더 낮았던 경우는 ${p0(p.xc[0])}%(${p0(p.xc[1])}~${p0(p.xc[2])}%)로 반반 수준이다. 정식 시험은 6절에서 한다. 요약하면 점수가 같을 때 경로 구성은 헛스윙률과 관련이 있지만, 한 시즌 타구만으로는 타구 질에 대해 같은 결론을 낼 수 없다.`;
     },
 
-    // 2. 구위 점수 하나가 가리는 것
-    s2Title: "구위 점수 하나가 가리는 것",
+    // 2. 구위 점수 하나가 감추는 것
+    s2Title: "구위 점수 하나가 감추는 것",
     s2: [
-      "구위 모델은 구속, 무브먼트, 릴리스, 익스텐션, 회전 같은 공의 물리량만 보고 점수를 매긴다. 코스, 카운트, 타자는 일부러 뺀다. 점수가 공을 어떻게 썼는지가 아니라 공 자체를 말하게 하려는 것이다. [Stuff+](https://library.fangraphs.com/pitching/stuff-location-and-pitching-primer/) 와 [tjStuff+](https://medium.com/@thomasjamesnestico/modelling-tjstuff-v3-0-10b48294c7fb) 가 잘 알려진 공개 사례이고, Stuff Lab 도 같은 정의를 따른다.",
-      "투구 가치를 결과별로 나누는 것 자체는 새롭지 않다. Cameron Grove 가 만든 [PitchingBot](https://library.fangraphs.com/pitching/pitchingbot-pitch-modeling-primer/) 은 사건 하나하나의 확률을 예측하는 작은 하위 모델 여러 개를 합친 모델이고, FanGraphs 는 그 하위 모델로 [홈런 위험이 큰 공](https://blogs.fangraphs.com/the-spiciest-meatballs-of-2024/)을 살펴본 적이 있다. 다만 대표 점수 하나는 대개 특정 공이 그 점수를 어떻게 얻었는지 보여 주지 않는다.",
-      "이 글은 해석형 신경망 CHIN 을 쓴다. 새로운 점은 세 가지의 결합이다. 투구 물리량에 맞춰 고른 명시적 고차 상호작용 항, 헛스윙과 타구 질을 따로 예측하는 두 출력 헤드, 그리고 모델의 함수 구조에서 바로 나오는 경로별 (헛스윙 대 타구) · 요인별 · 요인 조합별 가법 분해다. 사후 설명도 정확할 수 있다. TreeSHAP 는 트리 모델의 정확한 Shapley 값을 계산한다. 여기서 다른 점은 설명이 곧 모델의 구조라서, 근사하거나 맞춰 볼 것이 없다는 데 있다.",
-      "질문은 넷이다. 두 경로는 구종을 섞었을 때뿐 아니라 구종 안에서도 타당한가? 같은 점수에서 경로 구성이 다르면 결과도 다른가? 싱커는 나쁜 공인가, 아니면 우리의 구위 정의가 헛스윙 쪽으로 기울어 있는가? 그리고 모델이 틀릴 때는 왜 틀리는가?",
+      "구위 모델은 구속, 무브먼트, 릴리스, 익스텐션, 회전처럼 공의 물리량만 보고 점수를 매긴다. 코스, 카운트, 타자는 일부러 뺀다. 공을 어떻게 썼는지보다 공 자체를 평가하려는 것이다. [Stuff+](https://library.fangraphs.com/pitching/stuff-location-and-pitching-primer/)와 [tjStuff+](https://medium.com/@thomasjamesnestico/modelling-tjstuff-v3-0-10b48294c7fb)가 잘 알려진 공개 사례이고, Stuff Lab도 같은 정의를 따른다.",
+      "투구 가치를 결과별로 나누는 시도는 전에도 있었다. Cameron Grove가 만든 [PitchingBot](https://library.fangraphs.com/pitching/pitchingbot-pitch-modeling-primer/)은 사건마다 확률을 예측하는 작은 하위 모델 여러 개를 합친 모델이고, FanGraphs는 그 하위 모델로 [홈런 위험이 큰 공](https://blogs.fangraphs.com/the-spiciest-meatballs-of-2024/)을 분석한 적이 있다. 하지만 대표 점수 하나만 봐서는 어떤 공이 그 점수를 어떻게 얻었는지 알기 어렵다.",
+      "이 글은 해석형 신경망 CHIN을 쓴다. 새로운 점은 세 가지를 한데 묶었다는 데 있다. 투구 물리량에 맞춰 고른 명시적인 고차 상호작용 항, 헛스윙과 타구 질을 따로 예측하는 두 출력 헤드, 그리고 모델의 함수 구조에서 곧바로 나오는 가법 분해다. 이 분해로 점수를 경로별(헛스윙 대 타구), 요인별, 요인 조합별로 나눌 수 있다. 사후 설명 기법도 정확할 수 있다. TreeSHAP는 트리 모델의 Shapley 값을 정확히 계산한다. CHIN이 다른 점은 설명이 곧 모델의 구조여서 따로 근사하거나 맞춰 볼 필요가 없다는 것이다.",
+      "이 글은 네 가지를 묻는다. 두 경로는 구종을 섞었을 때만이 아니라 같은 구종 안에서도 맞는가? 점수가 같아도 경로 구성이 다르면 결과도 다른가? 싱커는 나쁜 공인가, 아니면 지금의 구위 정의가 헛스윙 쪽으로 기울어 있는가? 그리고 모델이 틀릴 때는 왜 틀리는가?",
     ],
 
     // 3. 데이터와 범위
     s3Title: "데이터와 범위",
     s3: (r: Research) => [
-      `Baseball Savant 의 투구 단위 Statcast 데이터 (pybaseball) 를 정규시즌만 썼다. 아래의 모든 개수, 점수, 결과는 같은 eligible 투구 표본, 곧 구위 점수가 매겨진 투구에서 계산했다. 존에서 크게 벗어난 공 (waste), 몸에 맞는 공, 추적값이 빠진 투구는 점수를 매기지 않는다. eligible 투구는 2024년 ${n(r.pitches.y2024)}구, 2025년 ${n(r.pitches.y2025)}구, 2026년 ${n(r.pitches.y2026)}구다.`,
-      "모델은 2025 정규시즌 8월 28일까지로 학습하고 마지막 1개월 (8월 29일부터) 로 점검했다. 모델 파라미터는 2024 · 2026 시즌을 본 적이 없다. 결과는 대부분 투수×구종 (Statcast 구종 분류) 단위이고, 한 시즌 eligible 투구가 100구 또는 300구 이상인 공을 쓴다. 헛스윙률은 스윙당 헛스윙, 타구 xwOBA (xwOBAcon) 는 인플레이 타구의 Statcast 기대 wOBA, CSW% 는 투구당 루킹 스트라이크와 헛스윙의 비율이다.",
-      "밝혀 둘 것이 하나 있다. 2026 시즌은 CHIN 학습에 쓰지 않았지만 아무도 보지 않은 시즌도 아니다. 지금 사이트에서 돌아가는 버전을 고를 때 2026 결과를 봤다. 그때 다른 변형이 2025→2026 헛스윙률 시험에서 조금 더 높았다 (당시 표본 기준 .793 대 .786). 그래도 이 버전을 고른 이유는 분해가 정확하고 별도의 '교사' 모델에 기대지 않기 때문이다. 따라서 2026 은 모델 파라미터에 대해서는 표본 밖이지만, 모든 설계 선택에 대한 완전한 블라인드 시험은 아니다.",
+      `Baseball Savant의 투구 단위 Statcast 데이터(pybaseball)에서 정규시즌만 썼다. 아래의 개수, 점수, 결과는 모두 구위 점수가 매겨진 투구(이하 채점 투구)로 계산했다. 존에서 크게 벗어난 공(waste), 몸에 맞는 공, 추적값이 빠진 투구는 점수를 매기지 않는다. 채점 투구는 2024년 ${n(r.pitches.y2024)}구, 2025년 ${n(r.pitches.y2025)}구, 2026년 ${n(r.pitches.y2026)}구다.`,
+      "모델은 2025 정규시즌 8월 28일까지의 데이터로 학습하고, 마지막 1개월(8월 29일부터)로 점검했다. 모델 파라미터는 2024년과 2026년 시즌을 본 적이 없다. 분석 단위는 대부분 투수별 구종(투수×구종, Statcast 구종 분류)이고, 한 시즌 채점 투구가 100구 또는 300구 이상인 경우만 쓴다. 헛스윙률은 스윙 가운데 헛스윙의 비율, 타구 xwOBA(xwOBAcon)는 인플레이 타구의 Statcast 기대 wOBA, CSW%는 전체 투구 가운데 루킹 스트라이크와 헛스윙의 비율이다.",
+      "2026 시즌은 CHIN 학습에 쓰지 않았지만, 아무도 들여다보지 않은 시즌은 아니다. 지금 사이트에서 돌아가는 버전을 고를 때 2026년 결과를 참고했다. 당시 다른 변형이 2025→2026 헛스윙률 시험에서 조금 더 높았는데(당시 표본 기준 .793 대 .786), 그래도 이 버전을 고른 것은 분해가 정확하고 별도의 '교사' 모델이 필요 없어서다. 따라서 2026년은 모델 파라미터 기준으로는 표본 밖이지만, 모든 설계 선택까지 가린 완전한 블라인드 시험은 아니다.",
     ],
 
     // 4. CHIN 이 점수를 나누는 방법
-    s4Title: "CHIN 이 점수를 나누는 방법",
+    s4Title: "CHIN이 점수를 나누는 방법",
     s4Intro: "점수는 네 단계를 거쳐 나온다.",
     steps: [
-      ["타구 가치.", "랜덤 포레스트가 타구 속도, 발사각, 타구 방향, 어택 앵글로 아웃, 1루타, 2 · 3루타, 홈런 네 부류의 확률을 낸다."],
-      ["타깃 점수.", "그 확률을 순서형 값 0 × P(아웃) + 1 × P(1루타) + 2 × P(2 · 3루타) + 3 × P(홈런) 으로 바꾼다. 기대 루타가 아니다. 2루타와 3루타가 한 부류이고 척도는 결과의 순서만 나타낸다. 적합한 Gamma → Beta 보정으로 이 값을 0~1 점수로 옮긴다. 헛스윙은 0점이다. 파울과 지켜본 공 (볼, 루킹 스트라이크) 은 학습 타깃에 없다."],
-      ["구위 모델 (CHIN).", "그 점수를 공의 물리량만으로 예측한다. 구속, 무브먼트, 릴리스 위치, 익스텐션, 회전, 팔 각도, 홈플레이트 통과 높이로 보정한 수직 진입각, 주 직구와의 차이를 쓴다. 좌투수는 수평 값을 뒤집는다."],
-      ["20~80 척도.", "예측값은 낮을수록 좋다. 예측을 2025 학습 분포의 정규 분위수로 바꿔 50 + 10z 로 나타낸다. 50 은 학습 데이터의 중앙값 투구이고, 10점은 이 척도의 표준편차 1개다."],
+      ["타구 가치.", "랜덤 포레스트가 타구 속도, 발사각, 타구 방향, 어택 앵글로 아웃, 1루타, 2·3루타, 홈런 네 가지 결과의 확률을 낸다."],
+      ["타깃 점수.", "그 확률을 순서형 값 0 × P(아웃) + 1 × P(1루타) + 2 × P(2·3루타) + 3 × P(홈런)으로 바꾼다. 기대 루타와는 다르다. 2루타와 3루타를 한데 묶었고, 이 척도는 결과의 순서만 나타낸다. 이어서 적합한 Gamma → Beta 보정으로 이 값을 0~1 점수로 옮긴다. 헛스윙은 0점이다. 파울과 지켜본 공(볼, 루킹 스트라이크)은 학습 타깃에 들어가지 않는다."],
+      ["구위 모델(CHIN).", "그 점수를 공의 물리량만으로 예측한다. 구속, 무브먼트, 릴리스 위치, 익스텐션, 회전, 팔 각도, 홈플레이트 통과 높이로 보정한 수직 진입각, 주 직구와의 차이를 쓴다. 좌투수는 수평 값의 부호를 뒤집는다."],
+      ["20~80 척도.", "예측값은 낮을수록 좋다. 예측을 2025년 학습 분포의 정규 분위수로 바꿔 50 + 10z로 나타낸다. 50은 학습 데이터의 중앙값 투구이고, 10점이 이 척도의 표준편차 1개다."],
     ] as [string, string][],
-    chinTitle: "CHIN 을 쉬운 말로",
+    chinTitle: "CHIN은 어떻게 생겼나",
     chin: [
-      "CHIN (Contextual Higher-order Interaction Network) 은 채점표처럼 생겼다. 구속, 수직 무브먼트 같은 요인 묶음마다 학습된 곡선이 하나씩 있고, 요인 2~3개 조합 몇 개가 따로 곡선을 갖는다. 그래서 같은 구속이라도 특정한 무브먼트와 함께 오면 가치가 달라진다는 것을 배울 수 있다.",
-      "출력은 두 헤드이고, 각각 이 곡선들의 합이다. 헛스윙 헤드는 헛스윙 또는 eligible 인플레이 타구로 끝난 투구 가운데 헛스윙일 확률을 추정한다. 파울과 지켜본 공은 학습 타깃에서 빠진다. 타구 헤드는 공이 인플레이 됐을 때의 기대 타구 가치 점수를 추정한다. 예측은 둘을 이렇게 합친다.",
+      "CHIN(Contextual Higher-order Interaction Network)은 채점표처럼 생겼다. 구속, 수직 무브먼트 같은 요인 묶음마다 학습된 곡선이 하나씩 있고, 요인 2~3개 조합 몇 개는 따로 곡선을 갖는다. 그래서 같은 구속이라도 어떤 무브먼트와 함께 오느냐에 따라 가치가 달라진다는 것을 배울 수 있다.",
+      "출력은 두 헤드이고, 각 헤드는 이 곡선들의 합이다. 헛스윙 헤드는 헛스윙이나 채점된 인플레이 타구로 끝난 투구 가운데 헛스윙일 확률을 추정한다. 파울과 지켜본 공은 학습 타깃에서 빠진다. 타구 헤드는 공이 인플레이됐을 때의 기대 타구 가치 점수를 추정한다. 예측은 둘을 이렇게 합친다.",
     ],
     formulaLines: [
       "E[점수 | X] = (1 − π(X)) · μ(X)",
@@ -115,71 +117,71 @@ export const ko = {
       "구위 점수 − 기준 점수 = D_W + D_C",
     ],
     formulaNote: (r: Research) =>
-      `π = 헛스윙 헤드, μ = 타구 헤드, r = 기준 투구. 분해는 기준 투구 64개와 앙상블 구성원에 대해 평균하고, k 는 그 투구의 예측 변화를 점수 변화로 옮기는 비율이다. 두 항을 더하면 기준 투구 대비 예측 변화와 정확히 같다. 점수 단위의 남은 오차는 2026 에서 최대 ${r.check.pathSum.toFixed(4)}점이다 (기준 점수 바로 근처의 투구만 미분을 쓰기 때문). 기준 점수 ${r.baseGrade.toFixed(1)} 은 기준 투구 평균 예측의 점수다.`,
-    quantHead: ["", "무엇인가", "척도", "2026 점검"],
+      `π = 헛스윙 헤드, μ = 타구 헤드, r = 기준 투구. 분해는 기준 투구 64개와 앙상블 구성원에 대해 평균하고, k는 그 투구의 예측 변화를 점수 변화로 옮기는 비율이다. 두 항을 더하면 기준 투구 대비 예측 변화와 정확히 같다. 점수 단위로 남는 오차는 2026년에 최대 ${r.check.pathSum.toFixed(4)}점이다(기준 점수 바로 근처의 투구만 미분을 쓰기 때문이다). 기준 점수 ${r.baseGrade.toFixed(1)}점은 기준 투구들의 평균 예측을 점수로 바꾼 값이다.`,
+    quantHead: ["", "뜻", "척도", "2026 점검"],
     quantRows: (r: Research) => [
-      ["π̂ (헛스윙 헤드)", "헛스윙 또는 인플레이 타구로 끝난다는 조건에서 헛스윙일 확률", "0~1", `평균 ${r3(r.heads.piTarget)}, 실제 ${r3(r.heads.wOverWB)}`],
-      ["μ̂ (타구 헤드)", "인플레이 됐을 때의 기대 타구 가치 점수", "0~1 (낮을수록 좋음)", `평균 ${r3(r.heads.muBip)}, 실제 ${r3(r.heads.hitBip)}`],
-      ["D_W (헛스윙 경로)", "기준 투구 대비 π̂ 의 변화가 점수에 준 몫", "구위 점수", `투구 단위 표준편차 ${r.pathSize.pitchSdW.toFixed(1)}`],
-      ["D_C (타구 경로)", "μ̂ 의 변화가 점수에 준 몫. 컨택이 얼마나 자주 일어나는지로 가중된다", "구위 점수", `투구 단위 표준편차 ${r.pathSize.pitchSdC.toFixed(1)}`],
+      ["π̂ (헛스윙 헤드)", "헛스윙이나 인플레이 타구로 끝났을 때 헛스윙일 확률", "0~1", `평균 ${r3(r.heads.piTarget)}, 실제 ${r3(r.heads.wOverWB)}`],
+      ["μ̂ (타구 헤드)", "인플레이됐을 때의 기대 타구 가치 점수", "0~1 (낮을수록 좋음)", `평균 ${r3(r.heads.muBip)}, 실제 ${r3(r.heads.hitBip)}`],
+      ["D_W (헛스윙 경로)", "기준 투구와 비교한 π̂의 변화가 점수에 더한 몫", "구위 점수", `투구 단위 표준편차 ${r.pathSize.pitchSdW.toFixed(1)}`],
+      ["D_C (타구 경로)", "μ̂의 변화가 점수에 더한 몫. 컨택이 얼마나 자주 일어나는지로 가중된다", "구위 점수", `투구 단위 표준편차 ${r.pathSize.pitchSdC.toFixed(1)}`],
     ],
     quantCaption: (r: Research) =>
-      `π̂ 와 μ̂ 는 모델이 예측한 값이고, D_W 와 D_C 는 그 예측이 점수를 얼마나 움직였는지다. D_C 안에는 π̂ 가 들어 있다. μ̂ 가 똑같이 낮아져도 잘 헛치지 않는 공일수록 그 값어치가 크다. 표의 π̂ · μ̂ 는 앙상블 구성원 평균이고 예측은 곱의 평균이라서, (1 − π̂)μ̂ 와 예측은 2026 에서 최대 ${r.check.product.toFixed(4)} 다르다.`,
+      `π̂와 μ̂는 모델이 예측한 값이고, D_W와 D_C는 그 예측이 점수를 얼마나 움직였는지다. D_C 안에는 π̂가 들어 있어서, μ̂가 똑같이 낮아져도 헛스윙이 적은 공일수록 효과가 크다. 표의 π̂·μ̂는 앙상블 구성원의 평균이고 예측은 곱의 평균이므로, (1 − π̂)μ̂와 예측은 2026년에 최대 ${r.check.product.toFixed(4)}만큼 다르다.`,
     cautionTitle: "읽을 때 주의할 점",
     cautions: [
-      "경로는 기여이지 서로 독립된 능력이 아니다. 타구 경로는 μ̂ 뿐 아니라 π̂ 에도 달려 있고, 두 헤드는 입력을 공유한다. 구종 안에서도 타구 경로가 좋은 공은 헛스윙률도 높은 편이다 (ρ .33).",
-      "분해는 정확하지만 유일하지 않다. 기준 투구와, 곱을 두 항으로 나누는 규칙 (여기서는 대칭 규칙) 에 따라 달라진다. 헛스윙을 먼저 세는 규칙 같은 다른 규칙도 합은 맞지만 숫자는 다르다.",
-      "모델을 설명할 뿐 인과가 아니다. 구속 기여가 크다는 것은 모델의 예측이 구속에 따라 움직인다는 뜻이지, 구속을 올리면 헛스윙이 그만큼 늘어난다는 뜻이 아니다.",
+      "경로는 점수에 대한 기여일 뿐, 서로 독립된 능력은 아니다. 타구 경로는 μ̂뿐 아니라 π̂에도 달려 있고, 두 헤드는 입력을 공유한다. 같은 구종 안에서도 타구 경로가 좋은 공은 헛스윙률도 높은 편이다(ρ .33).",
+      "분해는 정확하지만 유일하지 않다. 기준 투구와, 곱을 두 항으로 나누는 규칙(여기서는 대칭 규칙)에 따라 값이 달라진다. 헛스윙을 먼저 세는 규칙처럼 다른 규칙을 써도 합은 맞지만 개별 값은 다르다.",
+      "이 분해는 모델을 설명할 뿐 인과를 말하지 않는다. 구속 기여가 크다는 것은 모델의 예측이 구속에 따라 크게 움직인다는 뜻이다. 구속을 올리면 헛스윙이 그만큼 늘어난다는 뜻은 아니다.",
     ],
 
     // 5. 통계적으로 믿을 만한가
     s5Title: "통계적으로 믿을 만한가",
     valIntro:
-      "CHIN (사이트 기본) 과 LightGBM 은 모두 Stuff Lab 에서 돌아가며 타깃, 입력, 학습 구간, 20~80 척도가 같다. 그래서 둘의 차이는 모델 구조의 차이다. 외부 모델 (FanGraphs 의 Stuff+, PitchingBot) 과의 비교는 아래에서 따로 한다. 첫 시험은 구위 모델의 표준 시험이다. 점수가 높은 공일수록 헛스윙이 많고 타구가 약한가?",
-    valHead: ["모델", "헛스윙률과 ρ, 2026", "타구 xwOBA 와 ρ, 2026", "헛스윙률과 ρ, 2024"],
+      "CHIN(사이트 기본 모델)과 LightGBM은 둘 다 Stuff Lab에서 돌아가고 타깃, 입력, 학습 구간, 20~80 척도가 모두 같다. 그러니 두 모델의 차이는 모델 구조에서 온다. 외부 모델(FanGraphs의 Stuff+, PitchingBot)과의 비교는 뒤에서 따로 한다. 첫 시험은 구위 모델이면 으레 거치는 시험이다. 점수가 높은 공일수록 헛스윙이 많고 타구가 약한가?",
+    valHead: ["모델", "헛스윙률과의 ρ, 2026", "타구 xwOBA와의 ρ, 2026", "헛스윙률과의 ρ, 2024"],
     models: { chin: "CHIN (기본)", lgbm: "LightGBM" },
     valCaption: (r: Research) =>
-      `학습에 쓰지 않은 정규시즌. 2026 은 eligible 투구 100구 이상 투수×구종 ${n(r.validity.groups.y2026)}개, 2024 는 ${n(r.validity.groups.y2024)}개다. 평균 점수와 헛스윙률, 타구 xwOBA (음수가 좋음) 의 Spearman 순위 상관이다. 2026 헛스윙률 ρ 차이는 CHIN − LightGBM = ${s3(r.delta.lgbm[0])} (95% 구간 ${ci(r.delta.lgbm, r3, " ~ ")}) 이고, 투수 단위 bootstrap 1,000회로 구했다. 2025 검증 1개월 (${n(r.validity.groups.valid25)}개) 에서도 순서가 같다 (${r3(r.validity.valid25.chin)} 대 ${r3(r.validity.valid25.lgbm)}). 타구 xwOBA 에서는 CHIN 이 LightGBM 보다 약하다.`,
+      `학습에 쓰지 않은 정규시즌 기준. 2026년은 채점 투구 100구 이상 투수별 구종 ${n(r.validity.groups.y2026)}개, 2024년은 ${n(r.validity.groups.y2024)}개다. 평균 점수와 헛스윙률, 타구 xwOBA(음수가 좋음)의 Spearman 순위 상관이다. 2026년 헛스윙률 ρ는 CHIN이 LightGBM보다 높다(차이 ${s3(r.delta.lgbm[0])}, 95% 구간 ${ci(r.delta.lgbm, r3, " ~ ")}, 투수 단위 부트스트랩 1,000회). 2025년 검증 1개월(${n(r.validity.groups.valid25)}개)에서도 순서가 같다(${r3(r.validity.valid25.chin)} 대 ${r3(r.validity.valid25.lgbm)}). 타구 xwOBA에서는 CHIN이 LightGBM보다 약하다.`,
     benchTitle: "공개 구위 점수와 비교",
     benchIntro: (r: Research) =>
-      `FanGraphs 는 투수×구종마다 구위 점수 두 가지를 공개한다. Stuff+ 와 PitchingBot 의 구위 점수다. 2026 정규시즌 값을 내려받아 이름으로 우리 투수×구종에 붙였다 (eligible 100구 이상 ${n(r.benchmark.groups)}개, ${p1(r.benchmark.matchShare)}%). FanGraphs 는 스위퍼를 슬라이더와 나누지 않으므로 여기서는 한 투수의 슬라이더와 스위퍼를 합쳤다. 두 외부 모델은 우리 타깃이 아니라 run value 를 맞히도록 만든 모델이다. 그래서 질문은 어느 점수가 최고인가가 아니라, 두 경로가 공개 점수 하나에 없는 정보를 주는가다. 비교는 구종 안에서 한다. Stuff+ 는 구종 사이의 척도를 run value 로 맞추기 때문에 구종을 섞은 헛스윙률 상관은 Stuff+ 에 불리하다 (구종을 섞은 헛스윙률 ρ : Stuff+ ${r3(r.benchmark.pooledWhiff.stuffPlus)}, CHIN ${r3(r.benchmark.pooledWhiff.chin)}).`,
-    benchHead: ["점수", "헛스윙률과 ρ", "타구 xwOBA 와 ρ", "run value 와 ρ"],
+      `FanGraphs는 투수별 구종마다 구위 점수 두 가지를 공개한다. Stuff+와 PitchingBot의 구위 점수다. 2026 정규시즌 값을 내려받아 선수 이름으로 Stuff Lab의 투수별 구종과 연결했다(채점 투구 100구 이상 ${n(r.benchmark.groups)}개, ${p1(r.benchmark.matchShare)}%). FanGraphs는 스위퍼를 슬라이더와 나누지 않으므로 여기서는 한 투수의 슬라이더와 스위퍼를 합쳤다. 두 외부 모델은 CHIN과 달리 런 밸류를 맞히도록 만든 모델이다. 그래서 어느 점수가 가장 좋은지보다, 두 경로가 공개 점수 하나에 없는 정보를 주는지를 본다. 비교는 같은 구종 안에서 한다. Stuff+는 구종 사이의 척도를 런 밸류로 맞추기 때문에, 구종을 섞어 헛스윙률과 상관을 보면 Stuff+가 불리하다(구종을 섞은 헛스윙률 ρ : Stuff+ ${r3(r.benchmark.pooledWhiff.stuffPlus)}, CHIN ${r3(r.benchmark.pooledWhiff.chin)}).`,
+    benchHead: ["점수", "헛스윙률과의 ρ", "타구 xwOBA와의 ρ", "런 밸류와의 ρ"],
     benchRows: { stuffPlus: "Stuff+ (FanGraphs)", bot: "PitchingBot 구위 (FanGraphs)", lgbm: "LightGBM (자체)", chin: "CHIN 점수", w: "CHIN 헛스윙 경로", c: "CHIN 타구 경로", pi: "CHIN 헛스윙 헤드 π̂", mu: "CHIN 타구 헤드 μ̂ (클수록 피해 큼)" },
     benchCaption: (r: Research) =>
-      `2026 정규시즌, eligible 투구 100구 이상 투수×구종 ${n(r.benchmark.groups)}개 (투수 ${n(r.benchmark.pitchers)}명). 구종 안 Spearman ρ (구종별 백분위 순위에서 구종 평균을 뺌) 이고, 95% 구간은 투수 단위 bootstrap 1,000회다. run value 는 투수 관점 100구당 값 (클수록 좋음), 타구 xwOBA 는 음수가 좋다. Stuff+ · PitchingBot : [FanGraphs 리더보드](https://www.fangraphs.com/leaders/major-league), 2026년 12월 17일 내려받음.`,
+      `2026 정규시즌, 채점 투구 100구 이상 투수별 구종 ${n(r.benchmark.groups)}개(투수 ${n(r.benchmark.pitchers)}명). 상관은 같은 구종 안의 Spearman ρ로, 구종별 백분위 순위에서 구종 평균을 빼고 계산했다. 95% 구간은 투수 단위 부트스트랩 1,000회로 구했다. 런 밸류는 투수 관점의 100구당 값(클수록 좋음)이고, 타구 xwOBA는 음수가 좋다. Stuff+·PitchingBot : [FanGraphs 리더보드](https://www.fangraphs.com/leaders/major-league), 2026년 12월 17일 내려받음.`,
     benchRead: (r: Research) => {
       const b = r.benchmark, d = b.deltaWithin;
-      return `세 가지가 눈에 띈다. 첫째, 구종 안에서 CHIN 은 두 공개 점수보다 헛스윙률 순위를 잘 맞힌다 (Stuff+ 와의 차이 ${s3(d.stuffPlus[0][0])}, 95% 구간 ${ci(d.stuffPlus[0], r3, " ~ ")}, PitchingBot 과의 차이 ${s3(d.bot[0][0])}, ${ci(d.bot[0], r3, " ~ ")}). 둘째, Stuff+ 는 자기가 만들어진 목적에서 더 낫다. 타구 xwOBA (${r2(b.within.stuffPlus[1][0])} 대 ${r2(b.within.chin[1][0])}) 와 run value (${r2(b.within.stuffPlus[2][0])} 대 ${r2(b.within.chin[2][0])}) 순위는 Stuff+ 가 CHIN 보다 잘 맞힌다. 우리 점수가 대부분 헛스윙 점수라는 결과 (6절) 와 맞는다. 셋째, 헛스윙 경로는 공개 점수에 정보를 더한다. 구종 안에서 Stuff+ 를 고정해도 헛스윙 경로와 헛스윙률의 상관은 ${r2(b.partial.stuffPlus.wWhiff[0])} (${ci(b.partial.stuffPlus.wWhiff, r2, " ~ ")}) 이다. 같은 구종, 같은 Stuff+ 5분위 칸 안에서 헛스윙 경로가 큰 절반은 헛스윙률이 ${(b.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높았다 (${ci(b.bins.stuffPlus.whiff, (v) => (v * 100).toFixed(1), " ~ ")}). 타구 경로는 타구 xwOBA 에 대해 Stuff+ 에 더하는 것이 거의 없고 (부분 ρ ${r2(b.partial.stuffPlus.cXc[0])}, ${ci(b.partial.stuffPlus.cXc, r2, " ~ ")}), PitchingBot 에는 조금 더한다 (${r2(b.partial.bot.cXc[0])}, ${ci(b.partial.bot.cXc, r2, " ~ ")}). 마지막 두 행의 헤드 원출력도 경로와 같은 이야기를 한다. π̂ 는 헛스윙률 순위를 헛스윙 경로만큼 맞히고 (${r2(b.within.pi[0][0])}), 타자 기준인 μ̂ 와 타구 xwOBA 의 상관은 ${r2(b.within.mu[1][0])} 로 타구 경로만큼 약하다. 모두 2026 한 시즌 안의 관계이며, CHIN 이 공개 점수보다 다음 시즌을 더 잘 맞힌다는 증거는 아니다.`;
+      return `같은 구종 안에서 CHIN은 두 공개 점수보다 헛스윙률 순위를 잘 맞힌다(Stuff+와의 차이 ${s3(d.stuffPlus[0][0])}, 95% 구간 ${ci(d.stuffPlus[0], r3, " ~ ")}, PitchingBot과의 차이 ${s3(d.bot[0][0])}, ${ci(d.bot[0], r3, " ~ ")}). 반대로 Stuff+는 원래 만든 목적에서 더 낫다. 타구 xwOBA(${r2(b.within.stuffPlus[1][0])} 대 ${r2(b.within.chin[1][0])})와 런 밸류(${r2(b.within.stuffPlus[2][0])} 대 ${r2(b.within.chin[2][0])}) 순위는 Stuff+가 CHIN보다 잘 맞힌다. CHIN 점수가 대부분 헛스윙 점수라는 6절의 결과와 맞아떨어지는 부분이다. 헛스윙 경로는 공개 점수에 정보를 더한다. 같은 구종 안에서 Stuff+를 고정해도 헛스윙 경로와 헛스윙률 사이에 상관이 남는다(부분 ρ ${r2(b.partial.stuffPlus.wWhiff[0])}, ${ci(b.partial.stuffPlus.wWhiff, r2, " ~ ")}). 같은 구종, 같은 Stuff+ 5분위 칸 안에서 헛스윙 경로가 큰 쪽 절반은 헛스윙률이 ${(b.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높았다(${ci(b.bins.stuffPlus.whiff, (v) => (v * 100).toFixed(1), " ~ ")}). 타구 경로는 타구 xwOBA에 대해 Stuff+에 보태는 정보가 거의 없고(부분 ρ ${r2(b.partial.stuffPlus.cXc[0])}, ${ci(b.partial.stuffPlus.cXc, r2, " ~ ")}), PitchingBot에는 조금 보탠다(${r2(b.partial.bot.cXc[0])}, ${ci(b.partial.bot.cXc, r2, " ~ ")}). 표 마지막 두 줄의 헤드 출력값도 경로와 결과가 같다. π̂는 헛스윙률 순위를 헛스윙 경로만큼 맞히고(${r2(b.within.pi[0][0])}), 타자 기준인 μ̂와 타구 xwOBA의 상관은 ${r2(b.within.mu[1][0])}에 그쳐 타구 경로만큼 약하다. 모두 2026년 한 시즌 안에서 본 관계이므로, CHIN이 공개 점수보다 다음 시즌을 더 잘 맞힌다는 증거는 되지 못한다.`;
     },
     fgSlider: "슬라이더·스위퍼",
-    benchPairsTitle: "Stuff+ 는 같고 경로는 다른 공",
+    benchPairsTitle: "Stuff+는 같고 경로는 다른 공",
     benchPairs1: (r: Research) => {
       const p = r.benchmark.pairs;
-      return `공개 점수가 구별하지 못하는 공들 사이에서 두 경로는 어떻게 갈리는가? 2026년 eligible 300구 이상인 같은 구종 공끼리, Stuff+ 차이가 1 이하이고 CHIN 점수 차이가 3점 이하인 쌍을 모았다 (공 ${n(p.pitches)}개, 쌍 ${n(p.n)}개). 쌍마다 기울기 (헛스윙 경로 − 타구 경로) 가 큰 쪽을 헛스윙 쪽 공이라 부른다. 표는 구종마다 기울기 차이가 가장 큰 쌍을 골라, 그 차이가 큰 세 구종을 보여 준다.`;
+      return `공개 점수로는 구별되지 않는 공들 사이에서 두 경로는 어떻게 갈릴까. 2026년 채점 투구 300구 이상인 같은 구종 공끼리, Stuff+ 차이가 1 이하이고 CHIN 점수 차이가 3점 이하인 쌍을 모았다(공 ${n(p.pitches)}개, 쌍 ${n(p.n)}개). 쌍마다 쏠림(헛스윙 경로 − 타구 경로)이 큰 쪽을 헛스윙형, 작은 쪽을 타구 억제형이라 부른다. 표에는 구종마다 쏠림 차이가 가장 큰 쌍을 고른 뒤, 그 차이가 큰 세 구종을 실었다.`;
     },
-    benchPairsHead: ["공", "기운 쪽", "Stuff+", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA (BIP)"],
-    benchLean: ["헛스윙", "타구"],
+    benchPairsHead: ["공", "유형", "Stuff+", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA (BIP)"],
+    benchLean: ["헛스윙형", "타구 억제형"],
     benchPairsCaption: (r: Research) =>
-      `2026. Stuff+ 는 FanGraphs 값 (100 = 평균) 이고 2026년 12월 17일에 내려받았다. FanGraphs 는 슬라이더와 스위퍼를 나누지 않는다. 쌍 조건 : 같은 구종, 각각 eligible 300구 이상, Stuff+ 차이 1 이하, CHIN 점수 차이 3점 이하 (전체 ${n(r.benchmark.pairs.n)}쌍). 표시 : 구종마다 기울기 차이가 가장 큰 쌍, 그 차이가 큰 세 구종. BIP = xwOBA 가 있는 인플레이 타구.`,
+      `2026년. Stuff+는 FanGraphs 값(100 = 평균)이며 2026년 12월 17일에 내려받았다. FanGraphs는 슬라이더와 스위퍼를 나누지 않는다. 쌍 조건 : 같은 구종, 각각 채점 투구 300구 이상, Stuff+ 차이 1 이하, CHIN 점수 차이 3점 이하(전체 ${n(r.benchmark.pairs.n)}쌍). 표에는 구종마다 쏠림 차이가 가장 큰 쌍을 골라 그 차이가 큰 세 구종을 실었다. BIP = xwOBA가 있는 인플레이 타구.`,
     benchPairs2: (r: Research) => {
       const p = r.benchmark.pairs, dw = p.rows.map((x) => (x.w.whiff - x.c.whiff) * 100), ex = p.rows.find((x) => x.c.xc >= x.w.xc)!;
-      return `세 쌍 모두 헛스윙 쪽 공이 헛스윙을 더 많이 만들었다 (${Math.min(...dw).toFixed(1)}~${Math.max(...dw).toFixed(1)}%p 차이). 타구 쪽 공이 더 약한 타구를 허용한 것은 세 쌍 중 두 쌍이다. 예외는 커브 쌍으로, 타구 쪽인 캐머런의 커브가 ${r3(ex.c.xc)} 로 아리게티의 커브 (${r3(ex.w.xc)}) 보다 높았다. 전체 ${n(p.n)}쌍에서는 무늬가 약하다. 헛스윙 쪽 공의 헛스윙률이 더 높은 경우가 ${p0(p.whiff)}%, 타구 쪽 공의 타구 xwOBA 가 더 낮은 경우가 ${p0(p.xc)}% 로 타구 쪽은 동전 던지기 수준이다. 기울기 차이가 10점 이상인 ${p.big.n}쌍에서는 각각 ${p.big.whiff}쌍, ${p.big.xc}쌍이다. 이 쌍들은 위 칸 비교의 예시일 뿐 새로운 근거가 아니다. 공개 점수가 같게 보는 공 사이에서도 헛스윙 쪽 구분은 결과에 나타나고, 타구 쪽 구분을 확인하려면 한 시즌보다 많은 타구가 필요하다.`;
+      return `세 쌍 모두 헛스윙형 공이 헛스윙을 더 많이 만들었다(${Math.min(...dw).toFixed(1)}~${Math.max(...dw).toFixed(1)}%p 차이). 타구 억제형 공이 더 약한 타구를 허용한 것은 세 쌍 중 두 쌍이다. 예외는 커브 쌍이다. 캐머런의 커브는 타구 억제형인데도 타구 xwOBA가 아리게티의 커브보다 높았다(${r3(ex.c.xc)} 대 ${r3(ex.w.xc)}). 전체 ${n(p.n)}쌍으로 넓히면 경향이 약해진다. 헛스윙형 공의 헛스윙률이 더 높은 경우가 ${p0(p.whiff)}%, 타구 억제형 공의 타구 xwOBA가 더 낮은 경우가 ${p0(p.xc)}%로, 타구 쪽은 반반 수준이다. 쏠림 차이가 10점 이상인 ${p.big.n}쌍에서는 각각 ${p.big.whiff}쌍, ${p.big.xc}쌍이다. 이 쌍들은 앞의 Stuff+ 칸 비교를 보여 주는 예시일 뿐 새로운 근거는 아니다. 공개 점수가 같게 보는 공 사이에서도 헛스윙 쪽 구분은 결과로 드러나지만, 타구 쪽 구분을 확인하려면 한 시즌보다 많은 타구가 필요하다.`;
     },
     benchCase: (r: Research) => {
       const c = r.benchmark.cases;
-      return `두 공개 점수는 이 글을 연 두 공에 대해서도 엇갈린다. Stuff+ 는 배싯의 커브 (${c.bassitt.sp}) 를 2026 커브 중 백분위 ${pK(c.bassitt.spPct)}, 마이어의 슬라이더 (${c.meyer.sp}) 를 슬라이더 중 백분위 ${pK(c.meyer.spPct)} 에 둔다. PitchingBot 은 순서가 반대다. 마이어 ${pK(c.meyer.botPct)}, 배싯 ${pK(c.bassitt.botPct)}. CHIN 은 둘 다 자기 구종의 위쪽에 둔다 (${pK(c.meyer.chinPct)}, ${pK(c.bassitt.chinPct)}). 이 비교 전체에서처럼 여기서도 마이어의 슬라이더와 스위퍼는 FanGraphs 처럼 합쳤다. 점수 하나는 헛스윙과 약한 타구의 값을 어떻게 견줄지 정해야 하고, 두 공개 점수는 그것을 다르게 정한다. 두 경로는 각 공이 어느 쪽으로 이기는지를 보여 준다.`;
+      return `두 공개 점수는 이 글 첫머리의 두 공을 두고도 엇갈린다. Stuff+는 배싯의 커브(${c.bassitt.sp})를 2026년 커브 가운데 백분위 ${pK(c.bassitt.spPct)}에, 마이어의 슬라이더(${c.meyer.sp})를 슬라이더 가운데 백분위 ${pK(c.meyer.spPct)}에 둔다. PitchingBot은 순서가 반대다(마이어 ${pK(c.meyer.botPct)}, 배싯 ${pK(c.bassitt.botPct)}). CHIN은 둘 다 자기 구종에서 위쪽에 둔다(${pK(c.meyer.chinPct)}, ${pK(c.bassitt.chinPct)}). 이 비교 전체가 그렇듯 여기서도 마이어의 슬라이더와 스위퍼는 FanGraphs 기준대로 합쳤다. 점수 하나로 나타내려면 헛스윙과 약한 타구의 가치를 어떻게 저울질할지 정해야 하는데, 두 공개 점수는 그 비중을 서로 다르게 정했다. 두 경로를 보면 각 공이 어느 쪽으로 이기는지 알 수 있다.`;
     },
     stabIntro:
-      "쓸모 있는 점수라면 해마다 안정적이고 다음 시즌에 대해서도 무언가를 알려 줘야 한다. 두 시즌 모두 eligible 투구 100구 이상인 투수×구종으로 점수와 같은 공의 다음 시즌 헛스윙률을 비교했다. 2025→2026 이 전향 시험이다. 2025 점수로 모델이 학습하지 않은 시즌을 맞힌다. 2024→2025 는 회고 시험이다. 2025 결과가 모델이 학습한 결과이기 때문이다.",
+      "쓸모 있는 점수라면 해마다 안정적이어야 하고, 다음 시즌에 대해서도 무언가를 알려 줘야 한다. 두 시즌 모두 채점 투구가 100구 이상인 투수별 구종을 골라 점수와 같은 공의 다음 시즌 헛스윙률을 비교했다. 2025→2026은 전향 시험으로, 2025년 점수로 모델이 학습하지 않은 시즌을 맞힌다. 2024→2025는 회고 시험이다. 2025년 결과가 곧 모델이 학습한 결과이기 때문이다.",
     stabHead: ["", "점수 r 25→26 (전향)", "다음 헛스윙률 ρ 25→26 (전향)", "점수 r 24→25 (회고)", "다음 헛스윙률 ρ 24→25 (회고)"],
     whiffItself: "헛스윙률 자체",
     stabCaption: (r: Research) =>
-      `투수×구종 ${n(r.stability.forward.groups)}개 (전향), ${n(r.stability.retro.groups)}개 (회고). '점수 r' 은 같은 공의 평균 점수 (또는 헛스윙률) 를 이어진 두 시즌끼리 잰 Pearson 상관이고, '다음 헛스윙률' 은 다음 시즌 헛스윙률과의 Spearman 상관이다. 전향 시험에서 점수는 다음 시즌 헛스윙률을 헛스윙률 자체와 비슷하게 맞힌다 (${r3(r.predictive.forward.chin)} 대 ${r3(r.predictive.forward.whiff)}).`,
-    stabilizeTitle: "점수는 얼마나 빨리 안정되는가",
+      `투수별 구종 ${n(r.stability.forward.groups)}개(전향), ${n(r.stability.retro.groups)}개(회고). '점수 r'은 같은 공의 평균 점수(또는 헛스윙률)를 이어진 두 시즌 사이에서 잰 Pearson 상관이고, '다음 헛스윙률'은 다음 시즌 헛스윙률과의 Spearman 상관이다. 전향 시험에서 점수가 다음 시즌 헛스윙률을 맞히는 정도는 헛스윙률 자체와 비슷하다(${r3(r.predictive.forward.chin)} 대 ${r3(r.predictive.forward.whiff)}).`,
+    stabilizeTitle: "점수는 얼마나 빨리 안정되나",
     stabilize1: (r: Research) =>
-      `반분 상관에 맞춘 신뢰도 모형은 구위 점수가 관측 헛스윙률보다 훨씬 빨리 안정될 수 있음을 시사한다. 2026 시즌 각 공의 등판을 번갈아 둘로 나누면 (투수×구종 ${n(r.splitHalf.groups)}개, 구종 평균 제거) 두 반쪽은 점수에서 r ${r2(r.splitHalf.stuffR)}, 헛스윙률에서 r ${r2(r.splitHalf.whiffR)} 로 맞는다. r(n) = n/(n + K) 를 쓰면 신뢰도 0.5 에 점수는 약 ${Math.round(r.splitHalf.stuffK)}구, 헛스윙률은 약 ${Math.round(r.splitHalf.whiffK)}번의 스윙이 필요하다.`,
+      `반분 상관에 맞춘 신뢰도 모형으로 보면 구위 점수는 관측 헛스윙률보다 훨씬 빨리 안정될 수 있다. 2026 시즌 공마다 등판을 번갈아 둘로 나누면(투수별 구종 ${n(r.splitHalf.groups)}개, 구종 평균 제거) 두 반쪽은 점수에서 r ${r2(r.splitHalf.stuffR)}, 헛스윙률에서 r ${r2(r.splitHalf.whiffR)}만큼 일치한다. r(n) = n/(n + K)를 쓰면 신뢰도 0.5에 이르는 데 점수는 약 ${Math.round(r.splitHalf.stuffK)}구, 헛스윙률은 약 ${Math.round(r.splitHalf.whiffK)}번의 스윙이 필요하다.`,
     stabilize2:
-      "이것은 외삽이므로 직접 재 봤다. 공마다 서로 겹치지 않는 무작위 표본 두 개 (투구 n개 또는 스윙 n번) 를 뽑아 공들 사이 상관을 계산하고 200번 반복했다.",
+      "외삽에 기댄 추정이므로 직접 재 보기도 했다. 공마다 서로 겹치지 않는 무작위 표본 두 개(투구 n개 또는 스윙 n번)를 뽑아 공들 사이의 상관을 계산하고, 이를 200번 반복했다.",
     curveSeries: ["구위 점수 (투구 n개)", "헛스윙률 (스윙 n번)"] as [string, string],
     curveLabels: {
       x: "표본 크기 n (로그 눈금)",
@@ -192,18 +194,18 @@ export const ko = {
       cols: ["n", "구위 점수 r (95% 범위)", "구위 모형", "헛스윙률 r (95% 범위)", "헛스윙률 모형"],
     },
     curveCaption: (r: Research) =>
-      `2026, 두 표본을 100씩 뽑을 수 있는 투수×구종 (구위 : eligible 투구 200구 이상 ${n(r.curve.stuff.groups)}개, 헛스윙률 : 스윙 200번 이상 ${n(r.curve.whiff.groups)}개). 구종 평균을 뺐다. 띠는 반복 200회의 2.5~97.5% 범위다.`,
+      `2026년, 표본 두 개를 100씩 뽑을 수 있는 투수별 구종(구위 : 채점 투구 200구 이상 ${n(r.curve.stuff.groups)}개, 헛스윙률 : 스윙 200번 이상 ${n(r.curve.whiff.groups)}개). 구종 평균을 뺐다. 띠는 반복 200회의 2.5~97.5% 범위다.`,
     stabilize3: (r: Research) =>
-      `직접 잰 곡선도 순서는 같고, 점수 쪽은 오히려 더 빠르다. 5구짜리 표본 두 개가 이미 ${r2(r.curve.stuff.r[0])} 로 맞는 반면, 스윙 5번의 헛스윙률은 ${r2(r.curve.whiff.r[0])} 이고 0.5 를 넘는 것은 스윙 50~100번 사이다. 무작위 표본은 시즌 전체에서 섞여 뽑히고 반분은 등판 단위라서 두 측정이 같지는 않다. 두 곡선은 서로 다른 공 집합이기도 해서 (점수 ${n(r.curve.stuff.groups)}개, 헛스윙률 ${n(r.curve.whiff.groups)}개), 차이의 일부는 어떤 공이 들어갔느냐의 차이일 수 있다. 이것이 무엇을 재는지도 기억해야 한다. 점수는 그 자체로 안정적인 물리량의 함수라서, 안정적으로 틀릴 수도 있다. 일찍부터 점수의 일관성은 믿을 수 있다는 뜻이지 정확성까지 보장한다는 뜻은 아니다.`,
-    headsTitle: "헤드 원출력",
+      `직접 잰 곡선에서도 순서는 같고, 점수 쪽은 오히려 더 빠르다. 5구짜리 표본 두 개가 벌써 ${r2(r.curve.stuff.r[0])}만큼 일치하는 반면, 스윙 5번으로 잰 헛스윙률은 ${r2(r.curve.whiff.r[0])}에 그치고 0.5를 넘는 것은 스윙 50~100번 사이다. 다만 무작위 표본은 시즌 전체에서 섞어 뽑고 반분은 등판 단위로 나누므로 두 측정이 똑같지는 않다. 두 곡선은 서로 다른 공 집합에서 나왔기 때문에(점수 ${n(r.curve.stuff.groups)}개, 헛스윙률 ${n(r.curve.whiff.groups)}개) 차이의 일부는 어떤 공이 들어갔느냐의 차이일 수도 있다. 또 이 곡선이 재는 것은 일관성이다. 점수는 그 자체로 안정적인 물리량의 함수라서, 틀리더라도 안정적으로 틀릴 수 있다. 점수가 일찍부터 일관된다고 해서 정확하다는 보장까지 되지는 않는다.`,
+    headsTitle: "헤드 출력값",
     heads: (r: Research) =>
-      `두 헤드를 각자의 타깃과 맞춰 봤다. 2026 에 헛스윙 또는 인플레이 타구로 끝난 투구에서 π̂ 평균은 ${r3(r.heads.piTarget)}, 실제 헛스윙 비율은 ${r3(r.heads.wOverWB)} 다. π̂ 십분위마다 둘의 차이는 ${r3(r.heads.deciles.maxGap)} 이내다 (가장 낮은 십분위 ${r3(r.heads.deciles.lo[0])} 대 ${r3(r.heads.deciles.lo[1])}, 가장 높은 십분위 ${r3(r.heads.deciles.hi[0])} 대 ${r3(r.heads.deciles.hi[1])}). π̂ 는 스윙당 헛스윙률이 아니다. 모든 스윙에서 실제 헛스윙률은 ${r3(r.heads.wOverSwing)} 인데, 파울은 스윙이지만 학습 타깃이 아니기 때문이다. 그래도 300구 이상 공 ${n(r.groups2026.g300)}개에서 π̂ 는 일반 헛스윙률의 순위를 잘 맞힌다 (ρ ${r2(r.heads.rhoPiWhiff)}). 타구 헤드의 인플레이 타구 μ̂ 평균은 ${r3(r.heads.muBip)}, 실제 타구 가치 점수는 ${r3(r.heads.hitBip)} 다.`,
-    pvTitle: "경로는 구종 안에서도 타당한가",
+      `두 헤드를 각자의 타깃과 맞춰 봤다. 2026년에 헛스윙이나 인플레이 타구로 끝난 투구에서 π̂의 평균과 실제 헛스윙 비율은 거의 같다(${r3(r.heads.piTarget)} 대 ${r3(r.heads.wOverWB)}). π̂ 십분위마다 둘의 차이는 ${r3(r.heads.deciles.maxGap)} 이내다(가장 낮은 십분위 ${r3(r.heads.deciles.lo[0])} 대 ${r3(r.heads.deciles.lo[1])}, 가장 높은 십분위 ${r3(r.heads.deciles.hi[0])} 대 ${r3(r.heads.deciles.hi[1])}). π̂를 스윙당 헛스윙률로 읽으면 안 된다. 모든 스윙으로 따지면 실제 헛스윙률은 더 낮다(${r3(r.heads.wOverSwing)}). 파울도 스윙이지만 학습 타깃에는 없기 때문이다. 그래도 300구 이상 공 ${n(r.groups2026.g300)}개에서 π̂는 일반적인 헛스윙률의 순위를 잘 맞힌다(ρ ${r2(r.heads.rhoPiWhiff)}). 타구 헤드도 인플레이 타구에서 μ̂의 평균과 실제 타구 가치 점수가 가깝다(${r3(r.heads.muBip)} 대 ${r3(r.heads.hitBip)}).`,
+    pvTitle: "경로는 같은 구종 안에서도 맞는가",
     pvIntro: (r: Research) => {
       const w = r.pathValidity.rows.find((x) => x.key === "wWhiff")!, c = r.pathValidity.rows.find((x) => x.key === "cXc")!;
-      return `원본 글은 헛스윙 경로가 헛스윙률과 (ρ ${r2(w.pooled[0])}), 타구 경로가 타구 xwOBA 와 (ρ ${r2(c.pooled[0])}) 맞는다고 했다. 이 숫자는 구종을 섞은 값이다. 슬라이더는 싱커보다 헛스윙이 많고, 모델은 구종만 알아도 그 일부를 맞힐 수 있다. 아래 표는 구종 평균을 먼저 뺀 값을 함께 보여 준다.`;
+      return `구종을 섞어서 보면 헛스윙 경로는 헛스윙률과(ρ ${r2(w.pooled[0])}), 타구 경로는 타구 xwOBA와(ρ ${r2(c.pooled[0])}) 잘 맞는다. 하지만 이 숫자에는 구종 차이가 섞여 있다. 슬라이더는 싱커보다 헛스윙이 많고, 모델은 구종만 알아도 그 일부를 맞힐 수 있다. 아래 표는 구종 평균을 먼저 뺀 값을 함께 보여 준다.`;
     },
-    pvHead: ["짝", "구종 섞은 ρ", "구종 안 ρ"],
+    pvHead: ["비교", "구종을 섞은 ρ", "구종 안 ρ"],
     pvLabels: {
       wWhiff: "헛스윙 경로 ~ 헛스윙률",
       piWhiff: "헛스윙 헤드 π̂ ~ 헛스윙률",
@@ -214,18 +216,18 @@ export const ko = {
       cWhiff: "타구 경로 ~ 헛스윙률",
     } as Record<string, string>,
     pvCaption: (r: Research) =>
-      `2026, eligible 투구 300구 이상 투수×구종 ${n(r.pathValidity.groups)}개. Spearman ρ 와 투수 단위 bootstrap 1,000회 95% 구간. 타구 경로는 타구 xwOBA · 배럴 비율과 음수일 때 좋다.`,
+      `2026년, 채점 투구 300구 이상 투수별 구종 ${n(r.pathValidity.groups)}개. Spearman ρ와 투수 단위 부트스트랩 1,000회 95% 구간. 타구 경로는 타구 xwOBA·배럴 비율과 음의 상관일 때 좋다.`,
     pvRead: (r: Research) => {
       const row = (k: string) => r.pathValidity.rows.find((x) => x.key === k)!;
       const bt = (p: string) => r.pathValidity.byType.find((x) => x.pt === p)!;
-      return `구종 안에서도 두 경로 모두 분명한 신호가 남지만 크기는 줄어든다. 헛스윙 경로 ${r2(row("wWhiff").within[0])}, 타구 경로 ${r2(row("cXc").within[0])} 다. 구종별로 보면 타구 경로는 스위퍼 (${r2(bt("ST").rho)}), 싱커 (${r2(bt("SI").rho)}), 체인지업 (${r2(bt("CH").rho)}), 슬라이더 (${r2(bt("SL").rho)}) 에서 가장 잘 맞고, 커터 (${r2(bt("FC").rho)}) 와 커브 (${r2(bt("CU").rho)}, ${bt("CU").groups}개뿐) 에서는 신호가 없다. 타구 경로는 땅볼 측정기가 아니다. 구종 안에서 땅볼 비율과의 상관은 ${r2(row("cGb").within[0])} 다. 또 헛스윙 쪽과 겹친다 (헛스윙률과 ρ ${r2(row("cWhiff").within[0])}). 타구를 약하게 만드는 공은 배트도 잘 피하는 편이다.`;
+      return `같은 구종 안에서도 두 경로 모두 뚜렷한 신호가 남지만 크기는 줄어든다(헛스윙 경로 ${r2(row("wWhiff").within[0])}, 타구 경로 ${r2(row("cXc").within[0])}). 구종별로 보면 타구 경로는 스위퍼(${r2(bt("ST").rho)}), 싱커(${r2(bt("SI").rho)}), 체인지업(${r2(bt("CH").rho)}), 슬라이더(${r2(bt("SL").rho)})에서 가장 잘 맞고, 커터(${r2(bt("FC").rho)})와 커브(${r2(bt("CU").rho)}, ${bt("CU").groups}개뿐)에서는 신호가 없다. 타구 경로가 땅볼만 재는 것도 아니다. 같은 구종 안에서 땅볼 비율과의 상관은 ${r2(row("cGb").within[0])} 수준이다. 헛스윙 쪽과도 겹친다(헛스윙률과 ρ ${r2(row("cWhiff").within[0])}). 타구를 약하게 만드는 공은 배트도 잘 피하는 편이다.`;
     },
 
     // 6. 2026 결과
-    s6Title: "2026 결과",
-    sizeTitle: "우리 점수는 대부분 헛스윙 점수다",
+    s6Title: "2026년 결과",
+    sizeTitle: "CHIN 점수는 대부분 헛스윙 점수다",
     size: (r: Research) =>
-      `2026 시즌 300구 이상 공을 두 경로로 찍으면 점수의 모양이 보인다. 헛스윙 경로는 표준편차 ${r.pathSize.groupSdW.toFixed(1)}점으로 퍼지고 타구 경로는 ${r.pathSize.groupSdC.toFixed(1)}점이다. 공들은 세로보다 가로로 훨씬 많이 움직이므로, 40점과 60점의 차이는 대부분 헛스윙 경로에서 나온다. 두 경로는 반대 방향이 아니라 같은 방향으로 맞물린다 (r ${r2(r.pathSize.groupCorr)}).`,
+      `2026 시즌 300구 이상 공을 두 경로로 찍어 보면 점수의 생김새가 드러난다. 헛스윙 경로는 표준편차 ${r.pathSize.groupSdW.toFixed(1)}점으로 넓게 퍼지고 타구 경로는 ${r.pathSize.groupSdC.toFixed(1)}점에 그친다. 공들이 세로보다 가로로 훨씬 넓게 흩어져 있으니, 40점과 60점의 차이는 대부분 헛스윙 경로에서 나온다. 두 경로는 서로 상쇄하지 않고 같은 방향으로 움직인다(r ${r2(r.pathSize.groupCorr)}).`,
     scatter: {
       x: "헛스윙 경로 (점수)",
       y: "타구 경로 (점수)",
@@ -238,131 +240,131 @@ export const ko = {
       cols: ["공", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA"],
     },
     scatterCaption: (r: Research) =>
-      `2026 정규시즌, eligible 투구 300구 이상 투수×구종 ${n(r.groups2026.g300)}개. 점선은 총점이 같은 공을 잇는다 (구위 = ${r.baseGrade.toFixed(1)} + 헛스윙 경로 + 타구 경로). 파란 점은 이 글에서 다루는 공이다.`,
-    stableTitle: "타구 점수는 안정적이고 타구 결과는 그렇지 않다",
+      `2026 정규시즌, 채점 투구 300구 이상 투수별 구종 ${n(r.groups2026.g300)}개. 점선은 총점이 같은 공을 잇는다(구위 = ${r.baseGrade.toFixed(1)} + 헛스윙 경로 + 타구 경로). 파란 점은 이 글에서 다루는 공이다.`,
+    stableTitle: "타구 점수는 안정적이지만 타구 결과는 그렇지 않다",
     stable1: (r: Research) =>
-      `타구 경로는 작지만 해마다 제멋대로 움직이지 않는다. 2025→2026 에 같은 공의 타구 경로는 r ${r2(r.nextSeason.yoy.c)} 로 이어져 헛스윙 경로 (${r2(r.nextSeason.yoy.w)}) 에 가깝다. 타구 xwOBA 는 ${r2(r.nextSeason.yoy.xc)} 에 그쳤다. 컨택 결과는 해마다 출렁이지만 타구 경로를 만드는 물리량은 그렇지 않다. 다만 안정적인 점수가 곧 안정적인 능력은 아니다. 모델이 일관되게 틀릴 수도 있고, 아래 다음 시즌 시험이 그것을 점검한다.`,
-    stableHead: ["2025 → 2026", "구종 섞은 ρ", "구종 안 ρ"],
+      `타구 경로는 폭은 작아도 해마다 제멋대로 움직이지 않는다. 같은 공의 타구 경로는 2025년에서 2026년으로 r ${r2(r.nextSeason.yoy.c)}만큼 이어져 헛스윙 경로(${r2(r.nextSeason.yoy.w)})와 비슷하다. 타구 xwOBA는 ${r2(r.nextSeason.yoy.xc)}에 그쳤다. 컨택 결과는 해마다 출렁이지만 타구 경로를 만드는 물리량은 크게 변하지 않는다. 다만 점수가 안정적이라고 능력까지 안정적인 것은 아니다. 모델이 매번 같은 방향으로 틀릴 수도 있는데, 아래의 다음 시즌 시험이 이 점을 확인한다.`,
+    stableHead: ["2025 → 2026", "구종을 섞은 ρ", "구종 안 ρ"],
     stableRows: ["헛스윙 경로 → 헛스윙률", "구위 점수 → 헛스윙률", "헛스윙률 → 헛스윙률", "타구 경로 → 타구 xwOBA", "구위 점수 → 타구 xwOBA", "타구 xwOBA → 타구 xwOBA"],
     stableCaption: (r: Research) =>
-      `두 시즌 모두 eligible 투구 100구 이상 투수×구종 ${n(r.nextSeason.groups)}개. Spearman ρ 와 투수 단위 bootstrap 1,000회 95% 구간. 해마다 r : 헛스윙 경로 ${r3(r.nextSeason.yoy.w)}, 타구 경로 ${r3(r.nextSeason.yoy.c)}, 점수 ${r3(r.nextSeason.yoy.stuff)}, 헛스윙률 ${r3(r.nextSeason.yoy.whiff)}, 타구 xwOBA ${r3(r.nextSeason.yoy.xc)}.`,
+      `두 시즌 모두 채점 투구 100구 이상 투수별 구종 ${n(r.nextSeason.groups)}개. Spearman ρ와 투수 단위 부트스트랩 1,000회 95% 구간. 시즌 사이 상관 r : 헛스윙 경로 ${r3(r.nextSeason.yoy.w)}, 타구 경로 ${r3(r.nextSeason.yoy.c)}, 점수 ${r3(r.nextSeason.yoy.stuff)}, 헛스윙률 ${r3(r.nextSeason.yoy.whiff)}, 타구 xwOBA ${r3(r.nextSeason.yoy.xc)}.`,
     stable2: (r: Research) => {
       const c = r.nextSeason.contact, w = r.nextSeason.whiff;
-      return `타구 쪽에서는 모델의 타구 경로가 직전 시즌 타구 xwOBA 보다 다음 시즌 타구 xwOBA 의 순위를 조금 더 잘 맞힌다 (|ρ| ${r3(-c.pooled.c[0])} 대 ${r3(c.pooled.self[0])}, 차이 ${s3(c.pooled.delta[0])}, 95% 구간 ${ci(c.pooled.delta, r3, " ~ ")}). 구종 안에서는 둘 다 약하고 (${r3(c.within.c[0])} 대 ${r3(c.within.self[0])}) 차이를 0 과 가를 수 없다 (${s3(c.within.delta[0])}, ${ci(c.within.delta, r3, " ~ ")}). 헛스윙 쪽은 구종 안에서 순서가 뒤집힌다. 직전 시즌 헛스윙률이 헛스윙 경로보다 낫다 (${r3(w.within.self[0])} 대 ${r3(w.within.w[0])}, 차이 ${s3(w.within.delta[0])}, ${ci(w.within.delta, r3, " ~ ")}). 모델은 충분한 표본이 쌓인 헛스윙률을 이기지 못한다. 장점은 몇 구 만에 그 근처에 간다는 데 있다.`;
+      return `타구 쪽에서는 모델의 타구 경로가 직전 시즌 타구 xwOBA보다 다음 시즌 타구 xwOBA 순위를 조금 더 잘 맞힌다(|ρ| ${r3(-c.pooled.c[0])} 대 ${r3(c.pooled.self[0])}, 차이 ${s3(c.pooled.delta[0])}, 95% 구간 ${ci(c.pooled.delta, r3, " ~ ")}). 같은 구종 안에서는 둘 다 약하고(${r3(c.within.c[0])} 대 ${r3(c.within.self[0])}) 차이가 0과 구별되지 않는다(${s3(c.within.delta[0])}, ${ci(c.within.delta, r3, " ~ ")}). 헛스윙 쪽은 같은 구종 안에서 순서가 뒤집혀, 직전 시즌 헛스윙률이 헛스윙 경로보다 낫다(${r3(w.within.self[0])} 대 ${r3(w.within.w[0])}, 차이 ${s3(w.within.delta[0])}, ${ci(w.within.delta, r3, " ~ ")}). 표본이 충분히 쌓인 헛스윙률은 모델이 이기지 못한다. 모델의 장점은 몇 구만 보고도 그 근처까지 간다는 데 있다.`;
     },
-    compTitle: "같은 점수에서 구성이 결과를 가르는가",
+    compTitle: "점수가 같으면 구성이 결과를 가르나",
     comp1: (r: Research) =>
-      `마이어와 배싯이 던진 질문을 시험으로 바꿨다. 공의 기울기를 R = 헛스윙 경로 − 타구 경로 로 정의한다. 2025 (eligible 100구 이상 투수×구종 ${n(r.sameGrade.whiff.nTrain)}개) 로 두 모델을 적합한다. 하나는 점수와 구종으로 결과를 예측하고, 다른 하나는 거기에 기울기를 더한다. 그다음 두 모델을 2026 (${n(r.sameGrade.whiff.nTest)}개) 에서 시험한다.`,
+      `마이어와 배싯의 사례가 던진 질문을 시험으로 옮겼다. 공의 쏠림을 R = 헛스윙 경로 − 타구 경로로 정의한다. 2025년 데이터(채점 투구 100구 이상 투수별 구종 ${n(r.sameGrade.whiff.nTrain)}개)로 두 모델을 적합한다. 하나는 점수와 구종으로 결과를 예측하고, 다른 하나는 여기에 쏠림을 더한다. 그다음 두 모델을 2026년 데이터(${n(r.sameGrade.whiff.nTest)}개)로 시험한다.`,
     comp2: (r: Research) => {
       const w = r.sameGrade.whiff, x = r.sameGrade.xc;
-      return `헛스윙률에서는 같은 점수라도 기울기가 결과와 관련이 있다. 헛스윙 경로 쪽으로 10점 기울 때마다 2026 헛스윙률이 ${sg(w.coef26[0] * 100)}%p 높았다 (95% 구간 ${ci(w.coef26, (v) => (v * 100).toFixed(1), " ~ ")}, 2025 적합에서는 ${sg(w.coef25 * 100)}). 다만 예측력을 더하는 정도는 작고 통계적으로 결론이 나지 않는다. 2025 로 적합한 모델의 표본 밖 R² 는 ${w.r2m0.toFixed(4)} 에서 ${w.r2m1.toFixed(4)} 로 오를 뿐이다 (${w.dR2[0] >= 0 ? "+" : "−"}${Math.abs(w.dR2[0]).toFixed(4)}, 구간 ${w.dR2[1].toFixed(4)} ~ ${w.dR2[2].toFixed(4)}). 타구 xwOBA 에서는 2025 계수 (${s3(x.coef25)}) 가 이어지지 않았고 (2026 : ${s3(x.coef26[0])}, ${ci(x.coef26, r3, " ~ ")}), 기울기를 넣으면 표본 밖 적합이 오히려 나빠졌다 (R² ${x.dR2[0].toFixed(3)}).`;
+      return `헛스윙률에서는 점수가 같아도 쏠림이 결과와 관련이 있다. 헛스윙 경로 쪽으로 10점 쏠릴 때마다 2026년 헛스윙률이 ${sg(w.coef26[0] * 100)}%p 높았다(95% 구간 ${ci(w.coef26, (v) => (v * 100).toFixed(1), " ~ ")}, 2025년 적합에서는 ${sg(w.coef25 * 100)}). 하지만 예측력이 늘어나는 폭은 작고 통계적으로 확실하지 않다. 2025년으로 적합한 모델의 표본 밖 R²는 ${w.r2m0.toFixed(4)}에서 ${w.r2m1.toFixed(4)}까지 오르는 데 그친다(${w.dR2[0] >= 0 ? "+" : "−"}${Math.abs(w.dR2[0]).toFixed(4)}, 구간 ${w.dR2[1].toFixed(4)} ~ ${w.dR2[2].toFixed(4)}). 타구 xwOBA에서는 2025년 계수(${s3(x.coef25)})가 2026년에 이어지지 않았고(2026 : ${s3(x.coef26[0])}, ${ci(x.coef26, r3, " ~ ")}), 쏠림을 넣으면 표본 밖 적합이 오히려 나빠졌다(R² ${x.dR2[0].toFixed(3)}).`;
     },
-    comp3: "회귀 없이도 같은 것이 보인다. 구종과 점수 수준 (구종 + 점수의 2차식) 을 맞춘 다음 2026 공들을 기울기로 삼등분하고, 각 묶음의 결과가 점수로 기대한 값과 얼마나 다른지 비교했다.",
+    comp3: "회귀를 쓰지 않아도 같은 결과가 보인다. 구종과 점수 수준(구종 + 점수의 2차식)을 맞춘 뒤 2026년 공들을 쏠림에 따라 셋으로 나누고, 묶음마다 결과가 점수로 기대한 값과 얼마나 다른지 비교했다.",
     tercileLabels: ["타구 쪽 1/3", "가운데 1/3", "헛스윙 쪽 1/3"],
     tercilePanels: ["헛스윙률 차이 (%p)", "타구 xwOBA 차이"] as [string, string],
-    tercileAria: "같은 점수에서 기울기 삼분위별 헛스윙률과 타구 xwOBA 차이",
+    tercileAria: "같은 점수에서 쏠림 삼분위별 헛스윙률과 타구 xwOBA 차이",
     tercileCaption: (r: Research) =>
-      `2026, eligible 투구 100구 이상 투수×구종 ${n(r.sameGrade.whiff.nTest)}개 (묶음별 ${r.sameGrade.terciles.groups.join(", ")}개). 점은 점수와 구종으로 기대한 값과의 평균 차이, 선은 투수 단위 bootstrap 1,000회 95% 구간이다. 묶음 사이 평균 점수 차이는 작다 (${r.sameGrade.terciles.stuff.map((v) => sg(v, 2)).join(", ")}점).`,
+      `2026년, 채점 투구 100구 이상 투수별 구종 ${n(r.sameGrade.whiff.nTest)}개(묶음별 ${r.sameGrade.terciles.groups.join(", ")}개). 점은 점수와 구종으로 기대한 값과의 평균 차이, 선은 투수 단위 부트스트랩 1,000회 95% 구간이다. 묶음 사이의 평균 점수 차이는 작다(${r.sameGrade.terciles.stuff.map((v) => sg(v, 2)).join(", ")}점).`,
     comp4: (r: Research) => {
       const t = r.sameGrade.terciles;
-      return `헛스윙 쪽 공은 기대 헛스윙률을 ${(t.whiff[2][0] * 100).toFixed(1)}%p 넘었고 타구 쪽 공은 ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)}%p 모자랐다. 타구 xwOBA 에서는 세 묶음이 서로 ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} 이내이고 모든 구간이 0 을 지난다. 땅볼 비율도 갈리지 않는다. 세 묶음이 서로 ${((Math.max(...t.gb.map((x) => x[0])) - Math.min(...t.gb.map((x) => x[0]))) * 100).toFixed(1)}%p 이내${t.gb.every((x) => x[1] < 0 && x[2] > 0) ? "이고 모든 구간이 0 을 지난다" : "다"}. 같은 점수에서 경로 구성은 헛스윙에 대해 무언가를 알려 준다. 타구 질에 대해서는 한 시즌의 타구로 판단할 수 없다.`;
+      return `헛스윙 쪽 공은 기대 헛스윙률을 ${(t.whiff[2][0] * 100).toFixed(1)}%p 넘었고, 타구 쪽 공은 ${(Math.abs(t.whiff[0][0]) * 100).toFixed(1)}%p 모자랐다. 타구 xwOBA에서는 세 묶음의 차이가 ${r3(Math.max(...t.xc.map((x) => x[0])) - Math.min(...t.xc.map((x) => x[0])))} 이내이고 모든 구간이 0을 지난다. 땅볼 비율도 갈리지 않는다. 세 묶음의 차이가 ${((Math.max(...t.gb.map((x) => x[0])) - Math.min(...t.gb.map((x) => x[0]))) * 100).toFixed(1)}%p 이내${t.gb.every((x) => x[1] < 0 && x[2] > 0) ? "이고 모든 구간이 0을 지난다" : "다"}. 점수가 같을 때 경로 구성은 헛스윙에 대해서는 정보를 주지만, 타구 질은 한 시즌 타구만으로 판단할 수 없다.`;
     },
     leadersTitle: "경로별 상위",
     whiffLeaders: "헛스윙 경로 상위, 2026",
     contactLeaders: "타구 경로 상위, 2026",
-    leadersSub: "eligible 투구 300구 이상 투수×구종. 경로는 기준 점수 49.4 대비 점수, BIP 는 xwOBA 가 있는 인플레이 타구 수다.",
+    leadersSub: "채점 투구 300구 이상 투수별 구종. 경로는 기준 점수 49.4점에서 더하거나 뺀 점수이고, BIP는 xwOBA가 있는 인플레이 타구 수다.",
     leaderCols: ["공", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "타구 xwOBA", "BIP"],
     leadersNote:
-      "타구 xwOBA 열은 조심해서 읽어야 한다. 인플레이 타구가 60개 남짓이면 한 공의 타구 xwOBA 95% 구간은 대략 ±.07~.09 다. 리버라토어의 커브 (타구 35개, .450) 가 타구 목록에 있는 이유다. 9절에서 이런 경우를 본다.",
+      "타구 xwOBA 열은 조심해서 읽어야 한다. 인플레이 타구가 60개 남짓이면 한 공의 타구 xwOBA 95% 구간은 대략 ±.07~.09다. 리버라토어의 커브(타구 35개, .450)가 타구 목록에 들어 있는 것도 그래서다. 이런 경우는 9절에서 다룬다.",
     findRead:
-      "헛스윙 목록은 대부분 슬라이더, 스위퍼, 커브다. 타구 목록은 구종이 섞여 있고, 테일러 로저스의 스위퍼 (20.2%) 나 마이클 와카의 체인지업 (25.2%) 처럼 헛스윙률이 평범한 공도 있다.",
+      "헛스윙 목록은 대부분 슬라이더, 스위퍼, 커브다. 타구 목록은 구종이 섞여 있고, 테일러 로저스의 스위퍼(20.2%)나 마이클 와카의 체인지업(25.2%)처럼 헛스윙률이 평범한 공도 있다.",
 
     // 7. 물리량으로 본 이유
-    s7Title: "왜 그런가 : 사례 뒤의 물리량",
-    s7a: "점수는 경로뿐 아니라 요인별로도 나뉘므로, 마이어와 배싯의 대비를 구체적인 특성까지 따라갈 수 있다. 표는 요인 묶음마다 두 경로에 준 기여다. 묶음의 숫자에는 그 묶음이 속한 조합 항의 몫이 들어 있다.",
+    s7Title: "왜 그럴까 : 사례 뒤의 물리량",
+    s7a: "점수는 경로뿐 아니라 요인별로도 나뉘기 때문에, 마이어와 배싯의 차이를 구체적인 특성까지 따라가 볼 수 있다. 표는 요인 묶음마다 두 경로에 더한 몫이다. 묶음의 숫자에는 그 묶음이 속한 조합 항의 몫도 들어 있다.",
     factorHead: ["요인 묶음", "마이어 : 헛스윙", "마이어 : 타구", "배싯 : 헛스윙", "배싯 : 타구"],
     totalLabel: "합계",
-    factorCaption: "2026, 구위 점수. 합계는 1절의 경로 값과 같다 (반올림 차이 제외).",
+    factorCaption: "2026년, 구위 점수 단위. 합계는 1절의 경로 값과 같다(반올림 차이 제외).",
     physHead: ["", "마이어 스위퍼", "배싯 커브"],
     physRows: ["구속 (mph)", "수직 무브먼트 (in)", "수평 무브먼트, 글러브 쪽 (in)", "진입각, 높이 보정 (°)", "회전 (rpm)", "팔 각도 (°)", "익스텐션 (ft)", "주 직구 대비 구속 (mph)", "주 직구 대비 수직 무브먼트 (in)", "주 직구 대비 수평 무브먼트 (in)"],
-    physCaption: "2026, eligible 투구 평균. 좌투수의 수평 값은 뒤집었다.",
+    physCaption: "2026년, 채점 투구 평균. 좌투수의 수평 값은 부호를 뒤집었다.",
     s7b: (r: Research) => {
       const fm = r.cases.factors.meyer, fb = r.cases.factors.bassitt, pm = r.cases.physics.meyer, pb = r.cases.physics.bassitt;
-      return `마이어의 헛스윙 경로는 회전 (${sg(fm[6][0])}) 과 수직 무브먼트 (${sg(fm[1][0])}) 에서 나온다. 회전수 ${n(pm.spin)} rpm, 구속 ${pm.velo.toFixed(0)} mph 에 직구보다 ${Math.abs(pm.divb).toFixed(1)} 인치 더 떨어지는 스위퍼다. 배싯의 점수는 구속 묶음에서 나오는데, 여기에는 직구와의 구속 차이가 들어 있다. 직구보다 ${Math.abs(pb.dv).toFixed(0)} mph 느린 ${pb.velo.toFixed(0)} mph 커브가 헛스윙 경로로 ${sg(fb[0][0])}점, 타구 경로로 ${sg(fb[0][1])}점을 더한다. 이 묶음 하나가 배싯 타구 경로의 절반 이상을 만든다. 모델은 느리고 크게 휘는 커브를 치기 어려운 공일 뿐 아니라 제대로 맞히기 어려운 공으로 본다.`;
+      return `마이어의 헛스윙 경로는 회전(${sg(fm[6][0])})과 수직 무브먼트(${sg(fm[1][0])})에서 나온다. 회전수 ${n(pm.spin)} rpm, 구속 ${pm.velo.toFixed(0)} mph에 직구보다 ${Math.abs(pm.divb).toFixed(1)}인치 더 떨어지는 스위퍼다. 배싯의 점수는 구속 묶음에서 나오는데, 이 묶음에는 직구와의 구속 차이가 들어 있다. 직구보다 ${Math.abs(pb.dv).toFixed(0)} mph 느린 ${pb.velo.toFixed(0)} mph 커브가 헛스윙 경로로 ${sg(fb[0][0])}점, 타구 경로로 ${sg(fb[0][1])}점을 더한다. 이 묶음 하나가 배싯 타구 경로의 절반 이상을 차지한다. 모델은 느리고 크게 휘는 커브를 치기 어려울 뿐 아니라 제대로 맞히기도 어려운 공으로 본다.`;
     },
     s7c: (r: Research) => {
       const tm = r.cases.topSets.meyer[0], tb = r.cases.topSets.bassitt;
-      return `조합 항은 크고 부호도 제각각일 수 있다. 구속 × 수직 무브먼트 항은 마이어의 스위퍼에 ${sg(tm.pts)}점을 더하고 배싯의 커브에서는 ${Math.abs(tb[0].pts).toFixed(1)}점을 뺀다 (구속 × 수평 무브먼트도 ${sg(tb[1].pts)}). 배싯에게서는 이것을 큰 단일 요인 항이 메운다. 2026 투구 전체에서도 평균 효과가 가장 큰 조합이 구속 × 수직 무브먼트다.`;
+      return `조합 항은 클 수도 있고 부호도 제각각이다. 구속 × 수직 무브먼트 항은 마이어의 스위퍼에 ${sg(tm.pts)}점을 더하고 배싯의 커브에서는 ${Math.abs(tb[0].pts).toFixed(1)}점을 뺀다(구속 × 수평 무브먼트도 ${sg(tb[1].pts)}점). 배싯은 이 손실을 큰 단일 요인 항으로 메운다. 2026년 투구 전체에서도 평균 효과가 가장 큰 조합은 구속 × 수직 무브먼트다.`;
     },
     interTitle: "어떤 조합이 중요한가",
     interHead: ["요인 조합", "평균 |효과| (구위 점수)"],
-    interCaption: "2026 정규시즌, eligible 투구. 묶음 하나만 적힌 줄은 그 묶음 안의 상호작용이다 (예 : 구속과 주 직구 대비 구속 차이).",
+    interCaption: "2026 정규시즌, 채점 투구. 묶음 하나만 적힌 줄은 그 묶음 안의 상호작용이다(예 : 구속과 주 직구 대비 구속 차이).",
     within: (g: string) => `${g} 내부`,
 
     // 8. 싱커 질문
-    s8Title: "싱커 질문",
-    s8Quote: "싱커는 나쁜 공인가, 아니면 우리의 구위 정의가 헛스윙 쪽으로 기울어 있는가?",
+    s8Title: "싱커를 둘러싼 질문",
+    s8Quote: "싱커는 나쁜 공인가, 아니면 지금의 구위 정의가 헛스윙 쪽으로 기울어 있는가?",
     s8a: (r: Research) => {
       const si = r.pitchTypes.find((x) => x.pt === "SI")!;
-      return `싱커는 CHIN 에서 평균 ${si.stuff.toFixed(1)} 로 모든 구종 가운데 가장 낮다 (LightGBM : ${si.lgbm.toFixed(1)}). 차이는 거의 다 헛스윙 경로에서 나오고 (${sg(si.w)}점), 타구 경로는 아무것도 돌려주지 않는다 (${sg(si.c)}). 표는 구종별 점수와 실제 결과를 나란히 놓는다.`;
+      return `싱커는 CHIN에서 평균 ${si.stuff.toFixed(1)}점으로 모든 구종 가운데 가장 낮다(LightGBM : ${si.lgbm.toFixed(1)}). 차이는 거의 다 헛스윙 경로에서 나오고(${sg(si.w)}점), 타구 경로로 만회하는 몫은 거의 없다(${sg(si.c)}). 표에 구종별 점수와 실제 결과를 나란히 놓았다.`;
     },
     ptHead: ["구종", "구위", "헛스윙 경로", "타구 경로", "헛스윙률", "파울/스윙", "타구 xwOBA", "땅볼 비율", "실점 억제/100 스윙", "자기 타깃 대비 편향"],
     ptCaption:
-      "2026, eligible 투구, 5,000구 이상 구종. '실점 억제/100 스윙' 은 투수 관점 Statcast run value 를 스윙 100번당으로 센 값이며 헛스윙, 파울, 인플레이를 모두 포함한다. '자기 타깃 대비 편향' 은 그 구종의 예측이 실제 학습 타깃 (헛스윙 0, 인플레이 = 타구 가치 점수) 과 같아지도록 옮겼을 때 평균 점수가 움직이는 크기이고, 양수면 모델이 그 구종을 낮게 매긴다는 뜻이다.",
+      "2026년, 채점 투구, 5,000구 이상 던진 구종. '실점 억제/100 스윙'은 투수 관점의 Statcast 런 밸류를 스윙 100번당으로 센 값이며 헛스윙, 파울, 인플레이를 모두 포함한다. '자기 타깃 대비 편향'은 그 구종의 예측이 실제 학습 타깃(헛스윙 0, 인플레이 = 타구 가치 점수)과 같아지도록 옮겼을 때 평균 점수가 움직이는 크기다. 양수면 모델이 그 구종을 낮게 매긴다는 뜻이다.",
     s8b: (r: Research) => {
       const s = r.swingRV, pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!;
-      return `한 부분은 정의다. 학습 타깃은 헛스윙을 0 으로 세고 파울은 보지 않는다. 싱커 상대 스윙의 ${p0(s.SI.share.foul)}% 가 파울이고 헛스윙은 ${p0(s.SI.share.whiff)}% 뿐이다. 모든 스윙 결과를 세면 싱커는 스윙 100번당 ${pt("SI").rvSw.toFixed(2)} 런을 막아 포심 (${pt("FF").rvSw.toFixed(2)}) 이나 커브 (${pt("CU").rvSw.toFixed(2)}) 보다 많다. 헛스윙에서 ${s.SI.whiff.toFixed(2)}, 파울에서 ${s.SI.foul.toFixed(2)}, 인플레이에서 ${sg(s.SI.bip, 2)} 로, 컨택에서 잃는 몫이 셋 가운데 가장 작다 (포심 ${sg(s.FF.bip, 2)}, 커브 ${sg(s.CU.bip, 2)}). 다만 파울만으로는 설명되지 않는다. 포심은 스윙의 ${p0(s.FF.share.foul)}% 가 파울로 싱커보다 많다. 싱커를 가르는 것은 적은 헛스윙과 작은 컨택 손실의 조합이고, 헛스윙을 중심으로 만든 타깃에는 파울의 가치를 기록할 자리가 없다. run value 는 공의 질뿐 아니라 카운트와 쓰임새에도 달려 있으므로, 이것은 점수가 아니라 기술이다.`;
+      return `이유 하나는 타깃의 정의에 있다. 학습 타깃은 헛스윙을 0으로 세고 파울은 보지 않는다. 싱커 상대 스윙의 ${p0(s.SI.share.foul)}%가 파울이고 헛스윙은 ${p0(s.SI.share.whiff)}%뿐이다. 스윙 결과를 모두 세면 싱커는 스윙 100번당 ${pt("SI").rvSw.toFixed(2)}점을 막아 포심(${pt("FF").rvSw.toFixed(2)})이나 커브(${pt("CU").rvSw.toFixed(2)})보다 많다. 헛스윙으로 ${s.SI.whiff.toFixed(2)}, 파울로 ${s.SI.foul.toFixed(2)}를 벌고 인플레이에서는 ${sg(s.SI.bip, 2)}에 그쳐, 컨택에서 잃는 몫이 세 구종 가운데 가장 작다(포심 ${sg(s.FF.bip, 2)}, 커브 ${sg(s.CU.bip, 2)}). 다만 파울만으로는 설명되지 않는다. 포심은 스윙의 ${p0(s.FF.share.foul)}%가 파울로 싱커보다 많다. 싱커를 다른 구종과 가르는 것은 적은 헛스윙과 작은 컨택 손실의 조합이고, 헛스윙을 중심으로 만든 타깃에는 파울의 가치가 들어갈 자리가 없다. 런 밸류는 공의 질뿐 아니라 카운트와 쓰임새에도 달려 있으므로, 이 비교는 싱커의 결과를 기술할 뿐 점수로 쓸 수는 없다.`;
     },
     s8out: (r: Research) => {
       const bt = r.benchmark.byType, f = (p: string) => bt.find((x) => x.pt === p)!, si = f("SI"), cu = f("CU"), kc = f("KC");
-      return `run value 로 학습한 외부 점수는 싱커를 다르게 본다. 매칭된 2026 투수×구종 ${n(r.benchmark.groups)}개를 한꺼번에 줄 세우면, 평균적인 싱커는 CHIN 점수로 백분위 ${pK(si.chin[0])} (95% 구간 ${ci(si.chin, pK, " ~ ")}), 헛스윙률로 ${pK(si.whiff[0])} 에 있다. 그런데 Stuff+ 로는 ${pK(si.sp[0])} (${ci(si.sp, pK, " ~ ")}), 타구 xwOBA 로는 ${pK(si.xc[0])}, 100구당 run value 로는 ${pK(si.rv[0])} (${ci(si.rv, pK, " ~ ")}) 이다. run value 에 맞춰 학습한 Stuff+ 는 평균 싱커를 모든 공의 한가운데에 두고, 싱커의 실제 결과도 그렇다. CHIN 이 싱커를 바닥 근처에 두는 것은 타깃이 대부분 헛스윙에 관한 것이기 때문이고, 같은 타깃으로 학습한 LightGBM 도 마찬가지다 (${pK(si.lgbm[0])}). 커브와 너클 커브는 반대다. CHIN 은 백분위 ${pK(cu.chin[0])}, ${pK(kc.chin[0])} 에 두지만 run value 로는 ${pK(cu.rv[0])}, ${pK(kc.rv[0])} 다.`;
+      return `런 밸류로 학습한 외부 점수는 싱커를 다르게 본다. FanGraphs와 연결된 2026년 투수별 구종 ${n(r.benchmark.groups)}개를 한꺼번에 줄 세우면, 평균적인 싱커는 CHIN 점수로 백분위 ${pK(si.chin[0])}(95% 구간 ${ci(si.chin, pK, " ~ ")}), 헛스윙률로 백분위 ${pK(si.whiff[0])}에 있다. 반면 Stuff+로는 ${pK(si.sp[0])}(${ci(si.sp, pK, " ~ ")}), 타구 xwOBA로는 ${pK(si.xc[0])}, 100구당 런 밸류로는 ${pK(si.rv[0])}(${ci(si.rv, pK, " ~ ")})에 있다. 런 밸류에 맞춰 학습한 Stuff+는 평균 싱커를 전체 공의 한가운데에 두고, 싱커의 실제 결과도 그 근처다. CHIN이 싱커를 바닥 가까이 두는 것은 타깃이 주로 헛스윙을 재기 때문이고, 같은 타깃으로 학습한 LightGBM도 마찬가지다(${pK(si.lgbm[0])}). 커브와 너클 커브는 반대다. CHIN은 백분위 ${pK(cu.chin[0])}, ${pK(kc.chin[0])}에 두지만 런 밸류로는 ${pK(cu.rv[0])}, ${pK(kc.rv[0])}에 그친다.`;
     },
-    byTypeHead: ["구종", "CHIN", "LightGBM", "Stuff+", "헛스윙률", "타구 xwOBA", "run value/100구"],
+    byTypeHead: ["구종", "CHIN", "LightGBM", "Stuff+", "헛스윙률", "타구 xwOBA", "런 밸류/100구"],
     byTypeCaption: (r: Research) => {
       const b = r.benchmark.byType.map((x) => x.bot[0]);
-      return `2026, FanGraphs 와 매칭된 eligible 100구 이상 투수×구종 ${n(r.benchmark.groups)}개. 열마다 전체를 한꺼번에 백분위로 줄 세우고 (높을수록 좋음, 타구 xwOBA 는 낮을수록 높은 백분위), 칸은 그 구종의 평균이다. 50 이 모든 공의 한가운데다. 슬라이더에는 스위퍼가 들어 있다. run value 는 투수 관점 eligible 100구당 값이다. PitchingBot 은 뺐다. 그 구종별 점수는 모든 구종에서 평균이 한가운데 근처라 (백분위 ${pK(Math.min(...b))} ~ ${pK(Math.max(...b))}) 구종 사이의 위치를 말해 주지 않는다.`;
+      return `2026년, FanGraphs와 연결된 채점 투구 100구 이상 투수별 구종 ${n(r.benchmark.groups)}개. 열마다 전체를 한꺼번에 백분위로 줄 세웠고(높을수록 좋음, 타구 xwOBA는 낮을수록 높은 백분위), 칸에는 그 구종의 평균을 적었다. 50이 전체 공의 한가운데다. 슬라이더에는 스위퍼가 들어 있다. 런 밸류는 투수 관점의 채점 투구 100구당 값이다. PitchingBot은 표에서 뺐다. PitchingBot의 구종별 점수는 모든 구종에서 평균이 한가운데 근처여서(백분위 ${pK(Math.min(...b))} ~ ${pK(Math.max(...b))}) 구종 사이의 위치를 알려 주지 않는다.`;
     },
     s8c: (r: Research) => {
       const tc = r.targetCheck.SI, pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!;
-      return `또 한 부분은 모델이다. 자기 타깃과 비교해도 CHIN 은 싱커를 실제보다 나쁘게 예측한다 (타깃 투구 평균 예측 ${r3(tc.pred)} 대 실제 ${r3(tc.real)}). 점수로 옮기면 약 ${pt("SI").bias.toFixed(1)}점 낮다. 커브는 반대로 ${Math.abs(pt("CU").bias).toFixed(1)}점 높고 너클 커브는 ${Math.abs(pt("KC").bias).toFixed(1)}점으로 더 높다. 스플리터 (${sg(pt("FS").bias)}), 체인지업 (${sg(pt("CH").bias)}), 커터 (${sg(pt("FC").bias)}) 도 자기 타깃 대비 낮게 매겨지고, 포심과 슬라이더는 0.5점 안쪽이다.`;
+      return `다른 이유는 모델에 있다. 자기 타깃과 비교해도 CHIN은 싱커를 실제보다 나쁘게 예측한다(타깃 투구 평균 예측 ${r3(tc.pred)} 대 실제 ${r3(tc.real)}). 점수로 옮기면 약 ${pt("SI").bias.toFixed(1)}점 낮다. 커브는 반대로 ${Math.abs(pt("CU").bias).toFixed(1)}점 높고, 너클 커브는 ${Math.abs(pt("KC").bias).toFixed(1)}점으로 더 높다. 스플리터(${sg(pt("FS").bias)}), 체인지업(${sg(pt("CH").bias)}), 커터(${sg(pt("FC").bias)})도 자기 타깃보다 낮게 매겨지고, 포심과 슬라이더는 0.5점 안쪽이다.`;
     },
     s8d: (r: Research) => {
       const w = r.sinkerWithin;
-      return `싱커 안에서는 타구 경로가 제 몫을 한다. 300구 이상 싱커 ${w.groups}개에서 타구 경로와 타구 xwOBA 의 상관은 ${r2(w.cXc[0])} (95% 구간 ${ci(w.cXc, r2, " ~ ")}) 로 구종별 결과 가운데 강한 편이고, 땅볼 비율과는 ${r2(w.cGb[0])} (${ci(w.cGb, r2, " ~ ")}) 다. 모델은 좋은 싱커와 나쁜 싱커를 구별한다. 다만 모두를 낮은 자리에 둔다.`;
+      return `같은 싱커끼리 비교하면 타구 경로가 제 역할을 한다. 300구 이상 싱커 ${w.groups}개에서 타구 경로와 타구 xwOBA의 상관은 구종별 결과 가운데 강한 편이고(${r2(w.cXc[0])}, 95% 구간 ${ci(w.cXc, r2, " ~ ")}), 땅볼 비율과의 상관은 ${r2(w.cGb[0])} 수준이다(${ci(w.cGb, r2, " ~ ")}). 모델은 좋은 싱커와 나쁜 싱커를 가려낸다. 다만 그 전부를 낮은 자리에 놓을 뿐이다.`;
     },
     sinkerHead: ["싱커", "구위", "싱커 중 구위 백분위", "타구 경로", "싱커 중 μ̂ 백분위", "헛스윙률", "타구 xwOBA", "땅볼 비율", "BIP"],
     sinkerCaption: (r: Research) =>
-      `2026, eligible 투구 300구 이상이고 인플레이 타구 100개 이상인 싱커를 타구 xwOBA 오름차순으로 정렬했다. 백분위는 300구 이상 싱커 ${r.sinkerWithin.groups}개 안의 순위다 (높을수록 좋음). 모두 50점 아래다.`,
-    s8e: "그러면 싱커는 나쁜 공인가? run value 로 보면 아니다. run value 에 맞춰 학습한 Stuff+ 와 싱커의 실제 결과 모두 평균 싱커를 모든 공의 한가운데에 둔다. 싱커의 낮은 점수는 헛스윙을 중시하는 타깃과 CHIN 의 체계적인 보정 오차를 함께 반영할 뿐, 야구적 가치가 없다는 뜻이 아니다. 파울을 타깃에 넣어 모델을 다시 학습하지는 않았으므로, 그렇게 하면 싱커 점수가 얼마나 오를지는 모른다. 싱커의 점수는 '모든 공과 비교해 이 공이 배트를 얼마나 피하고 피해를 얼마나 줄이는가' 로 읽는 것이 공정하고, '이 공이 얼마나 값진가' 로 읽으면 안 된다. 파울과 약한 타구를 run value 로 쳐 주는 타깃이나 구종 안 척도가 이 문제를 다룰 수 있고, 지금 점수 가운데 싱커를 이미 잘 줄 세우는 부분은 타구 경로다.",
+      `2026년, 채점 투구 300구 이상이고 인플레이 타구가 100개 이상인 싱커를 타구 xwOBA가 낮은 순서로 정렬했다. 백분위는 300구 이상 싱커 ${r.sinkerWithin.groups}개 안에서의 순위다(높을수록 좋음). 모두 50점 아래다.`,
+    s8e: "그렇다면 싱커는 나쁜 공인가? 런 밸류로 보면 그렇지 않다. 런 밸류에 맞춰 학습한 Stuff+도, 싱커의 실제 결과도 평균 싱커를 전체 공의 한가운데에 둔다. 싱커의 낮은 점수는 헛스윙을 중시하는 타깃과 CHIN의 체계적인 보정 오차가 함께 반영된 결과일 뿐, 야구적 가치가 없다는 뜻이 아니다. 파울을 타깃에 넣어 모델을 다시 학습해 보지는 않았으므로, 그렇게 했을 때 싱커 점수가 얼마나 오를지는 알 수 없다. 싱커의 점수는 '전체 공과 비교해 이 공이 배트를 얼마나 피하고 피해를 얼마나 줄이는가'로 읽어야 공정하고, '이 공이 얼마나 값진가'로 읽어서는 안 된다. 파울과 약한 타구의 가치를 런 밸류로 반영하는 타깃이나 구종 안 척도를 쓰면 이 문제를 다룰 수 있다. 지금 점수 가운데 싱커를 이미 제대로 줄 세우는 부분은 타구 경로다.",
 
     // 9. 모델이 틀릴 때
     s9Title: "모델이 틀릴 때",
     s9a: (r: Research) => {
       const lb = r.counter.rows[0], bb = r.counter.rows[1];
-      return `타구 목록에 오른 공 가운데 강한 타구를 허용한 공도 있다. 매튜 리버라토어의 커브는 2026 타구 경로 4위 (${sg(lb.c)}) 인데 타구 xwOBA ${r3(lb.xc)} 를 허용했다. 태너 비비의 싱커 (${sg(bb.c)}) 는 ${r3(bb.xc)} 였다. 네 가지 설명을 시험했다.`;
+      return `타구 목록에 오른 공 가운데에도 강한 타구를 허용한 공이 있다. 매튜 리버라토어의 커브는 2026년 타구 경로 4위(${sg(lb.c)})인데도 타구 xwOBA가 ${r3(lb.xc)}까지 올랐다. 태너 비비의 싱커(${sg(bb.c)})도 ${r3(bb.xc)}에 이르렀다. 가능한 설명 네 가지를 시험했다.`;
     },
     ceHead: ["공", "타구 경로", "BIP", "타구 xwOBA (95% 구간)", "기대값", "z", "2025 타구 xwOBA (BIP)"],
     ceCaption: (r: Research) =>
-      `2026. '기대값' 은 인플레이 타구의 타구 헤드 평균으로 예측한 타구 xwOBA 로, 구종 안에서 적합했다 (eligible 300구 이상이고 타구 50개 이상인 투수×구종 ${n(r.counter.groups)}개, 타구 수 가중). z = (실제 − 기대) / 표준오차, 구간은 ±1.96 표준오차다. 리버라토어 (타구 35개) 에도 같은 적합을 썼다.`,
+      `2026년. '기대값'은 인플레이 타구의 타구 헤드 평균으로 예측한 타구 xwOBA로, 같은 구종 안에서 적합했다(채점 투구 300구 이상이고 타구 50개 이상인 투수별 구종 ${n(r.counter.groups)}개, 타구 수 가중). z = (실제 − 기대) / 표준오차이고, 구간은 ±1.96 표준오차다. 리버라토어(타구 35개)에도 같은 적합을 썼다.`,
     ceItems: (r: Research) => {
       const c = r.counter, lb = c.rows[0], bb = c.rows[1], cs = r.benchmark.cases;
       return [
-        ["잡음.", `단순한 가정 (타구끼리 독립, 같은 2026 데이터로 적합한 기대값을 알려진 값으로 취급) 아래에서 표본 오차는 ${n(c.groups)}개 공의 '실제 − 기대' 분산의 약 ${p0(c.noiseShare)}% 를 설명하고, 1.96 표준오차 넘게 빗나간 공은 ${p1(c.shareZ)}% 다 (우연이면 5%). 이 ${p0(c.noiseShare)}% 는 대략의 기준일 뿐 식별된 비율이 아니다. 같은 경기 · 같은 타자 안 타구의 의존성과 기대값의 불확실성을 반영하지 않았다. 리버라토어의 커브가 잡음 사례다. 타구 ${lb.bip}개, 구간 ${r3(lb.lo)} ~ ${r3(lb.hi)}, z ${lb.z.toFixed(1)}, 2025 에는 ${r3(lb.xc25)} 였다. 공개 점수들도 이 공을 좋게 봤다. Stuff+ ${cs.liberatore.sp} (커브 중 백분위 ${pK(cs.liberatore.spPct)}), PitchingBot ${cs.liberatore.bot} (백분위 ${pK(cs.liberatore.botPct)}). 세 점수 모두 이 공의 물리량을 좋게 읽는다. 타구 ${lb.bip}개로는 그 반대를 말하기 어렵다.`],
-        ["코스.", `모델은 설계상 코스를 보지 않는다. 빗나간 정도를 한가운데 비율, 존 안 비율, 평균 높이와 좌우 위치로 회귀하면 분산의 ${p1(c.locationR2)}% 만 설명된다. 집계한 코스 지표는 빗나감을 거의 설명하지 못한다. 다만 투구 단위의 비선형 코스 효과나 타자와의 상호작용은 배제할 수 없다.`],
-        ["타깃 불일치.", `학습 타깃 (타구 가치) 과 타구 xwOBA 는 잘 맞는다. 구종 안에서 한 공의 실제 타구 가치와 타구 xwOBA 의 상관은 ${r2(c.rhoHitXc)} 다. 두 경로의 결합 탓도 아니다. 구종 안에서 타구 경로와 타구 헤드는 공의 순위를 거의 똑같이 매긴다 (ρ −.99).`],
-        ["진짜 빗나감.", `비비의 싱커가 진짜로 보이는 유일한 경우다. 타구 ${bb.bip}개, 기대 ${r3(bb.exp)} 에 실제 ${r3(bb.xc)} (z ${bb.z.toFixed(1)}), 평균 타구 속도 ${c.bibee.ev.toFixed(1)} mph, 발사각 ${c.bibee.la.toFixed(1)}° 다. 2025 에는 타구 ${bb.bip25}개에 ${r3(bb.xc25)} 로 모델 기대에 가까웠다. 2026 은 물리량이 담지 못한 변화일 수도, 나쁜 한 해일 수도 있다. 한 시즌으로는 둘을 가를 수 없다. 공개 점수는 이 공에서 갈린다. Stuff+ 는 싱커 중 백분위 ${pK(cs.bibee.spPct)}, PitchingBot 은 ${pK(cs.bibee.botPct)} 에 두고, CHIN 은 ${pK(cs.bibee.chinPct)} 에 둔다.`],
+        ["잡음.", `단순한 가정(타구끼리 독립이고, 같은 2026년 데이터로 적합한 기대값을 참값으로 취급)을 두면 표본 오차는 공 ${n(c.groups)}개의 '실제 − 기대' 분산 가운데 약 ${p0(c.noiseShare)}%를 설명하고, 1.96 표준오차 넘게 빗나간 공은 ${p1(c.shareZ)}%다(우연이라면 5%). 이 ${p0(c.noiseShare)}%는 대략의 기준일 뿐 식별된 비율은 아니다. 같은 경기·같은 타자 안에서 타구끼리 얽히는 의존성과 기대값의 불확실성을 반영하지 않았기 때문이다. 리버라토어의 커브가 잡음의 사례다(타구 ${lb.bip}개, 구간 ${r3(lb.lo)} ~ ${r3(lb.hi)}, z ${lb.z.toFixed(1)}, 2025년 ${r3(lb.xc25)}). 공개 점수들도 이 공을 좋게 봤다. Stuff+ ${cs.liberatore.sp}(커브 가운데 백분위 ${pK(cs.liberatore.spPct)}), PitchingBot ${cs.liberatore.bot}(백분위 ${pK(cs.liberatore.botPct)}). 세 점수 모두 이 공의 물리량을 좋게 읽는데, 타구 ${lb.bip}개로는 그 반대를 말하기 어렵다.`],
+        ["코스.", `모델은 설계상 코스를 보지 않는다. 빗나간 정도를 한가운데 비율, 존 안 비율, 평균 높이와 좌우 위치로 회귀하면 분산의 ${p1(c.locationR2)}%만 설명된다. 집계한 코스 지표로는 빗나감을 거의 설명하지 못한다는 뜻이다. 다만 투구 단위의 비선형 코스 효과나 타자와의 상호작용까지 배제할 수는 없다.`],
+        ["타깃 불일치.", `학습 타깃(타구 가치)과 타구 xwOBA는 잘 맞는다. 같은 구종 안에서 한 공의 실제 타구 가치와 타구 xwOBA의 상관은 ${r2(c.rhoHitXc)} 수준이다. 두 경로가 얽혀서 생긴 문제도 아니다. 같은 구종 안에서 타구 경로와 타구 헤드는 공의 순위를 거의 똑같이 매긴다(ρ −.99).`],
+        ["진짜 빗나감.", `비비의 싱커는 진짜 빗나감으로 보이는 유일한 사례다. 타구 ${bb.bip}개에서 실제 타구 xwOBA가 기대보다 크게 높았고(기대 ${r3(bb.exp)} 대 실제 ${r3(bb.xc)}, z ${bb.z.toFixed(1)}), 평균 타구 속도는 ${c.bibee.ev.toFixed(1)} mph, 발사각은 ${c.bibee.la.toFixed(1)}°다. 2025년에는 타구 ${bb.bip25}개에서 모델 기대에 가까웠다(${r3(bb.xc25)}). 2026년은 물리량이 담지 못한 변화였을 수도, 그냥 나쁜 한 해였을 수도 있다. 한 시즌만으로는 둘을 가를 수 없다. 공개 점수도 이 공에서는 엇갈린다. Stuff+는 싱커 가운데 백분위 ${pK(cs.bibee.spPct)}, PitchingBot은 ${pK(cs.bibee.botPct)}에 두고, CHIN은 ${pK(cs.bibee.chinPct)}에 둔다.`],
       ] as [string, string][];
     },
-    s9b: "정리하면, 관찰된 빗나감의 상당 부분은 표본 변동으로 보인다. 그래서 타구 경로는 한 시즌의 타구 xwOBA 가 보여 주는 것보다 자주 맞을 가능성이 크다. 이번 시험에서 집계 코스 지표와 타깃 불일치가 설명하는 몫은 작았지만, 더 세밀한 코스 효과나 모델의 잘못된 설정은 배제할 수 없다.",
+    s9b: "정리하면, 관찰된 빗나감의 상당 부분은 표본 변동으로 보인다. 그래서 타구 경로는 한 시즌 타구 xwOBA가 보여 주는 것보다 더 자주 맞을 가능성이 크다. 이번 시험에서 집계 코스 지표와 타깃 불일치가 설명하는 몫은 작았지만, 더 세밀한 코스 효과나 모델 설정의 오류는 배제할 수 없다.",
 
-    // 10. 한계
-    conclTitle: "결론 : 우리는 무엇을 매기고 있는가",
+    // 10. 결론
+    conclTitle: "결론 : 구위 점수는 무엇을 재고 있나",
     concl: (r: Research) => {
       const si = r.benchmark.byType.find((x) => x.pt === "SI")!, wv = r.pathValidity.rows.find((x) => x.key === "wWhiff")!;
       return [
-        `같은 구위 점수를 받은 두 공도 전혀 다른 이유로 그 점수를 받을 수 있다. CHIN 의 점수를 헛스윙 경로와 타구 경로로 나누면 그 차이를 설명할 수 있고, 이 설명은 헛스윙에서 가장 단단하다. 구종 안에서 헛스윙 경로와 헛스윙률의 상관은 ρ ${r2(wv.within[0])} 이고, Stuff+ 가 비슷한 공끼리 보면 헛스윙 경로가 큰 절반의 헛스윙률이 ${(r.benchmark.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높았다. 타구 억제 쪽 근거는 유망하지만 아직 결론적이지 않다. 타구 점수는 시즌 사이에 안정적이지만 (r ${r2(r.nextSeason.yoy.c)}), 한 시즌의 타구 결과는 그것이 능력을 재는지 확인하기에 너무 흔들리고, 같은 점수에서 타구 xwOBA 에 대한 추가 정보도 확인되지 않았다.`,
-        `싱커는 더 넓은 문제를 보여 준다. CHIN 은 평균 싱커를 모든 공 중 백분위 ${pK(si.chin[0])} 에 두고, run value 에 맞춰 학습한 Stuff+ 는 ${pK(si.sp[0])} 에 둔다. 공의 점수는 물리량만이 아니라 우리가 성공을 어떻게 정의하느냐에도 달려 있다.`,
-        "구위 모델의 다음 질문은 어느 공이 더 좋은가만이 아니라, 무엇이 그 공을 좋게 만드는가, 그리고 그것이 우리가 재려던 것인가일지 모른다.",
+        `같은 구위 점수를 받은 두 공도 전혀 다른 이유로 그 점수를 받을 수 있다. CHIN의 점수를 헛스윙 경로와 타구 경로로 나누면 그 차이가 보이고, 이 설명은 헛스윙 쪽에서 가장 탄탄하다. 같은 구종 안에서 헛스윙 경로와 헛스윙률의 상관은 ρ ${r2(wv.within[0])}에 이르고, Stuff+가 비슷한 공끼리 비교해도 헛스윙 경로가 큰 쪽 절반의 헛스윙률이 ${(r.benchmark.bins.stuffPlus.whiff[0] * 100).toFixed(1)}%p 높았다. 타구 억제 쪽 근거는 유망하지만 아직 결론을 내리기 이르다. 타구 점수는 시즌 사이에 안정적이지만(r ${r2(r.nextSeason.yoy.c)}), 한 시즌 타구 결과는 너무 흔들려서 이 점수가 능력을 재는지 확인하기 어렵다. 점수가 같을 때 타구 xwOBA에 대한 추가 정보가 있다는 것도 확인되지 않았다.`,
+        `싱커는 더 넓은 문제를 보여 준다. CHIN은 평균 싱커를 전체 공 가운데 백분위 ${pK(si.chin[0])}에 두고, 런 밸류에 맞춰 학습한 Stuff+는 ${pK(si.sp[0])}에 둔다. 공의 점수는 물리량뿐 아니라 성공을 어떻게 정의하느냐에도 달려 있다.`,
+        "그렇다면 구위 모델이 다음에 물어야 할 것은 어느 공이 더 좋은가에서 그치지 않을지 모른다. 무엇이 그 공을 좋게 만드는지, 그리고 그것이 애초에 재려던 것인지도 함께 물어야 한다.",
       ];
     },
 
@@ -370,23 +372,23 @@ export const ko = {
     limits: (r: Research) => {
       const pt = (p: string) => r.pitchTypes.find((x) => x.pt === p)!, s = r.sensitivity;
       return [
-        `구종 편향. 자기 타깃 대비 싱커는 약 ${pt("SI").bias.toFixed(1)}점 낮게, 커브는 ${Math.abs(pt("CU").bias).toFixed(1)}점 높게 매겨진다 (8절). run value 에 맞춘 Stuff+ 에는 이 싱커 차이가 없다. 구종을 넘어 비교하기 전에 같은 구종 안에서 먼저 비교하는 것이 안전하다.`,
-        `약한 쪽은 타구 질이다. CHIN 과 타구 xwOBA 의 상관 (${r3(r.validity.y2026.chin.xwobacon)}) 은 LightGBM (${r3(r.validity.y2026.lgbm.xwobacon)}) 보다 약하고, 구종 안에서는 Stuff+ 보다 약하며 (${r2(r.benchmark.within.chin[1][0])} 대 ${r2(r.benchmark.within.stuffPlus[1][0])}), 구종 안 타구 경로 신호도 작다 (${r2(r.pathValidity.rows.find((x) => x.key === "cXc")!.within[0])}).`,
-        "외부 비교의 한계. FanGraphs 점수는 손으로 내려받아 이름으로 붙였고, 슬라이더와 스위퍼를 합쳤다. Stuff+ 와 PitchingBot 은 우리 타깃이 아니라 run value 를 위해 만든 모델이고, 그 2026 값이 2026 결과로 학습됐는지는 알 수 없다. FanGraphs 원자료는 저장소에 다시 배포하지 않는다.",
-        `2026 측정 변화. 2026 Statcast 는 투구 위치를 홈플레이트 앞면이 아니라 가운데에서 재고, 스트라이크존 위 · 아래 경계는 자동 볼 판정 (ABS) 의 고정 존을 따른다. 점수는 위치를 입력으로 쓰지 않지만 진입각 보정과 waste 판정은 쓴다. 2026 좌표를 궤적으로 앞면 기준으로 되돌리고 (평균 이동 ${s.dz.toFixed(2)} ft) 다시 매기면 점수는 평균 ${sg(s.meanDelta, 2)}점 움직인다 (표준편차 ${s.sdDelta.toFixed(2)}, r ${r3(s.r)}). 커브는 ${sg(s.byType.CU)}, 너클 커브는 ${sg(s.byType.KC)} 움직였다. 300구 이상 공의 평균 점수는 ρ ${String(s.rhoGroup300).replace(/^0/, "")} 로 맞고 (최대 변화 ${s.maxGroupDelta.toFixed(1)}점), 헛스윙률 ρ 는 ${r3(s.rhoWhiff[0])} 에서 ${r3(s.rhoWhiff[1])} 로, 타구 xwOBA ρ 는 그대로다. waste 판정이 바뀐 투구는 ${n(s.wasteChanged)}구다. ABS 존 경계는 되돌릴 수 없어 그 부분은 점검하지 못했다.`,
-        "구위는 투구 가치 전체가 아니다. 코스, 볼배합, 디셉션, 카운트는 일부러 뺐다. 점수가 높아도 공을 잘못 쓸 수 있고, 싱커의 역할은 점수에 다 담기지 않는다.",
-        "학습 시즌 하나, 시드 하나, 결과 시즌 하나. 모델은 2025 한 시즌과 난수 시드 하나로 학습했고, 대부분의 결과는 2026 한 시즌에 기댄다. 모델 변형을 고를 때 2026 을 참고했다 (3절).",
-        "분해는 기술이다. 경로 기여는 기준 투구와 곱을 나누는 대칭 규칙에 달려 있으며 인과 효과가 아니다.",
+        `구종 편향. 자기 타깃과 비교해 싱커는 약 ${pt("SI").bias.toFixed(1)}점 낮게, 커브는 ${Math.abs(pt("CU").bias).toFixed(1)}점 높게 매겨진다(8절). 런 밸류에 맞춘 Stuff+에는 이런 싱커 차이가 없다. 구종을 넘나들며 비교하기 전에 같은 구종 안에서 먼저 비교하는 편이 안전하다.`,
+        `타구 질이 약점이다. CHIN과 타구 xwOBA의 상관(${r3(r.validity.y2026.chin.xwobacon)})은 LightGBM(${r3(r.validity.y2026.lgbm.xwobacon)})보다 약하고, 같은 구종 안에서는 Stuff+보다 약하며(${r2(r.benchmark.within.chin[1][0])} 대 ${r2(r.benchmark.within.stuffPlus[1][0])}), 구종 안 타구 경로 신호도 작다(${r2(r.pathValidity.rows.find((x) => x.key === "cXc")!.within[0])}).`,
+        "외부 비교의 한계. FanGraphs 점수는 직접 내려받아 선수 이름으로 연결했고, 슬라이더와 스위퍼를 합쳤다. Stuff+와 PitchingBot은 CHIN과 달리 런 밸류를 맞히려고 만든 모델이고, 그 2026년 값이 2026년 결과로 학습됐는지는 알 수 없다. FanGraphs 원자료는 저장소에 다시 배포하지 않는다.",
+        `2026년 측정 변화. 2026 Statcast는 투구 위치를 홈플레이트 앞면이 아닌 가운데에서 재고, 스트라이크존 위·아래 경계는 자동 볼 판정(ABS)의 고정 존을 따른다. 점수는 위치를 입력으로 쓰지 않지만 진입각 보정과 waste 판정에는 위치가 쓰인다. 2026년 좌표를 궤적을 따라 앞면 기준으로 되돌려(평균 이동 ${s.dz.toFixed(2)} ft) 다시 점수를 매기면 점수는 평균 ${sg(s.meanDelta, 2)}점 움직인다(표준편차 ${s.sdDelta.toFixed(2)}, r ${r3(s.r)}). 커브는 ${sg(s.byType.CU)}점, 너클 커브는 ${sg(s.byType.KC)}점 움직였다. 300구 이상 공의 평균 점수는 순위 상관이 ρ ${String(s.rhoGroup300).replace(/^0/, "")}에 이르고(최대 변화 ${s.maxGroupDelta.toFixed(1)}점), 헛스윙률 ρ는 ${r3(s.rhoWhiff[0])}에서 ${r3(s.rhoWhiff[1])}로 바뀌며, 타구 xwOBA ρ는 그대로다. waste 판정이 바뀐 투구는 ${n(s.wasteChanged)}구다. ABS 존 경계는 되돌릴 수 없어 그 영향은 점검하지 못했다.`,
+        "구위는 투구 가치의 전부가 아니다. 코스, 볼배합, 디셉션, 카운트는 일부러 뺐다. 점수가 높아도 공을 잘못 쓸 수 있고, 싱커가 맡는 역할은 점수에 다 담기지 않는다.",
+        "학습 시즌 하나, 시드 하나, 결과 시즌 하나. 모델은 2025년 한 시즌과 난수 시드 하나로 학습했고, 결과 대부분은 2026년 한 시즌에 기댄다. 모델 변형을 고를 때 2026년 결과를 참고했다(3절).",
+        "분해는 설명 도구다. 경로 기여는 기준 투구와 곱을 나누는 대칭 규칙에 따라 달라지며, 인과 효과를 뜻하지 않는다.",
       ];
     },
 
-    // 11. 재현
+    // 12. 재현
     reproTitle: "재현 방법",
     repro: (r: Research) =>
-      `코드는 GitHub 에 공개돼 있다. 파이프라인, CHIN 모델, export 스크립트, 그리고 이 판의 모든 수치를 만든 검증 스크립트 (experiments/sabr_validation_v2.py) 가 있다. 모델은 ${r.model.name}, 체크포인트 ${r.model.ckpt}, 시드 ${r.model.seed} 다. 표와 그림마다 CSV 하나씩 outputs/sabr_v2 에 있다. 저장소 태그 sabr-manuscript-v2.3 이 이 판을 고정하고, ${fmtKoDate(r.published)} 원본은 태그 sabr-manuscript-v1 과 docs/sabr/manuscript_v1 에 있다. GitHub Actions 작업이 매일 새 Statcast 데이터를 받아 점수를 매기고 사이트를 다시 배포한다.`,
+      `코드는 GitHub에 공개돼 있다. 데이터 파이프라인, CHIN 모델, export 스크립트, 그리고 이 판의 모든 수치를 만든 검증 스크립트(experiments/sabr_validation_v2.py)가 들어 있다. 모델 ${r.model.name}, 체크포인트 ${r.model.ckpt}, 시드 ${r.model.seed}를 썼다. 표와 그림마다 CSV가 하나씩 outputs/sabr_v2에 있다. 저장소 태그 sabr-manuscript-v2.4가 이 판을 고정하고, ${fmtKoDate(r.published)} 원본은 태그 sabr-manuscript-v1과 docs/sabr/manuscript_v1에 있다. GitHub Actions 작업이 매일 새 Statcast 데이터를 받아 점수를 매기고 사이트를 다시 배포한다.`,
     links: [
       ["Stuff Lab 홈", "/"],
-      ["공 하나하나의 점수 근거", "/explain"],
+      ["공마다 점수 근거 보기", "/explain"],
       ["GitHub 코드", "https://github.com/yongwon38/mlb_prediction"],
       ["검증 스크립트 (v2)", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_validation_v2.py"],
       ["외부 비교 스크립트", "https://github.com/yongwon38/mlb_prediction/blob/main/experiments/sabr_benchmark_fg.py"],
@@ -524,7 +526,7 @@ export const ko = {
     eyebrow: "",
     heroTitle: "Stuff Lab",
     researchTag: "연구",
-    researchTitle: "이기는 방법은 두 가지다 : 헛스윙 구위와 타구 억제 구위",
+    researchTitle: "같은 구위, 다른 승부 : 헛스윙 구위와 타구 억제 구위",
     researchSub: "방법, 검증, 2026 시즌 결과를 한 글에 정리했다",
     highlights: "하이라이트",
     highlightsAria: "하이라이트 종류",
