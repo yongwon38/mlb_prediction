@@ -3,12 +3,6 @@
 /*
 !/.gitignore
 !/README.md
-!/CLAUDE.md
-# Claude Code 세부 규칙·스킬 (개인 설정 settings.local.json 은 제외)
-!/.claude/
-/.claude/*
-!/.claude/rules/
-!/.claude/skills/
 !/stuff_pipeline.py
 !/stuff_model.py
 !/hof_net.py
@@ -21,29 +15,13 @@
 !/export_similar.py
 !/pitch_lang.py
 !/export_pitch_lang.py
-# 논문 초안 (소스 + 최종 PDF, LaTeX 중간 산출물 제외)
-!/paper/
-/paper/*
-!/paper/*.pdf
-!/paper/hofnet_20261127/
-/paper/hofnet_20261127/*
-!/paper/hofnet_20261127/*.tex
-!/paper/hofnet_20261127/*.bib
-!/paper/hofnet_20261127/*.py
-!/paper/hofnet_20261127/*.md
-!/paper/hofnet_20261127/figs/
 !/export_web_data.py
 !/compute_shap.py
 # 실험 스크립트 (루트 모듈을 쓰는 검증·비교 실험, experiments/_root.py 로 루트 기준 실행)
 !/experiments/
 /experiments/*
 !/experiments/*.py
-# 파이프라인 노트북 (v1~v4 학습 기록)
-!/notebooks/
-/notebooks/*
-!/notebooks/stuff_pipeline_*.ipynb
 !/web/
-!/업무일지/
 !/outputs/
 /outputs/*
 !/outputs/*.png
@@ -163,21 +141,14 @@
 /models/chin/*
 !/models/chin/*.joblib
 !/models/chin/*.json
-# 기획서·검토 보고서 (기획서 markdown + 보고서 PDF, 참고문헌 PDF·명세 xlsx 는 제외)
+# SABR 출품 원고 백업 (v1 원본) · v2 숫자 출처표. 내부 문서(업무일지 · 기획서 · 보고서 · 논문 초안 · 노트북 · 작업 규칙)는 로컬에만 둔다
 !/docs/
 /docs/*
-!/docs/plans/
-/docs/plans/*
-!/docs/plans/*.md
-# SABR 출품 원고 백업 (v1 원본) · v2 숫자 출처표
 !/docs/sabr/
 /docs/sabr/*
-!/docs/sabr/*.md
+!/docs/sabr/sources_v2.md
 !/docs/sabr/manuscript_v1/
 /docs/sabr/manuscript_v1/*
 !/docs/sabr/manuscript_v1/*.md
 !/docs/sabr/manuscript_v1/*.ts
 !/docs/sabr/manuscript_v1/*.tsx
-!/docs/reports/
-/docs/reports/*
-!/docs/reports/*.pdf

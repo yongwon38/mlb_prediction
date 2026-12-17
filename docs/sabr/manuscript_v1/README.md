@@ -1,15 +1,20 @@
-# SABR 출품 원고 v1 백업 (피드백 반영 전 원본)
+# First version of the article (December 16, 2026)
 
-- 원본 공개 : 2026-12-16 (KST), https://stuff-lab.vercel.app/research
-- git 태그 : `sabr-manuscript-v1` (커밋 `8d167cb`)
-- 수치 출처 : `outputs/sabr/` (`experiments/sabr_validation.py`, 2026-12-16 실행). 이 폴더와 스크립트는 바꾸지 않는다.
+This folder keeps the article as it was first published at https://stuff-lab.vercel.app/research, before the December 17 revision. The same version is pinned by tag `sabr-manuscript-v1` (commit `8d167cb`).
 
-| 파일 | 내용 |
+Its figures come from `experiments/sabr_validation.py` and are stored in `outputs/sabr/`. Both are left unchanged. The current version uses `experiments/sabr_validation_v2.py` and `outputs/sabr_v2/`.
+
+| File | Contents |
 |---|---|
-| `manuscript_v1_en.md` | 라이브 페이지 영어 본문 (렌더링 텍스트) |
-| `manuscript_v1_ko.md` | 라이브 페이지 한국어 본문 (렌더링 텍스트) |
-| `research.ts` | 원본 수치 파일 (`web/lib/research.ts`) |
-| `ResearchArticle.tsx` | 원본 페이지 컴포넌트 |
-| `page.tsx` | 원본 라우트 (`web/app/research/page.tsx`, OG 메타) |
+| `manuscript_v1_en.md` | English text as rendered on the page |
+| `manuscript_v1_ko.md` | Korean text as rendered on the page |
+| `research.ts` | figures file (`web/lib/research.ts`) |
+| `ResearchArticle.tsx` | page component |
+| `page.tsx` | route and link-preview metadata (`web/app/research/page.tsx`) |
 
-원본 문구 (i18n `research` 블록) 는 태그에서 볼 수 있다 : `git show sabr-manuscript-v1:web/lib/i18n/en.ts`, `git show sabr-manuscript-v1:web/lib/i18n/ko.ts`
+The original wording is also in the tag:
+
+```bash
+git show sabr-manuscript-v1:web/lib/i18n/en.ts
+git show sabr-manuscript-v1:web/lib/i18n/ko.ts
+```

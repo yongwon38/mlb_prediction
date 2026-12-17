@@ -1,9 +1,9 @@
 """
 SABR 원고 v2 외부 벤치마크 (피드백 6-C) : FanGraphs Stuff+ · PitchingBot Stuff (botStf) vs CHIN · LightGBM
-- 입력 1 : FanGraphs 2026 투수 리더보드를 사용자가 내려받은 엑셀 (시트 'Stuff+', 'PitchingBot_Stuff', 구종별 열).
+- 입력 1 : FanGraphs 2026 투수 리더보드를 저자가 내려받은 엑셀 (시트 'Stuff+', 'PitchingBot_Stuff', 구종별 열).
           FanGraphs 자료는 재배포하지 않으므로 저장소에 넣지 않는다 (기본 경로 = 칼럼/, 커밋 안 함).
 - 입력 2 : outputs/sabr_v2/groups_2026_all.csv (experiments/sabr_validation_v2.py 산출, 2026 투수×구종, eligible 투구)
-- 자체 모델 비교는 LightGBM v4 만 쓴다 (사용자 결정, HOF-Net 제외).
+- 자체 모델 비교는 LightGBM v4 만 쓴다 (저자 결정, HOF-Net 제외).
 - FanGraphs 엑셀에는 MLBAM id 가 없어서 이름으로 붙인다 (악센트 · 마침표 · Jr. 제거). 어느 한쪽에서라도 이름이 겹치면 뺀다.
 - 구종 : FF→FA, SL·ST→SL (FanGraphs 는 스위퍼를 따로 두지 않음, 한 투수가 둘 다 던지면 합친다), SI · FC · FS · CH · CU · KC 는 그대로.
   합칠 때 구위 · 경로는 투구 수 가중 평균, whiff% = 헛스윙 합 / 스윙 합, xwOBAcon = 타구 수 가중, run value = 투구 수 가중 (정확).

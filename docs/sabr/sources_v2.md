@@ -6,7 +6,7 @@
 - 표본 : 정규시즌 eligible 투구다. eligible 은 점수가 매겨진 투구를 뜻한다(`sp.is_unscored` 가 아님). waste 영역 볼, 몸에 맞는 공, 추적값 결측 투구는 빠진다. 그룹 크기, 구위 평균, 실제 결과를 모두 같은 eligible 표본에서 계산한다(v1 은 그룹 크기와 결과를 전체 행으로 계산했다).
   - eligible 투구 수 : 2024년 626,000 · 2025년 630,717 · 2026년 613,643
 - 숫자 대조 : `experiments/sabr_check_numbers.py` 가 `web/lib/research.ts` 의 모든 수치를 CSV 와 표시 자릿수로 비교한다. 결과는 **956개 중 956개 일치**다(외부 기준 추가 후).
-- 자체 모델 비교는 LightGBM v4 만 쓴다(사용자 결정, HOF-Net 제외). v2 스크립트는 HOF-Net-R 값도 계산하지만 원고에는 쓰지 않는다.
+- 자체 모델 비교는 LightGBM v4 만 쓴다(저자 결정, HOF-Net 제외). v2 스크립트는 HOF-Net-R 값도 계산하지만 원고에는 쓰지 않는다.
   - 실행법은 스크립트 docstring 에 있다. 순서는 tsc 로 research.ts 를 CommonJS 로 컴파일 → node 로 JSON 덤프 → python 대조다.
 
 ## 1. 원고 위치 → `research.ts` 키 → 출처
@@ -67,5 +67,5 @@ v1 은 `outputs/sabr/`, v2 는 `outputs/sabr_v2/` 이다. 변화는 대부분 �
 - **타구 가치 재계산** : v2 스크립트가 RF 클래스 확률로 타구 가치 score 를 다시 계산했다. 2025 인플레이 2만 구에서 저장된 학습 타깃 `y3` 와 비교하면 r = .9969, 최대 |차| = 0.147 이다(완전히 같지는 않음). sklearn 버전 차이로 보인다. 원고의 자기 타깃 수치(8절 `targetCheck`, 9절 반례 `hit_value`)는 이 재계산 값을 쓴다. 결론 방향에는 영향이 없다.
 - **분해 오차 1.41e-3** : 기준 점수 근처(\|Σ기여\| < 1e-4)에서는 점수 단위 비례 계수 k 대신 미분값을 쓴다(`export_web_data.score_factor`). 오차는 그 투구들에서 난다. 나머지 투구는 k 의 정의상 합이 정확히 맞는다.
 - **(1−π̂)μ̂ ≠ pred** : 원고 표의 π̂, μ̂ 는 ensemble member 평균이다. 예측은 member 별 곱의 평균이다. 그래서 둘의 차이가 최대 3.0e-4 이다. 4절 표 설명에 적었다.
-- **외부 기준 (12/17 추가)** : 자동으로 받지 못한 FanGraphs 2026 리더보드(Stuff+ · PitchingBot 구종별)를 사용자가 직접 내려받았다(`칼럼/Stuff_PitchingBot_FanGraph_261217.xlsx`, 커밋 안 함, FanGraphs 원값은 재배포하지 않음). MLBAM id 가 없어 이름으로 붙였다. 2026 100구+ 1,759개 중 1,758개(99.9%), 투수 593명이 붙었다. 이름이 겹치는 1명(Yunior Marte)은 뺐다. FanGraphs IP 와 우리 eligible 투구 수의 상관은 r .994 로 같은 시즌임을 확인했다. FanGraphs 는 스위퍼를 SL 에 넣으므로 SL · ST 를 합쳤다(188개 그룹). 그래서 그룹 수가 1,792 가 아니라 1,759 다.
+- **외부 기준 (12/17 추가)** : 자동으로 받지 못한 FanGraphs 2026 리더보드(Stuff+ · PitchingBot 구종별)를 저자가 직접 내려받았다(`칼럼/Stuff_PitchingBot_FanGraph_261217.xlsx`, 커밋 안 함, FanGraphs 원값은 재배포하지 않음). MLBAM id 가 없어 이름으로 붙였다. 2026 100구+ 1,759개 중 1,758개(99.9%), 투수 593명이 붙었다. 이름이 겹치는 1명(Yunior Marte)은 뺐다. FanGraphs IP 와 우리 eligible 투구 수의 상관은 r .994 로 같은 시즌임을 확인했다. FanGraphs 는 스위퍼를 SL 에 넣으므로 SL · ST 를 합쳤다(188개 그룹). 그래서 그룹 수가 1,792 가 아니라 1,759 다.
 - **2026 좌표** : 2026 plate_x/z 는 홈플레이트 가운데(y = 8.5/12 ft) 기준이다. 민감도 분석은 궤적으로 앞면(y = 17/12 ft) 좌표를 다시 구해 HAVAA 와 waste 를 다시 계산했다. ABS 고정 존(sz_top/bot)은 되돌릴 수 없어서 한계로만 적었다.

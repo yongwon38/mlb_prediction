@@ -20,7 +20,7 @@ export interface LeaderRow {
 
 /** [값, 95% 하한, 95% 상한] (투수 군집 bootstrap 1000) */
 export type CI = [number, number, number];
-// 자체 모델 비교는 LightGBM 만 (사용자 결정, HOF-Net 제외)
+// 자체 모델 비교는 LightGBM 만 (저자 결정, HOF-Net 제외)
 type Duo = { chin: number; lgbm: number };
 
 /** Meyer · Bassitt 같은 사례 프로필 (case_pairs_2026.csv) */
