@@ -72,3 +72,12 @@
 | 영어 제출본 | "Three things stand out. First…", "The short answer:", "Four pairs are anecdotes", "tell the same story", "the picture changes", "CHIN in plain words", "The first version of this article…"만 고쳤다. 수치 · 주장은 그대로 | ✅ |
 | 검증 | 바꾸기 전후 문구의 숫자 목록 대조(태그 번호 말고 차이 없음), 숫자 뒤 조사 받침 대조 0건, 수치 대조 1,239 OK, 빌드 · 화면 점검 | ✅ |
 | 태그 | 재현 문구를 `sabr-manuscript-v2.4` 로 바꿨다 | ✅ |
+
+## 문구 다듬기 (12/17, v2.4 → v2.5)
+| 대상 | 조치 | 상태 |
+|---|---|---|
+| 2절 SHAP 문장 | TreeSHAP 한 줄이 CHIN 설명처럼 읽히던 것을, 사후 설명(SHAP, 트리는 TreeSHAP 으로 정확값)과 CHIN 자체 분해의 대비로 고쳤다 (커밋 bb6fb1b) | ✅ |
+| 핵심 결과 5번 | "Stuff+ is better on contact quality and run value" → 타구 질만 Stuff+ 가 낫고 런 밸류는 뚜렷한 차이가 없다(차이 −.038, 구간 −.083 ~ .007)로 고쳤다 | ✅ |
+| 6절 Stuff+ 비교 단락 | 타구 쪽 차이의 이유를 그 자리에 모았다 : 타구 질은 누구에게나 어렵다(xwOBAcon 반복 r .13, Stuff+ 구종 안 −.17), Stuff+ 가 앞서는 이유는 타깃 차이(파울 제외, 싱커 스윙의 42%)와 CHIN 의 싱커 보정 오차(약 4.0점, 8절) | ✅ |
+| 검증 | 렌더링 문구 숫자 확인, 띄어 쓴 조사 0 · 받침 불일치 0, 수치 대조 1,239 OK, tsc · lint · build, 로컬 /research ko · en 390 · 1280 넘침 · NaN 없음 | ✅ |
+| 태그 | 재현 문구를 `sabr-manuscript-v2.5` 로 바꿨다 | ✅ |
