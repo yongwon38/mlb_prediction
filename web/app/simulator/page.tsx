@@ -13,12 +13,19 @@ import { DIFF_COLS, FB_INPUTS, FEAT_FMT, SIM_INPUTS, type SimInputKey, type SimS
 import { percentileOf } from "@/lib/analysis";
 import { useT } from "@/lib/i18n";
 import type { League, SimStarts } from "@/lib/types";
+import { SHOW_SIMULATOR } from "@/lib/features";
+import HiddenRedirect from "@/components/HiddenRedirect";
 
 const AXIS = { stroke: "var(--axis)", tick: { fill: "var(--muted)", fontSize: 11 }, tickLine: false };
 const fmtSigned = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
 
 /** 구위 시뮬레이터 : 시작점(리그 중앙값·투수 평균) 입력을 바꿔 HOF-Net-R 구위·반응 곡선을 브라우저에서 계산 */
+/** 심사 기간에는 숨긴다 (lib/features.ts) : 주소로 들어오면 홈으로 */
 export default function SimulatorPage() {
+  return SHOW_SIMULATOR ? <SimulatorView /> : <HiddenRedirect />;
+}
+
+function SimulatorView() {
   const [pt, setPt] = useState<string | null>(null);
   const [src, setSrc] = useState<"league" | "pitcher">("pitcher");
   const [cv, setCv] = useState<string>("release_speed");

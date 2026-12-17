@@ -7,6 +7,7 @@ import { type Note, type Stats, groupBy, percentileOf, stats } from "@/lib/analy
 import { pitchColor, stuffColor, stuffTint, useDarkMode } from "@/lib/colors";
 import { type Dict, useT } from "@/lib/i18n";
 import Icon, { LogoMark } from "@/components/Icon";
+import { SHOW_SIMILAR, SHOW_SIMULATOR } from "@/lib/features";
 
 export const f3 = (x: number | null | undefined) => (x === null || x === undefined ? "-" : x.toFixed(3).replace(/^0/, ""));
 export const pct = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "-" : `${(x * 100).toFixed(d)}%`);
@@ -231,7 +232,7 @@ export function ArsenalTable({ ps, pitchTypes, league, pitchNames }: { ps: Pitch
                   <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: pitchColor(pitchTypes, r.pt, dark) }} />
                   <span className="font-medium text-ink">{r.pt}</span>
                   <span className="hidden sm:inline text-muted ml-1.5">{pitchNames[r.pt]}</span>
-                  {nav.pitcher && (
+                  {SHOW_SIMULATOR && nav.pitcher && (
                     <Link
                       href={ctxHref("/simulator", { season: nav.season, pitcher: nav.pitcher }, { pt: r.pt })}
                       title={t.arsenal.simLink(r.pt)}
@@ -241,7 +242,7 @@ export function ArsenalTable({ ps, pitchTypes, league, pitchNames }: { ps: Pitch
                       <Icon name="sliders" size={14} />
                     </Link>
                   )}
-                  {nav.pitcher && (
+                  {SHOW_SIMILAR && nav.pitcher && (
                     <Link
                       href={ctxHref("/similar", { season: nav.season, pitcher: nav.pitcher }, { pt: r.pt })}
                       title={t.arsenal.similarLink(r.pt)}

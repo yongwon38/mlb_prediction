@@ -9,6 +9,7 @@ import { STYLE_KEYS, type PatternFile, type PatternItem } from "@/lib/pattern";
 import type { SeasonStats } from "@/lib/types";
 import { useT } from "@/lib/i18n";
 import type { Pctl } from "./style";
+import { SHOW_SIMILAR } from "@/lib/features";
 
 /** 배합이 닮은 투수 : 기준(본인) + 순위 카드 10장, 정규시즌 공식 기록과 구위 */
 export default function SimilarCards({
@@ -108,7 +109,7 @@ export default function SimilarCards({
                   <p className="col-span-5 text-right text-xs text-muted">{stats === undefined ? "" : t.simNoStats}</p>
                 )}
               </dl>
-              {me && (
+              {SHOW_SIMILAR && me && (
                 <Link href={ctxHref("/similar", { season, pitcher: o.id })} className="inline-flex items-center gap-1 text-xs text-accent hover:underline underline-offset-2">
                   {t.stuffLink}
                   <Icon name="arrowRight" size={12} />

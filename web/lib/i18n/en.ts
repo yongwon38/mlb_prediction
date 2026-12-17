@@ -451,7 +451,7 @@ export const en: Dict = {
   methodology: {
     summary: "How the Stuff grade works",
     s1: "Batted-ball outcome model: spray angle, exit velocity, launch angle and attack angle → out / single / double-triple / home run (random forest).",
-    s2: "Expected outcome mapped through a gamma-to-beta transform to a 0–1 contact-quality score. Whiffs = 0; called third strikes excluded from training.",
+    s2: "Expected outcome mapped through a gamma-to-beta transform to a 0–1 contact-quality score. Whiffs = 0; fouls and taken pitches (balls, called strikes) are not in the training target.",
     s3aChin:
       "Contact-quality score predicted from the same pitch characteristics with CHIN: an interpretable neural net that adds single-factor effects and 2–3-factor combination effects, predicting whiff (zero-score) probability and contact quality separately and multiplying them. Raw release velocity and acceleration components excluded (they leak location).",
     s3aHof:

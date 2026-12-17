@@ -10,6 +10,8 @@ import { loadSimilar } from "@/lib/data";
 import { type InputDiff, type SimSpace, type SimilarIndex, findItem, inputDiffs, inputRaw, searchItem } from "@/lib/similar";
 import { FEAT_FMT } from "@/lib/simulator";
 import { type Dict, useT } from "@/lib/i18n";
+import { SHOW_SIMILAR } from "@/lib/features";
+import HiddenRedirect from "@/components/HiddenRedirect";
 
 /** 입력 차이 한 개 : '구속 −3.8 mph' (투구손은 '투구손 다름') */
 function fmtDiff(tt: Dict, d: InputDiff) {
@@ -20,7 +22,12 @@ function fmtDiff(tt: Dict, d: InputDiff) {
 }
 
 /** 유사 구종 검색 : 투수×구종의 가장 비슷한 다른 투수 구종 10개 (모델 표현 / 물리량) */
+/** 심사 기간에는 숨긴다 (lib/features.ts) : 주소로 들어오면 홈으로 */
 export default function SimilarPage() {
+  return SHOW_SIMILAR ? <SimilarView /> : <HiddenRedirect />;
+}
+
+function SimilarView() {
   const [pt, setPt] = useState<string | null>(null);
   const [space, setSpace] = useState<SimSpace>("model");
   const { meta, season, setSeason, pitcherId, setPitcherId, error } = usePageState({ pt, sp: space === "input" ? "input" : null }, (q) => {

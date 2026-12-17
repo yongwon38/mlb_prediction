@@ -6,12 +6,13 @@ import { ctxHref, useNavCtx } from "@/lib/appState";
 import { loadMeta } from "@/lib/data";
 import { type Lang, setLang, useLangEffects, useT } from "@/lib/i18n";
 import { type ModelId, SHOW_MODEL_PICKER, setModel, useModel } from "@/lib/model";
+import { SHOW_SIMILAR, SHOW_SIMULATOR } from "@/lib/features";
 import { type Theme, setTheme, useTheme } from "@/lib/theme";
 import { ko } from "@/lib/i18n/ko";
 import { en } from "@/lib/i18n/en";
 import Icon, { type IconName, LogoMark } from "@/components/Icon";
 
-const ITEMS = [
+const ALL_ITEMS = [
   { href: "/", key: "home", match: (p: string) => p === "/" },
   { href: "/pitcher", key: "pitcher", match: (p: string) => p.startsWith("/pitcher") },
   { href: "/games", key: "games", match: (p: string) => p.startsWith("/games") },
@@ -21,6 +22,9 @@ const ITEMS = [
   { href: "/pattern", key: "pattern", match: (p: string) => p.startsWith("/pattern") },
   { href: "/research", key: "research", match: (p: string) => p.startsWith("/research") },
 ] as const;
+
+/** 공개하지 않는 페이지(lib/features.ts)는 메뉴에서 뺀다 */
+const ITEMS = ALL_ITEMS.filter((it) => (it.href !== "/simulator" || SHOW_SIMULATOR) && (it.href !== "/similar" || SHOW_SIMILAR));
 
 const LANGS: [Lang, string][] = [
   ["ko", ko.langName],
@@ -91,7 +95,7 @@ export default function AppNav() {
       </button>
     </div>
   );
-  const link = (it: (typeof ITEMS)[number], mobile: boolean) => {
+  const link = (it: (typeof ALL_ITEMS)[number], mobile: boolean) => {
     const active = it.match(path);
     return (
       <Link
