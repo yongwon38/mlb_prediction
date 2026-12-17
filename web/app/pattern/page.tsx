@@ -17,6 +17,8 @@ import { styleMedian, stylePctl } from "@/components/pattern/style";
 import { CATEGORICAL, useDarkMode } from "@/lib/colors";
 import { type PatternFile, type PatternItem, loadPattern } from "@/lib/pattern";
 import { useT } from "@/lib/i18n";
+import { SHOW_PATTERN } from "@/lib/features";
+import HiddenRedirect from "@/components/HiddenRedirect";
 
 const AXIS = { stroke: "var(--axis)", tick: { fill: "var(--muted)", fontSize: 11 }, tickLine: false };
 const TIP = {
@@ -95,6 +97,10 @@ function Readability({ p }: { p: number | null }) {
 
 /** 볼배합 (Pitch Language Lab) : 배합 스타일 · 상황별 배합 · 공 순서 · 배합이 닮은 투수와 성적 · 경기별 변화 */
 export default function PatternPage() {
+  return SHOW_PATTERN ? <PatternView /> : <HiddenRedirect />;
+}
+
+function PatternView() {
   const { meta, season, setSeason, pitcherId, setPitcherId, entry, error } = usePageState();
   const tt = useT();
   const t = tt.pattern;

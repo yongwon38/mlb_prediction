@@ -6,7 +6,7 @@ import { ctxHref, useNavCtx } from "@/lib/appState";
 import { loadMeta } from "@/lib/data";
 import { type Lang, setLang, useLangEffects, useT } from "@/lib/i18n";
 import { type ModelId, SHOW_MODEL_PICKER, setModel, useModel } from "@/lib/model";
-import { SHOW_SIMILAR, SHOW_SIMULATOR } from "@/lib/features";
+import { SHOW_PATTERN, SHOW_SIMILAR, SHOW_SIMULATOR } from "@/lib/features";
 import { type Theme, setTheme, useTheme } from "@/lib/theme";
 import { ko } from "@/lib/i18n/ko";
 import { en } from "@/lib/i18n/en";
@@ -24,7 +24,7 @@ const ALL_ITEMS = [
 ] as const;
 
 /** 공개하지 않는 페이지(lib/features.ts)는 메뉴에서 뺀다 */
-const ITEMS = ALL_ITEMS.filter((it) => (it.href !== "/simulator" || SHOW_SIMULATOR) && (it.href !== "/similar" || SHOW_SIMILAR));
+const ITEMS = ALL_ITEMS.filter((it) => (it.href !== "/simulator" || SHOW_SIMULATOR) && (it.href !== "/similar" || SHOW_SIMILAR) && (it.href !== "/pattern" || SHOW_PATTERN));
 
 const LANGS: [Lang, string][] = [
   ["ko", ko.langName],
